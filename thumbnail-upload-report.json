@@ -1,0 +1,137 @@
+{
+  "uploadedAtUtc": "2026-12-09T01:24:33.177Z",
+  "uploaded": [
+    {
+      "videoId": "2ckZT-uQKr4",
+      "file": "2ckZT-uQKr4.jpg",
+      "bytes": 149844,
+      "url": "https://i.ytimg.com/vi/2ckZT-uQKr4/maxresdefault.jpg"
+    },
+    {
+      "videoId": "4YbYWNQFCgo",
+      "file": "4YbYWNQFCgo.jpg",
+      "bytes": 159121,
+      "url": "https://i.ytimg.com/vi/4YbYWNQFCgo/maxresdefault.jpg"
+    },
+    {
+      "videoId": "66IcEmHl0ak",
+      "file": "66IcEmHl0ak.jpg",
+      "bytes": 135471,
+      "url": "https://i.ytimg.com/vi/66IcEmHl0ak/maxresdefault.jpg"
+    },
+    {
+      "videoId": "7m1o-_DmWQE",
+      "file": "7m1o-_DmWQE.jpg",
+      "bytes": 238670,
+      "url": "https://i.ytimg.com/vi/7m1o-_DmWQE/maxresdefault.jpg"
+    },
+    {
+      "videoId": "cfhMLDOs1uE",
+      "file": "cfhMLDOs1uE.jpg",
+      "bytes": 1082087,
+      "url": "https://i.ytimg.com/vi/cfhMLDOs1uE/maxresdefault.jpg"
+    },
+    {
+      "videoId": "DgHyeVfdcuA",
+      "file": "DgHyeVfdcuA.jpg",
+      "bytes": 153459,
+      "url": "https://i.ytimg.com/vi/DgHyeVfdcuA/maxresdefault.jpg"
+    },
+    {
+      "videoId": "DiFatc4QRXs",
+      "file": "DiFatc4QRXs.jpg",
+      "bytes": 144714,
+      "url": "https://i.ytimg.com/vi/DiFatc4QRXs/maxresdefault.jpg"
+    },
+    {
+      "videoId": "ee3bJI8jdp8",
+      "file": "ee3bJI8jdp8.jpg",
+      "bytes": 151187,
+      "url": "https://i.ytimg.com/vi/ee3bJI8jdp8/maxresdefault.jpg"
+    },
+    {
+      "videoId": "EQvWIy_S6ZQ",
+      "file": "EQvWIy_S6ZQ.jpg",
+      "bytes": 144465,
+      "url": "https://i.ytimg.com/vi/EQvWIy_S6ZQ/maxresdefault.jpg"
+    },
+    {
+      "videoId": "fTS7_A8zsF4",
+      "file": "fTS7_A8zsF4.jpg",
+      "bytes": 137391,
+      "url": "https://i.ytimg.com/vi/fTS7_A8zsF4/maxresdefault.jpg"
+    }
+  ],
+  "errors": [
+    {
+      "videoId": "GhdRoDS-i1Q",
+      "file": "GhdRoDS-i1Q.jpg",
+      "error": "The user has uploaded too many thumbnails recently. Please try the request again later."
+    },
+    {
+      "videoId": "HhYh3aOJQ9E",
+      "file": "HhYh3aOJQ9E.jpg",
+      "error": "The user has uploaded too many thumbnails recently. Please try the request again later."
+    },
+    {
+      "videoId": "kJOBWX4TPnw",
+      "file": "kJOBWX4TPnw.jpg",
+      "error": "The user has uploaded too many thumbnails recently. Please try the request again later."
+    },
+    {
+      "videoId": "PKJOCemW96M",
+      "file": "PKJOCemW96M.jpg",
+      "error": "The user has uploaded too many thumbnails recently. Please try the request again later."
+    },
+    {
+      "videoId": "PVKWwF-c-kc",
+      "file": "PVKWwF-c-kc.jpg",
+      "error": "The user has uploaded too many thumbnails recently. Please try the request again later."
+    },
+    {
+      "videoId": "r8ttewRx4Rc",
+      "file": "r8ttewRx4Rc.jpg",
+      "error": "The user has uploaded too many thumbnails recently. Please try the request again later."
+    },
+    {
+      "videoId": "Ra6A_qf0GWY",
+      "file": "Ra6A_qf0GWY.jpg",
+      "error": "The user has uploaded too many thumbnails recently. Please try the request again later."
+    },
+    {
+      "videoId": "VwDKCHABP4s",
+      "file": "VwDKCHABP4s.jpg",
+      "error": "The user has uploaded too many thumbnails recently. Please try the request again later."
+    },
+    {
+      "videoId": "Wawkdxm6cwY",
+      "file": "Wawkdxm6cwY.jpg",
+      "error": "The user has uploaded too many thumbnails recently. Please try the request again later."
+    },
+    {
+      "videoId": "W_sQDa4P3nQ",
+      "file": "W_sQDa4P3nQ.jpg",
+      "error": "The user has uploaded too many thumbnails recently. Please try the request again later."
+    },
+    {
+      "videoId": "XmHyjEVBLDk",
+      "file": "XmHyjEVBLDk.jpg",
+      "error": "The user has uploaded too many thumbnails recently. Please try the request again later."
+    },
+    {
+      "videoId": "Y2JsmJBje-M",
+      "file": "Y2JsmJBje-M.jpg",
+      "error": "The user has uploaded too many thumbnails recently. Please try the request again later."
+    },
+    {
+      "videoId": "YBKDxS8e0iA",
+      "file": "YBKDxS8e0iA.jpg",
+      "error": "The user has uploaded too many thumbnails recently. Please try the request again later."
+    },
+    {
+      "videoId": "zlZ3bbX_kP0",
+      "file": "zlZ3bbX_kP0.jpg",
+      "error": "The user has uploaded too many thumbnails recently. Please try the request again later."
+    }
+  ]
+}

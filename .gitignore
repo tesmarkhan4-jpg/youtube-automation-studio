@@ -1,0 +1,12 @@
+client_secret*.json
+token.json
+.env
+node_modules/
+backups/
+jobs/
+assets/
+*.tmp
+*.log
+.DS_Store
+Thumbs.db
+

@@ -1,0 +1,1485 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Random stars | YouTube Growth & Self-Healing Control Panel</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --bg-elev: rgba(15, 23, 42, 0.78);
+      --card: rgba(18, 27, 48, 0.85);
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --emerald: #10b981;
+      --cyan: #38bdf8;
+      --violet: #a78bfa;
+      --amber: #f59e0b;
+      --rose: #fb7185;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: radial-gradient(circle at 12% 8%, rgba(56, 189, 248, 0.11), transparent 36%),
+                  radial-gradient(circle at 88% 12%, rgba(16, 185, 129, 0.10), transparent 34%),
+                  var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      line-height: 1.45;
+    }
+    .shell { max-width: 1400px; margin: 0 auto; padding: 22px 24px 48px; }
+    .topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 16px; padding: 18px 22px; background: var(--bg-elev);
+      border: 1px solid var(--border); border-radius: var(--radius);
+      backdrop-filter: blur(14px); margin-bottom: 18px;
+    }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .brand-dot {
+      width: 44px; height: 44px; border-radius: 12px;
+      background: linear-gradient(135deg, var(--cyan), var(--emerald));
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 900; color: #05131f; font-size: 18px;
+      box-shadow: 0 8px 24px rgba(16, 185, 129, 0.25);
+    }
+    .brand h1 { font-size: 20px; font-weight: 800; letter-spacing: -0.01em; }
+    .brand p { font-size: 13px; color: var(--muted); }
+    .top-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px;
+      border-radius: 999px; font-size: 12px; font-weight: 600;
+      border: 1px solid var(--border); background: rgba(15, 23, 42, 0.9); color: var(--muted);
+    }
+    .pill.ok { color: #6ee7b7; border-color: rgba(16, 185, 129, 0.35); background: rgba(16, 185, 129, 0.12); }
+    .btn {
+      border: 1px solid var(--border); background: rgba(30, 41, 59, 0.85); color: var(--text);
+      padding: 9px 15px; border-radius: 10px; font-size: 13px; font-weight: 700;
+      cursor: pointer; transition: 0.16s ease; display: inline-flex; align-items: center; gap: 7px;
+    }
+    .btn:hover { transform: translateY(-1px); border-color: rgba(56, 189, 248, 0.5); }
+    .btn:disabled { opacity: 0.55; cursor: wait; transform: none; }
+    .btn-primary {
+      background: linear-gradient(135deg, #0ea5e9, #10b981); color: #04131c; border-color: transparent;
+    }
+    .btn-violet {
+      background: linear-gradient(135deg, #8b5cf6, #38bdf8); color: #060919; border-color: transparent;
+    }
+    .btn-sm { padding: 6px 11px; font-size: 12px; border-radius: 8px; }
+    .tabs {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px;
+      padding: 6px; background: rgba(15, 23, 42, 0.65); border-radius: 14px; border: 1px solid var(--border);
+    }
+    .tab {
+      padding: 10px 16px; border-radius: 10px; font-size: 13px; font-weight: 700;
+      color: var(--muted); background: transparent; border: none; cursor: pointer; transition: 0.15s;
+    }
+    .tab.active {
+      background: rgba(56, 189, 248, 0.16); color: #e0f2fe;
+      box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.35);
+    }
+    .panel { display: none; }
+    .panel.active { display: block; animation: fadeIn 0.18s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 18px; }
+    .grid-3-1 { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; margin-bottom: 18px; }
+    @media (max-width: 1080px) { .grid-4, .grid-2, .grid-3-1 { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 18px 20px; backdrop-filter: blur(12px);
+    }
+    .card-hd {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px;
+    }
+    .card-hd h2 { font-size: 15px; font-weight: 700; color: #e2e8f0; }
+    .kpi-label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); font-weight: 700; }
+    .kpi-val { font-size: 30px; font-weight: 800; margin: 6px 0 4px; letter-spacing: -0.02em; }
+    .kpi-sub { font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; align-items: center; }
+    .progress-track {
+      height: 8px; width: 100%; border-radius: 999px; background: rgba(148, 163, 184, 0.14);
+      overflow: hidden; margin-top: 10px;
+    }
+    .progress-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--cyan), var(--emerald)); }
+    .badge {
+      display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px;
+      font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+    }
+    .badge-emerald { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; }
+    .badge-cyan { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; }
+    .badge-amber { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
+    .badge-rose { background: rgba(251, 113, 133, 0.18); color: #fda4af; }
+    .badge-violet { background: rgba(167, 139, 250, 0.18); color: #ddd6fe; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th {
+      text-align: left; color: var(--muted); font-weight: 700; font-size: 11px;
+      text-transform: uppercase; letter-spacing: 0.06em; padding: 10px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    td { padding: 11px 10px; border-bottom: 1px solid rgba(148, 163, 184, 0.08); vertical-align: middle; }
+    tr:hover td { background: rgba(56, 189, 248, 0.04); }
+    .thumb-mini {
+      width: 84px; height: 47px; object-fit: cover; border-radius: 7px;
+      border: 1px solid var(--border); background: #0f172a; flex-shrink: 0;
+    }
+    .vid-cell { display: flex; align-items: center; gap: 11px; max-width: 380px; }
+    .vid-title { font-weight: 700; color: #f8fafc; font-size: 13px; line-height: 1.3; }
+    .vid-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
+    input[type="text"], input[type="number"], select {
+      background: rgba(10, 16, 30, 0.9); border: 1px solid var(--border); color: var(--text);
+      padding: 9px 12px; border-radius: 10px; font-size: 13px; outline: none;
+    }
+    input:focus, select:focus { border-color: var(--cyan); }
+    .bar-row { margin-bottom: 11px; }
+    .bar-row-top { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }
+    .bar-track { height: 7px; border-radius: 999px; background: rgba(148, 163, 184, 0.12); overflow: hidden; }
+    .bar-val { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #38bdf8, #a78bfa); }
+    .note-box {
+      padding: 12px 15px; border-radius: 12px; font-size: 13px;
+      background: rgba(56, 189, 248, 0.09); border: 1px solid rgba(56, 189, 248, 0.28);
+      color: #bae6fd; margin-bottom: 16px;
+    }
+    .list-item {
+      padding: 11px 13px; border-radius: 11px; background: rgba(15, 23, 42, 0.6);
+      border: 1px solid var(--border); margin-bottom: 9px; font-size: 13px;
+    }
+    .console {
+      background: #04070e; border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px 14px; font-family: Consolas, monospace; font-size: 12px;
+      color: #cbd5e1; max-height: 260px; overflow-y: auto; white-space: pre-wrap;
+    }
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; z-index: 9999;
+      background: #0f172a; border: 1px solid var(--cyan); color: #f8fafc;
+      padding: 12px 18px; border-radius: 12px; font-size: 13px; font-weight: 600;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6); display: none;
+    }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(3, 6, 15, 0.8); backdrop-filter: blur(6px);
+      z-index: 900; display: none; align-items: center; justify-content: center; padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 920px; max-height: 90vh; overflow-y: auto;
+      background: #0f172a; border: 1px solid var(--border); border-radius: 18px; padding: 22px 24px;
+    }
+    canvas.chart { width: 100%; height: 240px; display: block; }
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
+    .field input, .field select { width: 100%; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-dot">RS</div>
+        <div>
+          <h1 id="channelName">Random stars Control Studio</h1>
+          <p id="channelSubtitle">Loading live YouTube Data & Analytics...</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <span id="pillYoutube" class="pill">YouTube API</span>
+        <span id="pillGemini" class="pill">Gemini AI</span>
+        <span id="pillPexels" class="pill">Pexels 4K</span>
+        <span id="pillPixabay" class="pill">Pixabay</span>
+        <button id="btnRefresh" class="btn" onclick="triggerRefresh()">Sync Live Analytics</button>
+        <button id="btnHeal" class="btn btn-primary" onclick="triggerSelfHeal()">Run Self-Heal</button>
+      </div>
+    </header>
+
+    <nav class="tabs">
+      <button class="tab active" data-tab="overview" onclick="switchTab('overview', this)">Overview & Monetization</button>
+      <button class="tab" data-tab="audience" onclick="switchTab('audience', this)">Audience & Geo/Devices</button>
+      <button class="tab" data-tab="videos" onclick="switchTab('videos', this)">Videos & Daily Deep-Dive</button>
+      <button class="tab" data-tab="weekly" onclick="switchTab('weekly', this)">Weekly AI Report</button>
+      <button class="tab" data-tab="voice-shorts" onclick="switchTab('voice-shorts', this)">Voice Comfort Shorts</button>
+      <button class="tab" data-tab="studio" onclick="switchTab('studio', this)">Automation Studio & Self-Healer</button>
+    </nav>
+
+    <!-- OVERVIEW TAB -->
+    <section id="tab-overview" class="panel active">
+      <div class="grid-4">
+        <div class="card">
+          <div class="kpi-label">Subscribers (YPP Goal: 1,000)</div>
+          <div class="kpi-val" id="kpiSubs">-</div>
+          <div class="kpi-sub"><span id="kpiSubsDelta">Last 7d: -</span><span id="kpiSubsPct">0%</span></div>
+          <div class="progress-track"><div id="barSubs" class="progress-fill" style="width:0%"></div></div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">365-Day Watch Hours (Goal: 4,000)</div>
+          <div class="kpi-val" id="kpiWatch365">-</div>
+          <div class="kpi-sub"><span id="kpiWatchLife">Lifetime: -</span><span id="kpiWatchPct">0%</span></div>
+          <div class="progress-track"><div id="barWatch" class="progress-fill" style="width:0%"></div></div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">30-Day Views & Engagement</div>
+          <div class="kpi-val" id="kpiViews30">-</div>
+          <div class="kpi-sub"><span id="kpiViews7">Last 7d: -</span><span id="kpiTotalViews">Life: -</span></div>
+          <div class="progress-track"><div id="barEngagement" class="progress-fill" style="width:45%"></div></div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Self-Healing Channel Score</div>
+          <div class="kpi-val" id="kpiHealth">-</div>
+          <div class="kpi-sub"><span id="kpiThumbsStatus">Thumbs: -</span><span id="kpiWinPillar">Top: -</span></div>
+          <div class="progress-track"><div id="barHealth" class="progress-fill" style="width:0%"></div></div>
+        </div>
+      </div>
+
+      <div class="grid-3-1">
+        <div class="card">
+          <div class="card-hd">
+            <h2>Daily Views & Watch Minutes</h2>
+            <div style="display:flex;gap:6px;">
+              <button class="btn btn-sm" onclick="setChartDays(7)">7D</button>
+              <button class="btn btn-sm" onclick="setChartDays(30)">30D</button>
+            </div>
+          </div>
+          <canvas id="dailyChart" class="chart" width="840" height="240"></canvas>
+          <div id="dailySummaryLine" class="kpi-sub" style="margin-top:8px;">-</div>
+        </div>
+        <div class="card">
+          <div class="card-hd">
+            <h2>Latest Self-Heal Loop</h2>
+            <span id="healBadge" class="badge badge-emerald">Active</span>
+          </div>
+          <div id="latestHealList">Loading self-heal log...</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd">
+          <h2>Top Performing Videos (Quick Snapshot)</h2>
+          <button class="btn btn-sm" onclick="switchTab('videos', document.querySelector('[data-tab=videos]'))">View All Videos</button>
+        </div>
+        <div id="topWinnersList" class="grid-4" style="margin-bottom:0;"></div>
+      </div>
+    </section>
+
+    <!-- AUDIENCE TAB -->
+    <section id="tab-audience" class="panel">
+      <div class="note-box" id="privacyNoteBox">
+        Loading audience privacy & telemetry capabilities...
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-hd">
+            <h2>Viewer Countries & Watch Retention</h2>
+            <span id="geoWindowBadge" class="badge badge-cyan">Window</span>
+          </div>
+          <table>
+            <thead>
+              <tr><th>Country</th><th>Views</th><th>Watch Hours</th><th>Avg Retention</th></tr>
+            </thead>
+            <tbody id="countriesTbody"></tbody>
+          </table>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:16px;">
+          <div class="card">
+            <div class="card-hd"><h2>Viewer Devices (Mobile vs Desktop vs TV)</h2></div>
+            <div id="devicesBars"></div>
+          </div>
+          <div class="card">
+            <div class="card-hd"><h2>Operating Systems</h2></div>
+            <div id="osBars"></div>
+          </div>
+          <div class="card">
+            <div class="card-hd"><h2>Traffic Sources (Where Viewers Find You)</h2></div>
+            <div id="trafficBars"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIDEOS TAB -->
+    <section id="tab-videos" class="panel">
+      <div class="card">
+        <div class="card-hd">
+          <h2>Per-Video Daily Analytics & SEO Health</h2>
+          <button class="btn btn-sm" onclick="retryThumbnails()">Retry Queued Thumbnails</button>
+        </div>
+        <div class="toolbar">
+          <input type="text" id="videoSearch" placeholder="Search video title or ID..." oninput="renderVideosTable()" style="min-width:260px;flex:1;" />
+          <select id="videoFilter" onchange="renderVideosTable()">
+            <option value="all">All Videos</option>
+            <option value="winner">Winners Only</option>
+            <option value="growing">Growing</option>
+            <option value="needs_healing">Needs Healing</option>
+          </select>
+          <select id="videoSort" onchange="renderVideosTable()">
+            <option value="viewsTotal">Sort by Total Views</option>
+            <option value="views28">Sort by Last 28d Views</option>
+            <option value="watchHoursLife">Sort by Watch Hours</option>
+            <option value="avgViewPercentage">Sort by Retention %</option>
+            <option value="seoScore">Sort by SEO Score</option>
+          </select>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Video</th>
+                <th>Pillar</th>
+                <th>Total / 28d Views</th>
+                <th>Watch Hrs</th>
+                <th>Retention</th>
+                <th>Likes / Comments</th>
+                <th>SEO Score</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="videosTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- WEEKLY REPORT TAB -->
+    <section id="tab-weekly" class="panel">
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-hd">
+          <div>
+            <h2 id="weeklyTitle">Weekly Channel Performance & Improvement Plan</h2>
+            <p id="weeklyMeta" style="font-size:12px;color:var(--muted);margin-top:3px;"></p>
+          </div>
+          <button id="btnGenWeekly" class="btn btn-violet" onclick="generateWeeklyNow()">Regenerate AI Weekly Report</button>
+        </div>
+        <p id="weeklySummary" style="font-size:15px;color:#e2e8f0;line-height:1.6;"></p>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-hd"><h2>What Is Working (Channel Wins)</h2></div>
+          <div id="weeklyWins"></div>
+          <div class="card-hd" style="margin-top:18px;"><h2>Monetization Roadmap (YPP)</h2></div>
+          <div id="weeklyMonetization" class="list-item"></div>
+        </div>
+        <div class="card">
+          <div class="card-hd"><h2>What Needs to Improve Next</h2></div>
+          <div id="weeklyImprovements"></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-hd"><h2>AI-Recommended Next 5 Topics (High Growth)</h2></div>
+          <div id="weeklyTopics"></div>
+        </div>
+        <div class="card">
+          <div class="card-hd"><h2>One-Click Title Upgrades (Low-View Videos)</h2></div>
+          <div id="weeklyFixes"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VOICE COMFORT SHORTS TAB -->
+    <section id="tab-voice-shorts" class="panel">
+      <div class="card" id="voiceAutopilotCard" style="margin-bottom:16px;border-color:rgba(251,191,36,0.35);background:linear-gradient(135deg, rgba(251,191,36,0.09), rgba(167,139,250,0.08));">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px;margin-bottom:12px;">
+          <div>
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px;flex-wrap:wrap;">
+              <h2 style="font-size:18px;">1-Click Daily Voice Comfort Shorts (Auto-Generate &amp; Publish)</h2>
+              <span id="vsApStatusBadge" class="badge badge-amber">PAUSED</span>
+            </div>
+            <p id="vsApSummaryLine" style="font-size:13px;color:var(--muted);">
+              Generates a fresh human close-mic female voice Short every day with warm rain piano, full spoken transcript SEO, up to 22 YouTube tags, hashtags, pinned comment, and auto-publishing.
+            </p>
+            <div id="vsNextSlotPreview" style="font-size:12px;color:#fde68a;margin-top:6px;font-weight:600;"></div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;">
+            <button id="btnVsMasterStart" class="btn btn-primary" style="padding:12px 18px;font-size:14px;" onclick="startDailyVoiceAutopilot()">
+              1-Click Daily Voice Auto: Generate &amp; Publish Every Day
+            </button>
+            <button class="btn" onclick="saveVoiceAutopilotConfig(true)">Enable / Save Daily Schedule</button>
+            <button id="btnPauseVoiceAuto" class="btn" style="display:none;" onclick="saveVoiceAutopilotConfig(false)">Pause Daily Auto</button>
+          </div>
+        </div>
+        <div class="form-grid" style="grid-template-columns:repeat(4, minmax(0, 1fr));">
+          <div class="field">
+            <label>Daily Run Time (Local)</label>
+            <input type="text" id="vsDailyTime" value="19:00" placeholder="HH:MM (e.g. 19:00)" />
+          </div>
+          <div class="field">
+            <label>14-Day Topic Rotation Pool</label>
+            <select id="vsDailyTrack">
+              <option value="heartbreak-women">Heartbreak &amp; Betrayal Comfort (Women)</option>
+              <option value="all-emotional-calm">All Emotional Comfort &amp; Night Calm</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Human Female Voice</label>
+            <select id="vsDailyVoice">
+              <option value="Sulafat">Sulafat (Warm Empathetic Sister Voice)</option>
+              <option value="Achernar">Achernar (Whisper-Soft Night Comfort)</option>
+              <option value="Aoede">Aoede (Gentle Soothing Female)</option>
+              <option value="Vindemiatrix">Vindemiatrix (Soft Breath-Paced Female)</option>
+              <option value="auto">Auto-Rotate All 4 Warm Female Voices</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>YouTube Auto-Publish Mode</label>
+            <select id="vsDailyPrivacy">
+              <option value="public">Publish Public Immediately</option>
+              <option value="scheduled">Schedule Peak Evening Release (19:00 UTC)</option>
+              <option value="unlisted">Upload Unlisted (Safe Review)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-hd"><h2>Generate Custom Voice Comfort Short</h2></div>
+          <div style="margin-bottom:12px;">
+            <div style="font-size:12px;color:var(--muted);font-weight:600;margin-bottom:6px;">Quick Pain-Point Topics (Click to Fill):</div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;">
+              <button class="btn btn-sm" type="button" onclick="setVoicePreset('healing words for women hurt by husband betrayal and cheating')">Husband Betrayal Comfort</button>
+              <button class="btn btn-sm" type="button" onclick="setVoicePreset('late night emotional comfort for a wife crying over husband infidelity')">Crying After Infidelity</button>
+              <button class="btn btn-sm" type="button" onclick="setVoicePreset('rebuilding self worth for women after marriage betrayal and lies')">Rebuilding Self-Worth</button>
+              <button class="btn btn-sm" type="button" onclick="setVoicePreset('comforting words when your husband cheated and you gave your whole heart')">Late-Night Broken Trust</button>
+              <button class="btn btn-sm" type="button" onclick="setVoicePreset('gentle human voice to calm late night overthinking and heavy heart')">Soft Overthinking Relief</button>
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="field" style="grid-column:span 2;">
+              <label>Emotional Topic / Pain Point</label>
+              <input type="text" id="vsTopic" value="healing words for women hurt by husband betrayal and cheating" />
+            </div>
+            <div class="field">
+              <label>Close-Mic Voice Tone</label>
+              <select id="vsVoiceName">
+                <option value="Sulafat">Sulafat (Warm Empathetic Female)</option>
+                <option value="Achernar">Achernar (Whisper-Soft Night Calm)</option>
+                <option value="Aoede">Aoede (Gentle Soothing Female)</option>
+                <option value="Vindemiatrix">Vindemiatrix (Soft Breath-Paced Female)</option>
+                <option value="Enceladus">Enceladus (Calm Breathy Male)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Target Duration (seconds)</label>
+              <input type="number" id="vsDuration" value="35" min="20" max="58" />
+            </div>
+            <div class="field">
+              <label>Unique Rainy/Cozy Clips (1 to 5)</label>
+              <input type="number" id="vsClips" value="3" min="1" max="5" />
+            </div>
+            <div class="field">
+              <label>After Render Finishes</label>
+              <select id="vsPublishMode">
+                <option value="public">Auto-Publish Public on YouTube</option>
+                <option value="scheduled">Auto-Schedule Peak Release (19:00 UTC)</option>
+                <option value="unlisted">Auto-Upload Unlisted (Preview)</option>
+                <option value="local">Render Locally Only (Preview Player Below)</option>
+              </select>
+            </div>
+          </div>
+          <div class="note-box" style="margin-top:14px;margin-bottom:14px;">
+            <strong>Complete YouTube Shorts SEO Included Automatically:</strong> Stage 1 live keyword research, search-focused title with <code>#shorts</code>, spoken script embedded inside the description, up to 22 YouTube tags (&lt;480 chars), 5 to 6 ranking hashtags, warm pinned question comment, Category 22 spoken setup, and 100% claim-free audio.
+          </div>
+          <button class="btn btn-primary" onclick="launchVoiceShortNow()">Generate Voice Short Now</button>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:16px;">
+          <div class="card" style="margin-bottom:0;">
+            <div class="card-hd">
+              <h2>Live Voice Short Progress &amp; ETA</h2>
+              <span id="vsTasksPill" class="pill">Idle</span>
+            </div>
+            <div id="vsTasksContainer" style="display:flex;flex-direction:column;gap:12px;">No active voice builds right now.</div>
+          </div>
+          <div class="card" style="margin-bottom:0;">
+            <div class="card-hd"><h2>Upcoming Daily Topics (14-Day Queue)</h2></div>
+            <div id="vsQueueList" style="max-height:260px;overflow-y:auto;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px;">
+        <div class="card-hd">
+          <h2>Rendered Voice Comfort Shorts (Listen, Review SEO &amp; Publish)</h2>
+          <button class="btn btn-sm" onclick="loadOverview()">Refresh List</button>
+        </div>
+        <div id="vsJobsList" style="display:flex;flex-direction:column;gap:14px;"></div>
+      </div>
+    </section>
+
+    <!-- STUDIO & SELF-HEALER TAB -->
+    <section id="tab-studio" class="panel">
+      <!-- 1-CLICK MASTER DAILY AUTOPILOT HERO CARD -->
+      <div class="card" id="masterAutopilotCard" style="margin-bottom:16px;border-color:rgba(16,185,129,0.35);background:linear-gradient(135deg, rgba(16,185,129,0.10), rgba(56,189,248,0.08));">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px;margin-bottom:12px;">
+          <div>
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px;">
+              <h2 style="font-size:18px;">1-Click Full YouTube Autopilot (Daily Hands-Free Growth)</h2>
+              <span id="apStatusBadge" class="badge badge-amber">PAUSED</span>
+            </div>
+            <p id="apSummaryLine" style="font-size:13px;color:var(--muted);">
+              Rotates all 7 wellness topics daily with unique 4K/1080p footage, unique free studio music, slow-motion + scene shuffle, AI SEO, YouTube auto-publish, and daily Self-Heal.
+            </p>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;">
+            <button id="btnMasterStart" class="btn btn-primary" style="padding:12px 20px;font-size:14px;" onclick="startMasterAutopilot()">
+              1-Click Full Autopilot: Make & Upload Daily
+            </button>
+            <button class="btn" onclick="saveAutopilotConfig(true)">Save Daily Schedule</button>
+            <button id="btnPauseAutopilot" class="btn" style="display:none;" onclick="saveAutopilotConfig(false)">Pause</button>
+          </div>
+        </div>
+        <div class="form-grid" style="grid-template-columns:repeat(3, minmax(0, 1fr));">
+          <div class="field">
+            <label>Daily Auto-Run Time (Local)</label>
+            <input type="text" id="masterTime" value="14:00" placeholder="HH:MM (e.g. 14:00)" />
+          </div>
+          <div class="field">
+            <label>Daily Videos Scope</label>
+            <select id="masterOnly">
+              <option value="both">Full Daily Pair (1 Long-Form + 1 Short)</option>
+              <option value="long">Daily Long-Form Video Only (30-60 min)</option>
+              <option value="short">Daily Short Only (20-22 sec)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Auto-Publish Mode on YouTube</label>
+            <select id="masterPrivacy">
+              <option value="public">Publish Public Immediately</option>
+              <option value="scheduled">Schedule Peak Evening Release (19:00 UTC)</option>
+              <option value="unlisted">Upload Unlisted (Safe Review)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-hd"><h2>Generate Custom Pro Video</h2></div>
+          <div class="form-grid">
+            <div class="field" style="grid-column:span 2;">
+              <label>Video Topic / Keywords</label>
+              <input type="text" id="stTopic" value="rain sounds and soft piano sleep" />
+            </div>
+            <div class="field">
+              <label>Format</label>
+              <select id="stFormat" onchange="syncDurationPreset()">
+                <option value="short">YouTube Short (9:16)</option>
+                <option value="long">Long-Form Video (16:9)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Duration (seconds)</label>
+              <input type="number" id="stDuration" value="22" min="10" max="14400" oninput="updateTimeEstimate()" />
+              <div id="stEstimate" class="vid-meta" style="margin-top:4px;color:#7dd3fc;">Estimated build time: ~2-3 min</div>
+            </div>
+            <div class="field">
+              <label>Visual Editing Mode</label>
+              <select id="stVisualMode" onchange="updateTimeEstimate()">
+                <option value="multi">Pro Multi-Visual (Random Shuffle + 0.74x Slow-Mo)</option>
+                <option value="seamless-single">Seamless Single Loop (Invisible Blend)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Unique Clips Count (1 to 8)</label>
+              <input type="number" id="stClips" value="3" min="1" max="8" oninput="updateTimeEstimate()" />
+            </div>
+            <div class="field">
+              <label>Voiceover Mode (Gemini Human TTS)</label>
+              <select id="stVoiceMode">
+                <option value="guided">Guided Human Meditation Voice + Captions (Best for Shorts)</option>
+                <option value="none">Music Only (Instrumental Long-Form)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Voice Tone</label>
+              <select id="stVoiceName">
+                <option value="Sulafat">Sulafat (Warm Empathetic Female - Heartbreak Comfort)</option>
+                <option value="Achernar">Achernar (Whisper-Soft Night Comfort)</option>
+                <option value="Aoede">Aoede (Gentle Soothing Female)</option>
+                <option value="Vindemiatrix">Vindemiatrix (Soft Breath-Paced Female)</option>
+                <option value="Enceladus">Enceladus (Calm Breathy Male)</option>
+              </select>
+            </div>
+            <div class="field" style="grid-column:span 2;">
+              <label>After Video Finishes Rendering (Auto-Publish Option)</label>
+              <select id="stPublishMode">
+                <option value="public">Auto-Publish Public on YouTube Immediately</option>
+                <option value="scheduled">Auto-Schedule Peak Release on YouTube (19:00 UTC)</option>
+                <option value="unlisted">Auto-Upload as Unlisted (Safe Review)</option>
+                <option value="local">Render Locally Only (Publish Later from Panel Below)</option>
+              </select>
+            </div>
+          </div>
+          <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;">
+            <button class="btn btn-primary" onclick="launchCustomPipeline()">Start Custom Video Build</button>
+            <button class="btn" type="button" onclick="loadHeartbreakPreset()" style="border-color:rgba(251,191,36,0.4);color:#fde68a;">Load Heartbreak Comfort Short Preset</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-hd">
+            <h2>Self-Learning Pillar Weights & Thumbnail Sync</h2>
+          </div>
+          <div id="pillarWeightsList" style="margin-bottom:14px;"></div>
+          <div id="musicLibraryBox" class="note-box" style="margin-bottom:12px;">
+            Loading 100% Claim-Free Music Library status...
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;">
+            <button class="btn" onclick="retryThumbnails()">Upload Queued Thumbnails (14 Pending)</button>
+            <a class="btn" href="https://studio.youtube.com/channel/UCPSD9bwe8V55OrLxt4K2LRw/music" target="_blank" style="text-decoration:none;">Open YouTube Audio Library</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-hd">
+            <h2>Live Background Tasks, Progress & ETA</h2>
+            <span id="tasksSummaryPill" class="pill">Idle</span>
+          </div>
+          <div id="tasksContainer" style="display:flex;flex-direction:column;gap:12px;">No active studio jobs yet.</div>
+        </div>
+        <div class="card">
+          <div class="card-hd"><h2>Self-Healing History Log</h2></div>
+          <div id="healHistoryFull" style="max-height:260px;overflow-y:auto;"></div>
+        </div>
+      </div>
+
+      <!-- RENDERED VIDEOS READY TO PUBLISH -->
+      <div class="card" style="margin-top:16px;">
+        <div class="card-hd">
+          <h2>Rendered Videos Ready to Publish on YouTube</h2>
+          <button class="btn btn-sm" onclick="loadOverview()">Refresh List</button>
+        </div>
+        <div id="renderedJobsList" class="grid-2" style="margin-bottom:0;"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- DEEP DIVE MODAL -->
+  <div id="videoModal" class="modal-backdrop" onclick="if(event.target===this) closeModal()">
+    <div class="modal">
+      <div class="card-hd">
+        <div>
+          <h2 id="modalTitle">Video Deep Analytics</h2>
+          <p id="modalSub" style="font-size:12px;color:var(--muted);"></p>
+        </div>
+        <button class="btn btn-sm" onclick="closeModal()">Close</button>
+      </div>
+      <canvas id="modalChart" class="chart" width="820" height="210"></canvas>
+      <div class="grid-3-1" style="margin-top:16px;margin-bottom:0;">
+        <div class="card">
+          <div class="card-hd"><h2>Top Countries (This Video)</h2></div>
+          <div id="modalCountries">Loading...</div>
+        </div>
+        <div class="card">
+          <div class="card-hd"><h2>Devices & Traffic</h2></div>
+          <div id="modalDevices">Loading...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    let STATE = null;
+    let CHART_DAYS = 30;
+    let POLL_TIMER = null;
+
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+    function fmtNum(n) { return Number(n || 0).toLocaleString('en-US'); }
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => { el.style.display = 'none'; }, 4200);
+    }
+
+    function switchTab(id, btn) {
+      document.querySelectorAll('.panel').forEach((p) => p.classList.remove('active'));
+      document.querySelectorAll('.tab').forEach((t) => t.classList.remove('active'));
+      document.getElementById('tab-' + id).classList.add('active');
+      if (btn) btn.classList.add('active');
+      if (id === 'overview') drawDailyChart('dailyChart', (STATE?.snapshot?.dailySeries || []).slice(-CHART_DAYS));
+    }
+
+    function syncDurationPreset() {
+      const fmt = document.getElementById('stFormat').value;
+      document.getElementById('stDuration').value = fmt === 'long' ? 1800 : 25;
+      document.getElementById('stClips').value = fmt === 'long' ? 6 : 3;
+      const vm = document.getElementById('stVoiceMode');
+      if (vm) vm.value = fmt === 'short' ? 'guided' : 'none';
+      updateTimeEstimate();
+    }
+
+    function updateTimeEstimate() {
+      const fmt = document.getElementById('stFormat').value;
+      const mode = document.getElementById('stVisualMode').value;
+      const est = document.getElementById('stEstimate');
+      if (!est) return;
+      if (fmt === 'short') {
+        est.textContent = 'Estimated build time: ~2 to 3 minutes';
+      } else if (mode === 'seamless-single') {
+        est.textContent = 'Estimated build time: ~2 to 4 minutes (fast seamless stream-copy)';
+      } else {
+        est.textContent = 'Estimated build time: ~4 to 7 minutes (6 unique scenes + fast stream-copy)';
+      }
+    }
+
+    function setChartDays(days) {
+      CHART_DAYS = days;
+      drawDailyChart('dailyChart', (STATE?.snapshot?.dailySeries || []).slice(-CHART_DAYS));
+    }
+
+    function drawDailyChart(canvasId, series) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width, H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+
+      if (!series || !series.length) {
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '14px Segoe UI';
+        ctx.fillText('No daily data available for this window yet.', 24, H / 2);
+        return;
+      }
+
+      const padL = 44, padR = 20, padT = 18, padB = 30;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const maxViews = Math.max(...series.map((d) => d.views), 1);
+      const maxMin = Math.max(...series.map((d) => d.watchMinutes), 1);
+
+      ctx.strokeStyle = 'rgba(148,163,184,0.14)';
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) {
+        const y = padT + (plotH * i) / 4;
+        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+        ctx.fillStyle = '#64748b';
+        ctx.font = '11px Segoe UI';
+        ctx.fillText(Math.round(maxViews * (1 - i / 4)), 6, y + 4);
+      }
+
+      const barW = Math.max(4, (plotW / series.length) * 0.56);
+      series.forEach((d, idx) => {
+        const x = padL + (plotW * (idx + 0.5)) / series.length - barW / 2;
+        const bh = (d.views / maxViews) * plotH;
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.42)';
+        ctx.fillRect(x, padT + plotH - bh, barW, bh);
+      });
+
+      ctx.strokeStyle = '#10b981';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      series.forEach((d, idx) => {
+        const x = padL + (plotW * (idx + 0.5)) / series.length;
+        const y = padT + plotH - (d.watchMinutes / maxMin) * plotH;
+        if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '11px Segoe UI';
+      const step = Math.max(1, Math.floor(series.length / 6));
+      series.forEach((d, idx) => {
+        if (idx % step === 0 || idx === series.length - 1) {
+          const x = padL + (plotW * (idx + 0.5)) / series.length - 16;
+          ctx.fillText(d.day.slice(5), x, H - 8);
+        }
+      });
+    }
+
+    function renderBars(containerId, items, labelKey, valKey, suffix = '') {
+      const el = document.getElementById(containerId);
+      if (!items || !items.length) {
+        el.innerHTML = '<div class="vid-meta">No analytics rows recorded for this window yet.</div>';
+        return;
+      }
+      const maxVal = Math.max(...items.map((x) => Number(x[valKey] || 0)), 1);
+      el.innerHTML = items.slice(0, 8).map((it) => {
+        const v = Number(it[valKey] || 0);
+        const pct = Math.max(2, Math.round((v / maxVal) * 100));
+        return `<div class="bar-row">
+          <div class="bar-row-top"><span><strong>${esc(it[labelKey])}</strong></span><span style="color:var(--muted)">${fmtNum(v)}${suffix} (${it.watchHours != null ? it.watchHours + ' hrs' : ''})</span></div>
+          <div class="bar-track"><div class="bar-val" style="width:${pct}%"></div></div>
+        </div>`;
+      }).join('');
+    }
+
+    function renderAll(data) {
+      STATE = data;
+      const snap = data.snapshot;
+      const weekly = data.weeklyReport;
+      const apis = data.apis || {};
+
+      document.getElementById('pillYoutube').classList.toggle('ok', Boolean(apis.youtubeOAuth));
+      document.getElementById('pillGemini').classList.toggle('ok', Boolean(apis.gemini));
+      document.getElementById('pillPexels').classList.toggle('ok', Boolean(apis.pexels));
+      document.getElementById('pillPixabay').classList.toggle('ok', Boolean(apis.pixabay));
+
+      if (snap?.channel) {
+        const ch = snap.channel;
+        document.getElementById('channelName').textContent = `${ch.title} | Growth Control Studio`;
+        document.getElementById('channelSubtitle').textContent = `${ch.customUrl} · ${ch.publicVideoCount} public videos · Synced ${snap.fetchedAtUtc.slice(0, 16).replace('T', ' ')} UTC`;
+
+        document.getElementById('kpiSubs').textContent = fmtNum(ch.subscribers);
+        document.getElementById('kpiSubsDelta').textContent = `Last 7d net: ${ch.last7d.subsNet >= 0 ? '+' : ''}${ch.last7d.subsNet}`;
+        document.getElementById('kpiSubsPct').textContent = `${ch.yppSubsPct}% of 1,000`;
+        document.getElementById('barSubs').style.width = `${Math.min(100, ch.yppSubsPct)}%`;
+
+        document.getElementById('kpiWatch365').textContent = `${ch.watchHours365d} hrs`;
+        document.getElementById('kpiWatchLife').textContent = `Lifetime: ${fmtNum(ch.watchHoursLife)} hrs`;
+        document.getElementById('kpiWatchPct').textContent = `${ch.yppWatchHoursPct}% of 4,000`;
+        document.getElementById('barWatch').style.width = `${Math.max(1, Math.min(100, ch.yppWatchHoursPct))}%`;
+
+        document.getElementById('kpiViews30').textContent = `${fmtNum(ch.last30d.views)} views`;
+        document.getElementById('kpiViews7').textContent = `Last 7d: ${fmtNum(ch.last7d.views)} views (${ch.last7d.watchHours}h)`;
+        document.getElementById('kpiTotalViews').textContent = `Life: ${fmtNum(ch.totalViews)}`;
+
+        const healthScore = weekly?.channelHealthScore ?? 78;
+        document.getElementById('kpiHealth').textContent = `${healthScore} / 100`;
+        document.getElementById('kpiThumbsStatus').textContent = `Thumbs: ${data.thumbReport.uploadedCount} live / ${data.thumbReport.pendingCount} queued`;
+        document.getElementById('kpiWinPillar').textContent = `Winner: ${(data.pillarWeights?.topPillar || 'sleep').toUpperCase()}`;
+        document.getElementById('barHealth').style.width = `${healthScore}%`;
+
+        const series = (snap.dailySeries || []).slice(-CHART_DAYS);
+        drawDailyChart('dailyChart', series);
+        document.getElementById('dailySummaryLine').textContent = `Blue bars = Daily Views | Green line = Daily Watch Minutes (last ${series.length} days shown)`;
+
+        const top4 = [...snap.videos].filter((v) => v.privacyStatus === 'public').sort((a, b) => b.viewsTotal - a.viewsTotal).slice(0, 4);
+        document.getElementById('topWinnersList').innerHTML = top4.map((v) => `
+          <div class="list-item" style="cursor:pointer" onclick="openVideoModal('${esc(v.id)}')">
+            <img src="${esc(v.thumbnailUrl)}" style="width:100%;height:110px;object-fit:cover;border-radius:8px;margin-bottom:8px;" />
+            <div class="vid-title" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">${esc(v.title)}</div>
+            <div class="vid-meta" style="margin-top:6px;">${fmtNum(v.viewsTotal)} views · ${v.watchHoursLife} hrs · ${v.avgViewPercentage}% ret</div>
+          </div>`).join('');
+
+        // Audience
+        document.getElementById('privacyNoteBox').textContent = snap.audience.privacyNote;
+        document.getElementById('geoWindowBadge').textContent = snap.audience.geoWindow.replace(/_/g, ' ');
+        document.getElementById('countriesTbody').innerHTML = (snap.audience.countries || []).map((c) => `
+          <tr>
+            <td><strong>${esc(c.country)}</strong></td>
+            <td>${fmtNum(c.views)}</td>
+            <td>${c.watchHours} hrs</td>
+            <td><span class="badge ${c.avgViewPercentage >= 45 ? 'badge-emerald' : 'badge-cyan'}">${c.avgViewPercentage}%</span></td>
+          </tr>`).join('') || '<tr><td colspan="4">No country rows available.</td></tr>';
+        renderBars('devicesBars', snap.audience.devices, 'deviceType', 'views', ' views');
+        renderBars('osBars', snap.audience.operatingSystems, 'os', 'views', ' views');
+        renderBars('trafficBars', snap.audience.trafficSources, 'source', 'views', ' views');
+
+        renderVideosTable();
+      }
+
+      // Latest Self-Heal summary
+      const healEntries = data.selfHealLog || [];
+      const latestHeal = healEntries[0];
+      document.getElementById('latestHealList').innerHTML = latestHeal
+        ? `<div class="vid-meta" style="margin-bottom:8px;">Last run: ${latestHeal.ranAtUtc.slice(0, 16).replace('T', ' ')} UTC</div>` +
+          latestHeal.actions.map((a) => `<div class="list-item">${esc(a)}</div>`).join('')
+        : '<div class="vid-meta">Run Self-Heal to generate initial diagnostic actions.</div>';
+
+      document.getElementById('healHistoryFull').innerHTML = healEntries.map((h) => `
+        <div class="list-item">
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+            <strong>Health ${h.healthScore}/100 · Top: ${esc(h.topPillar)}</strong>
+            <span class="vid-meta">${h.ranAtUtc.slice(0, 16).replace('T', ' ')} UTC</span>
+          </div>
+          <div class="vid-meta">${h.actions.map((a) => esc(a)).join(' | ')}</div>
+        </div>`).join('') || '<div class="vid-meta">No self-heal logs yet.</div>';
+
+      // Weekly Report
+      if (weekly) {
+        document.getElementById('weeklyTitle').textContent = `${weekly.weekLabel} | Health ${weekly.channelHealthScore}/100`;
+        document.getElementById('weeklyMeta').textContent = `Generated by ${weekly.plannerMode} · Top Pillar: ${weekly.winningPillar}`;
+        document.getElementById('weeklySummary').textContent = weekly.executiveSummary;
+        document.getElementById('weeklyWins').innerHTML = (weekly.wins || []).map((w) => `<div class="list-item">${esc(w)}</div>`).join('');
+        document.getElementById('weeklyMonetization').innerHTML = `
+          <div><strong>Subs:</strong> ${weekly.monetizationRoadmap.subsProgressPct}% | <strong>Watch Hours:</strong> ${weekly.monetizationRoadmap.watchHoursProgressPct}%</div>
+          <div style="margin-top:4px;"><strong>Weekly Target:</strong> ${esc(weekly.monetizationRoadmap.weeklyTargetUploads)}</div>
+          <div class="vid-meta" style="margin-top:6px;">${esc(weekly.monetizationRoadmap.advice)}</div>`;
+        document.getElementById('weeklyImprovements').innerHTML = (weekly.needsImprovement || []).map((imp) => `
+          <div class="list-item" data-imp-id="${esc(imp.id || imp.area)}">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;gap:8px;">
+              <strong>${esc(imp.area)}</strong>
+              <span class="badge ${imp.priority === 'high' ? 'badge-rose' : 'badge-amber'}">${esc(imp.priority)}</span>
+            </div>
+            <div style="font-size:12px;color:var(--muted);">${esc(imp.issue)}</div>
+            <div style="font-size:12px;color:#6ee7b7;margin-top:4px;">Action: ${esc(imp.action)}</div>
+            <div style="display:flex;gap:8px;margin-top:8px;">
+              ${imp.id === 'pending-thumbnails' ? `<button class="btn btn-sm btn-primary" onclick="retryThumbnails()">Retry Upload Now</button>` : ''}
+              <button class="btn btn-sm" onclick='resolveImprovement(${JSON.stringify(imp.id || imp.area)}, this)'>Mark Done</button>
+            </div>
+          </div>`).join('') || '<div class="list-item" style="color:#6ee7b7;border-color:rgba(16,185,129,0.35);">All actionable channel checks are clear right now.</div>';
+        document.getElementById('weeklyTopics').innerHTML = (weekly.recommendedNextTopics || []).map((t) => `
+          <div class="list-item" style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+            <span>${esc(t)}</span>
+            <button class="btn btn-sm" onclick="loadTopicIntoStudio('${esc(t)}')">Use in Studio</button>
+          </div>`).join('');
+
+        const activeFixesHtml = (weekly.videoFixSuggestions || []).map((f) => `
+          <div class="list-item" data-fix-vid="${esc(f.videoId)}">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <span class="vid-meta">Current: ${esc(f.currentTitle)}</span>
+              <span class="badge badge-amber">Needs Fix</span>
+            </div>
+            <div style="font-weight:700;color:#7dd3fc;margin:4px 0;">Suggested: ${esc(f.suggestedTitle)}</div>
+            <div class="vid-meta">${esc(f.defectReason || f.reason)}</div>
+            <div style="display:flex;gap:8px;margin-top:8px;">
+              <button class="btn btn-sm btn-primary" onclick='applyTitleFix(${JSON.stringify(f.videoId)}, ${JSON.stringify(f.suggestedTitle)}, this)'>Apply Fix Live to YouTube</button>
+              <button class="btn btn-sm" onclick='dismissTitleFix(${JSON.stringify(f.videoId)}, ${JSON.stringify(f.currentTitle)}, this)'>Dismiss (14d)</button>
+            </div>
+          </div>`).join('');
+
+        const monitoringRows = (weekly.monitoringCooldowns || data.appliedActions?.titleFixes?.filter((t) => t.status === 'applied') || []).slice(0, 6);
+        const monitoringHtml = monitoringRows.length
+          ? `<div style="margin-top:12px;">
+              <div class="vid-meta" style="margin-bottom:6px;text-transform:uppercase;letter-spacing:0.05em;">Applied Title Fixes (14-Day YouTube Test Window)</div>
+              ${monitoringRows.map((m) => `
+                <div class="list-item" style="border-color:rgba(16,185,129,0.28);">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                    <strong style="color:#6ee7b7;font-size:12px;">${esc(m.appliedTitle || m.videoId)}</strong>
+                    <span class="badge badge-emerald">Monitoring until ${esc((m.cooldownUntilUtc || '').slice(0, 10))}</span>
+                  </div>
+                </div>`).join('')}
+            </div>`
+          : '';
+
+        document.getElementById('weeklyFixes').innerHTML =
+          (activeFixesHtml || '<div class="list-item" style="color:#6ee7b7;border-color:rgba(16,185,129,0.35);">All eligible video titles are clean and optimized. No title changes needed right now.</div>') +
+          monitoringHtml;
+      }
+
+      // Pillar weights
+      if (data.pillarWeights?.pillars) {
+        renderBars('pillarWeightsList', data.pillarWeights.pillars, 'pillar', 'score', ' pts');
+      }
+
+      // 100% Claim-Free Music Library status
+      if (data.musicLibrarySummary) {
+        const m = data.musicLibrarySummary;
+        const folderCounts = Object.entries(m.folders || {}).map(([k, v]) => `${k}: ${v}`).join(' · ');
+        document.getElementById('musicLibraryBox').innerHTML =
+          `<strong>100% Content-ID-Safe Audio Mode:</strong> ${m.totalTracks} verified local tracks loaded (${esc(folderCounts)}). Mixkit MP3 auto-download is <strong>OFF</strong> (uses YouTube Audio Library files or 100% original 7-pillar stereo audio).`;
+      }
+
+      // Autopilot Master Card
+      if (data.autopilotConfig) {
+        const cfg = data.autopilotConfig;
+        const badge = document.getElementById('apStatusBadge');
+        badge.textContent = cfg.enabled ? 'DAILY AUTOPILOT: ACTIVE' : 'PAUSED';
+        badge.className = `badge ${cfg.enabled ? 'badge-emerald' : 'badge-amber'}`;
+        document.getElementById('btnPauseAutopilot').style.display = cfg.enabled ? 'inline-flex' : 'none';
+        document.getElementById('masterTime').value = cfg.dailyTimeLocal || '14:00';
+        document.getElementById('masterOnly').value = cfg.only || 'both';
+        document.getElementById('masterPrivacy').value = cfg.privacy || 'public';
+        document.getElementById('apSummaryLine').textContent = cfg.enabled
+          ? `Active: runs daily at ${cfg.dailyTimeLocal} local time (${cfg.only}, publish=${cfg.privacy})${cfg.lastTriggeredDate ? ' | Last run: ' + cfg.lastTriggeredDate : ''}`
+          : 'Paused: click "1-Click Full Autopilot: Make & Upload Daily" to start today\'s build & turn on daily automatic uploads across all 7 topics.';
+      }
+
+      // Voice Comfort Shorts Tab (Autopilot + Queue + Rendered Voice Shorts Player & SEO)
+      if (data.voiceAutopilotConfig) {
+        const vcfg = data.voiceAutopilotConfig;
+        const vsBadge = document.getElementById('vsApStatusBadge');
+        vsBadge.textContent = vcfg.enabled ? 'DAILY VOICE AUTO: ACTIVE' : 'PAUSED';
+        vsBadge.className = `badge ${vcfg.enabled ? 'badge-emerald' : 'badge-amber'}`;
+        document.getElementById('btnPauseVoiceAuto').style.display = vcfg.enabled ? 'inline-flex' : 'none';
+        document.getElementById('vsDailyTime').value = vcfg.dailyTimeLocal || '19:00';
+        document.getElementById('vsDailyTrack').value = vcfg.track || 'heartbreak-women';
+        document.getElementById('vsDailyVoice').value = vcfg.voiceName || 'Sulafat';
+        document.getElementById('vsDailyPrivacy').value = vcfg.privacy || 'public';
+        document.getElementById('vsApSummaryLine').textContent = vcfg.enabled
+          ? `Active: generates & publishes a new Voice Short daily at ${vcfg.dailyTimeLocal} local time (${vcfg.voiceName}, ${vcfg.privacy})${vcfg.lastTriggeredDate ? ' | Last run: ' + vcfg.lastTriggeredDate : ''}`
+          : 'Paused: click "1-Click Daily Voice Auto: Generate & Publish Every Day" to generate today\'s comfort Short and automate daily YouTube publishing.';
+
+        const tracks = data.voiceShortsCatalog?.tracks || {};
+        const pool = (tracks[vcfg.track] || tracks['heartbreak-women'])?.topics || [];
+        const nextIdx = Number(data.voiceShortsState?.nextSlotIndex || 0);
+        if (pool.length) {
+          const curSlot = pool[nextIdx % pool.length];
+          document.getElementById('vsNextSlotPreview').textContent = `Next Queued Day (${(nextIdx % pool.length) + 1}/${pool.length}): "${curSlot.label}" (${curSlot.topic})`;
+          const upcoming = [];
+          for (let i = 0; i < Math.min(5, pool.length); i++) {
+            const item = pool[(nextIdx + i) % pool.length];
+            upcoming.push(`<div class="list-item" style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+              <div>
+                <div style="font-weight:700;font-size:13px;">${i === 0 ? 'Next Up: ' : 'Day +' + i + ': '}${esc(item.label)}</div>
+                <div class="vid-meta">${esc(item.topic)}</div>
+              </div>
+              <button class="btn btn-sm" onclick='setVoicePreset(${JSON.stringify(item.topic)})'>Load</button>
+            </div>`);
+          }
+          document.getElementById('vsQueueList').innerHTML = upcoming.join('');
+        }
+      }
+
+      const voiceJobs = (data.renderedJobs || []).filter((j) => j.voiceMode === 'guided');
+      const vsJobsBox = document.getElementById('vsJobsList');
+      if (vsJobsBox) {
+        vsJobsBox.innerHTML = voiceJobs.length
+          ? voiceJobs.slice(0, 10).map((j) => {
+              const durLabel = `${Math.round(j.durationSeconds)}s`;
+              const seo = j.seo || {};
+              const statusHtml = j.uploaded
+                ? `<a href="${esc(j.youtubeUrl)}" target="_blank" class="badge badge-emerald" style="text-decoration:none;">Published (${esc(j.privacyStatus || 'live')}) - Open Video</a>`
+                : `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;">
+                    <button class="btn btn-sm btn-primary" onclick='publishJob(${JSON.stringify(j.jobSlug)}, "public", this)'>Publish Public Now</button>
+                    <button class="btn btn-sm btn-violet" onclick='publishJob(${JSON.stringify(j.jobSlug)}, "scheduled", this)'>Schedule Peak</button>
+                    <button class="btn btn-sm" onclick='publishJob(${JSON.stringify(j.jobSlug)}, "unlisted", this)'>Upload Unlisted</button>
+                  </div>`;
+              const tagsHtml = (seo.hashtags || []).map((h) => `<span class="badge badge-cyan">${esc(h)}</span>`).join(' ');
+              const linesHtml = (j.spokenLines || []).map((l) => `<li>${esc(l)}</li>`).join('');
+              return `<div class="list-item" style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;margin-bottom:0;">
+                <video controls preload="metadata" poster="${esc(j.thumbnailUrl)}" src="${esc(j.videoUrl)}" style="width:170px;height:302px;border-radius:12px;background:#020617;object-fit:cover;border:1px solid var(--border);"></video>
+                <div style="flex:1;min-width:260px;">
+                  <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px;align-items:center;">
+                    <span class="badge badge-violet">${esc(j.voiceName || 'Guided Voice')}</span>
+                    ${j.scriptStyle ? `<span class="badge badge-amber">${esc(j.scriptStyle)}</span>` : ''}
+                    <span class="badge badge-emerald">${Number(seo.tagsCount || 0)} SEO Tags · Cat ${esc(seo.categoryId || '22')}</span>
+                  </div>
+                  <div class="vid-title" style="font-size:15px;">${esc(j.title)}</div>
+                  <div class="vid-meta" style="margin:4px 0 8px;">${durLabel} · ${j.sizeMB} MB · ${j.clipCount} scene(s)${j.slowMotionFactor ? ' · ' + j.slowMotionFactor + 'x slow-mo' : ''}</div>
+                  <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;">${tagsHtml}</div>
+                  <details style="margin:8px 0;font-size:12px;color:#cbd5e1;">
+                    <summary style="cursor:pointer;color:#7dd3fc;font-weight:600;">View Spoken Words, SEO Description &amp; Tags</summary>
+                    ${linesHtml ? `<ul style="margin:8px 0 8px 18px;line-height:1.5;">${linesHtml}</ul>` : ''}
+                    ${seo.descriptionPreview ? `<div class="console" style="max-height:110px;margin-top:6px;">${esc(seo.descriptionPreview)}...</div>` : ''}
+                    ${(seo.tags || []).length ? `<div class="vid-meta" style="margin-top:6px;"><strong>Top Tags:</strong> ${esc((seo.tags || []).join(', '))}</div>` : ''}
+                    ${seo.pinnedComment ? `<div class="vid-meta" style="margin-top:4px;"><strong>Pinned Comment:</strong> ${esc(seo.pinnedComment)}</div>` : ''}
+                  </details>
+                  ${statusHtml}
+                </div>
+              </div>`;
+            }).join('')
+          : '<div class="vid-meta">No Voice Comfort Shorts rendered yet. Generate one above to listen &amp; publish.</div>';
+      }
+
+      // Rendered Jobs Ready to Publish
+      const jobsBox = document.getElementById('renderedJobsList');
+      const jobs = data.renderedJobs || [];
+      jobsBox.innerHTML = jobs.length
+        ? jobs.slice(0, 10).map((j) => {
+            const durLabel = j.durationSeconds >= 60 ? `${Math.round(j.durationSeconds / 60)}m` : `${Math.round(j.durationSeconds)}s`;
+            const statusHtml = j.uploaded
+              ? `<a href="${esc(j.youtubeUrl)}" target="_blank" class="badge badge-emerald" style="text-decoration:none;">Published (${esc(j.privacyStatus || 'live')}) - Open Video</a>`
+              : `<div style="display:flex;flex-wrap:wrap;gap:6px;">
+                  <button class="btn btn-sm btn-primary" onclick='publishJob(${JSON.stringify(j.jobSlug)}, "public", this)'>Publish Public Now</button>
+                  <button class="btn btn-sm btn-violet" onclick='publishJob(${JSON.stringify(j.jobSlug)}, "scheduled", this)'>Schedule Peak</button>
+                  <button class="btn btn-sm" onclick='publishJob(${JSON.stringify(j.jobSlug)}, "unlisted", this)'>Upload Unlisted</button>
+                </div>`;
+            return `<div class="list-item" style="display:flex;gap:12px;align-items:center;margin-bottom:0;">
+              ${j.thumbnailUrl ? `<img class="thumb-mini" src="${esc(j.thumbnailUrl)}" style="width:112px;height:63px;" />` : ''}
+              <div style="flex:1;min-width:0;">
+                <div class="vid-title" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(j.title)}</div>
+                <div class="vid-meta" style="margin:4px 0 8px;">${esc(j.format.toUpperCase())} · ${durLabel} · ${j.sizeMB} MB · ${j.clipCount} scene(s)${j.slowMotionFactor ? ' · ' + j.slowMotionFactor + 'x slow-mo' : ''}</div>
+                ${statusHtml}
+              </div>
+            </div>`;
+          }).join('')
+        : '<div class="vid-meta">No rendered jobs found yet.</div>';
+
+      renderTasks(data.tasks || []);
+    }
+
+    function renderVideosTable() {
+      const videos = STATE?.snapshot?.videos || [];
+      const q = document.getElementById('videoSearch').value.trim().toLowerCase();
+      const flt = document.getElementById('videoFilter').value;
+      const sortKey = document.getElementById('videoSort').value;
+
+      const list = videos
+        .filter((v) => (!q || v.title.toLowerCase().includes(q) || v.id.toLowerCase().includes(q)))
+        .filter((v) => flt === 'all' || v.healthTier === flt)
+        .sort((a, b) => Number(b[sortKey] || 0) - Number(a[sortKey] || 0));
+
+      document.getElementById('videosTbody').innerHTML = list.map((v) => `
+        <tr>
+          <td>
+            <div class="vid-cell">
+              <img class="thumb-mini" src="${esc(v.thumbnailUrl)}" alt="" />
+              <div>
+                <div class="vid-title">${esc(v.title)}</div>
+                <div class="vid-meta">${esc(v.id)} · ${esc(v.publishedAt)} · ${esc(v.privacyStatus)} · ${v.thumbLive ? '<span style="color:#6ee7b7">Thumb Live</span>' : '<span style="color:#fcd34d">Thumb Queued</span>'}</div>
+              </div>
+            </div>
+          </td>
+          <td><span class="badge badge-violet">${esc(v.pillar)}</span></td>
+          <td><strong>${fmtNum(v.viewsTotal)}</strong> <span class="vid-meta">/ ${fmtNum(v.views28)} (28d)</span></td>
+          <td>${v.watchHoursLife} hrs</td>
+          <td>${v.avgViewPercentage}%</td>
+          <td>${fmtNum(v.likesTotal)} / ${fmtNum(v.commentsTotal)}</td>
+          <td><span class="badge ${v.seoScore >= 90 ? 'badge-emerald' : 'badge-amber'}">${v.seoScore}/100</span></td>
+          <td><button class="btn btn-sm" onclick="openVideoModal('${esc(v.id)}')">Daily Deep Dive</button></td>
+        </tr>`).join('') || '<tr><td colspan="8">No matching videos.</td></tr>';
+    }
+
+    function fmtSec(sec) {
+      if (sec == null || Number.isNaN(Number(sec))) return 'Calculating...';
+      const s = Math.max(0, Math.round(Number(sec)));
+      const m = Math.floor(s / 60);
+      const rem = s % 60;
+      return m > 0 ? `${m}m ${rem}s` : `${rem}s`;
+    }
+
+    function renderTasks(tasks) {
+      const box = document.getElementById('tasksContainer');
+      const pill = document.getElementById('tasksSummaryPill');
+      const vsBox = document.getElementById('vsTasksContainer');
+      const vsPill = document.getElementById('vsTasksPill');
+      const runningCount = tasks.filter((t) => t.status === 'running').length;
+      if (pill) {
+        pill.textContent = runningCount ? `${runningCount} Running Live` : 'Idle';
+        pill.classList.toggle('ok', runningCount > 0);
+      }
+      if (vsPill) {
+        vsPill.textContent = runningCount ? `${runningCount} Running Live` : 'Idle';
+        vsPill.classList.toggle('ok', runningCount > 0);
+      }
+      if (!tasks.length) {
+        if (box) box.innerHTML = '<div class="vid-meta">No active studio jobs yet.</div>';
+        if (vsBox) vsBox.innerHTML = '<div class="vid-meta">No active voice builds right now.</div>';
+        return;
+      }
+
+      const cardsHtml = tasks.map((t) => {
+        const p = t.progress || { pct: t.status === 'done' ? 100 : 5, stage: t.status, step: '', etaSec: null, detail: '' };
+        const pct = Math.max(0, Math.min(100, Math.round(Number(p.pct || 0))));
+        const statusCls = t.status === 'done' ? 'badge-emerald' : t.status === 'failed' || t.status === 'cancelled' ? 'badge-rose' : 'badge-cyan';
+        const hbWarn = t.status === 'running' && t.heartbeatAgoSec > 90;
+        const hbColor = hbWarn ? '#fcd34d' : '#6ee7b7';
+        const etaText = t.status === 'running'
+          ? (p.etaSec != null ? `ETA ~${fmtSec(p.etaSec)}` : 'Calculating ETA...')
+          : (t.status === 'done' ? 'Finished' : t.status);
+
+        return `<div class="list-item" style="margin-bottom:0;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px;">
+            <strong style="font-size:13px;">${esc(t.label)}</strong>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span class="badge ${statusCls}">${esc(t.status)} · ${pct}%</span>
+              ${t.status === 'running' ? `<button class="btn btn-sm" onclick="cancelTask('${esc(t.id)}')">Cancel</button>` : ''}
+            </div>
+          </div>
+          <div class="progress-track" style="height:10px;margin-top:4px;margin-bottom:8px;">
+            <div class="progress-fill" style="width:${pct}%;transition:width 0.35s ease;"></div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-size:12px;margin-bottom:8px;">
+            <span><strong>${esc(p.stage || 'Running')}:</strong> ${esc(p.step || '')} ${p.detail ? `<span style="color:#7dd3fc">(${esc(p.detail)})</span>` : ''}</span>
+            <span style="color:var(--muted)">Elapsed ${fmtSec(t.elapsedSec)} · ${esc(etaText)} · <span style="color:${hbColor}">Heartbeat ${t.heartbeatAgoSec}s ago${hbWarn ? ' (slow step)' : ''}</span></span>
+          </div>
+          <div class="console" style="max-height:140px;font-size:11px;">${esc((t.logs || []).slice(-10).join('\n') || 'Starting...')}</div>
+        </div>`;
+      }).join('');
+
+      if (box) box.innerHTML = cardsHtml;
+      if (vsBox) vsBox.innerHTML = cardsHtml;
+
+      if (runningCount > 0) {
+        if (!POLL_TIMER) POLL_TIMER = setInterval(pollTasks, 1500);
+      } else if (POLL_TIMER) {
+        clearInterval(POLL_TIMER);
+        POLL_TIMER = null;
+      }
+    }
+
+    async function cancelTask(taskId) {
+      toast('Cancelling task...');
+      await fetch(`/api/tasks/${encodeURIComponent(taskId)}/cancel`, { method: 'POST' });
+      await pollTasks();
+    }
+
+    async function loadOverview() {
+      const r = await fetch('/api/overview');
+      const data = await r.json();
+      renderAll(data);
+    }
+
+    async function pollTasks() {
+      const r = await fetch('/api/tasks');
+      const d = await r.json();
+      renderTasks(d.tasks || []);
+      if (!(d.tasks || []).some((t) => t.status === 'running')) loadOverview();
+    }
+
+    async function triggerRefresh() {
+      const btn = document.getElementById('btnRefresh');
+      btn.disabled = true;
+      toast('Syncing live YouTube Data + Analytics...');
+      try {
+        await fetch('/api/refresh', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+        await loadOverview();
+        toast('Live analytics refreshed!');
+      } finally { btn.disabled = false; }
+    }
+
+    async function triggerSelfHeal() {
+      const btn = document.getElementById('btnHeal');
+      btn.disabled = true;
+      toast('Running Self-Healing audit, thumbnails & pillar weights...');
+      try {
+        await fetch('/api/self-heal', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ retryThumbnails: true }) });
+        await loadOverview();
+        toast('Self-Heal complete!');
+      } finally { btn.disabled = false; }
+    }
+
+    async function generateWeeklyNow() {
+      const btn = document.getElementById('btnGenWeekly');
+      btn.disabled = true;
+      toast('Generating fresh Gemini AI Weekly Report...');
+      try {
+        await fetch('/api/weekly-report', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+        await loadOverview();
+        toast('Weekly AI Report updated!');
+      } finally { btn.disabled = false; }
+    }
+
+    async function retryThumbnails() {
+      toast('Checking YouTube thumbnail upload window...');
+      const r = await fetch('/api/thumbnails/retry', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+      const res = await r.json();
+      await loadOverview();
+      toast(`Thumbnails: ${res.uploadedNow || 0} uploaded now, ${res.remainingCount || 0} pending.`);
+    }
+
+    async function applyTitleFix(videoId, newTitle, btnEl) {
+      const card = btnEl ? btnEl.closest('[data-fix-vid]') : null;
+      if (btnEl) btnEl.disabled = true;
+      toast('Updating video title live on YouTube...');
+      try {
+        const r = await fetch('/api/video/apply-title', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ videoId, newTitle }),
+        });
+        const res = await r.json();
+        if (res.ok) {
+          if (card) card.remove();
+          if (res.overview) renderAll(res.overview);
+          else await loadOverview();
+          toast('Title updated live on YouTube and locked for 14 days!');
+        } else {
+          if (btnEl) btnEl.disabled = false;
+          toast(`Failed: ${res.error}`);
+        }
+      } catch (err) {
+        if (btnEl) btnEl.disabled = false;
+        toast(`Failed: ${err.message}`);
+      }
+    }
+
+    async function dismissTitleFix(videoId, currentTitle, btnEl) {
+      const card = btnEl ? btnEl.closest('[data-fix-vid]') : null;
+      if (card) card.remove();
+      toast('Dismissed for 14 days...');
+      const r = await fetch('/api/actions/dismiss-title', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ videoId, currentTitle }),
+      });
+      const res = await r.json();
+      if (res.ok && res.overview) renderAll(res.overview);
+    }
+
+    async function resolveImprovement(id, btnEl) {
+      const card = btnEl ? btnEl.closest('[data-imp-id]') : null;
+      if (card) card.remove();
+      toast('Marked resolved!');
+      const r = await fetch('/api/actions/resolve', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id }),
+      });
+      const res = await r.json();
+      if (res.ok && res.overview) renderAll(res.overview);
+    }
+
+    function loadTopicIntoStudio(topic) {
+      document.getElementById('stTopic').value = topic;
+      switchTab('studio', document.querySelector('[data-tab=studio]'));
+      toast('Loaded topic into Video Studio!');
+    }
+
+    function setVoicePreset(topic) {
+      document.getElementById('vsTopic').value = topic;
+      toast('Loaded topic into Voice Comfort Shorts!');
+    }
+
+    async function launchVoiceShortNow() {
+      const mode = document.getElementById('vsPublishMode').value;
+      const payload = {
+        topic: document.getElementById('vsTopic').value,
+        voiceName: document.getElementById('vsVoiceName').value,
+        duration: Number(document.getElementById('vsDuration').value),
+        clips: Number(document.getElementById('vsClips').value),
+        upload: mode !== 'local',
+        privacy: mode === 'local' ? 'public' : mode,
+      };
+      const r = await fetch('/api/voice-shorts/run-now', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const res = await r.json();
+      if (res.ok) {
+        toast('Voice Comfort Short started! Track live progress on the right.');
+        pollTasks();
+      } else {
+        toast(`Error: ${res.error}`);
+      }
+    }
+
+    async function saveVoiceAutopilotConfig(enabled) {
+      const payload = {
+        enabled,
+        dailyTimeLocal: document.getElementById('vsDailyTime').value.trim() || '19:00',
+        track: document.getElementById('vsDailyTrack').value,
+        voiceName: document.getElementById('vsDailyVoice').value,
+        duration: Number(document.getElementById('vsDuration').value || 35),
+        clips: Number(document.getElementById('vsClips').value || 3),
+        privacy: document.getElementById('vsDailyPrivacy').value,
+      };
+      const r = await fetch('/api/voice-shorts/autopilot/config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const res = await r.json();
+      if (res.ok && res.overview) renderAll(res.overview);
+      toast(enabled ? `Daily Voice Comfort Shorts scheduled every day at ${payload.dailyTimeLocal}!` : 'Daily Voice Comfort Shorts paused.');
+    }
+
+    async function startDailyVoiceAutopilot() {
+      const payload = {
+        dailyTimeLocal: document.getElementById('vsDailyTime').value.trim() || '19:00',
+        track: document.getElementById('vsDailyTrack').value,
+        voiceName: document.getElementById('vsDailyVoice').value,
+        duration: Number(document.getElementById('vsDuration').value || 35),
+        clips: Number(document.getElementById('vsClips').value || 3),
+        privacy: document.getElementById('vsDailyPrivacy').value,
+      };
+      toast('Activating Daily Voice Comfort Shorts & building today\'s Short...');
+      const r = await fetch('/api/voice-shorts/autopilot/start-daily', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const res = await r.json();
+      if (res.ok) {
+        if (res.overview) renderAll(res.overview);
+        pollTasks();
+      } else {
+        toast(`Failed: ${res.error}`);
+      }
+    }
+
+    function loadHeartbreakPreset() {
+      document.getElementById('stTopic').value = 'healing words for women hurt by husband betrayal and cheating';
+      document.getElementById('stFormat').value = 'short';
+      document.getElementById('stDuration').value = '30';
+      document.getElementById('stVisualMode').value = 'multi';
+      document.getElementById('stClips').value = '3';
+      document.getElementById('stVoiceMode').value = 'guided';
+      document.getElementById('stVoiceName').value = 'Sulafat';
+      toast('Loaded Heartbreak Comfort Short preset (Sulafat warm close-mic voice)');
+    }
+
+    async function launchCustomPipeline() {
+      const mode = document.getElementById('stPublishMode').value;
+      const payload = {
+        topic: document.getElementById('stTopic').value,
+        format: document.getElementById('stFormat').value,
+        duration: Number(document.getElementById('stDuration').value),
+        visualMode: document.getElementById('stVisualMode').value,
+        clips: Number(document.getElementById('stClips').value),
+        voiceMode: document.getElementById('stVoiceMode').value,
+        voiceName: document.getElementById('stVoiceName').value,
+        upload: mode !== 'local',
+        privacy: mode === 'local' ? 'unlisted' : mode,
+      };
+      const r = await fetch('/api/pipeline/run', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+      const res = await r.json();
+      if (res.ok) {
+        toast('Video pipeline started! Track live progress below.');
+        pollTasks();
+      } else {
+        toast(`Error: ${res.error}`);
+      }
+    }
+
+    async function saveAutopilotConfig(enabled) {
+      const payload = {
+        enabled,
+        dailyTimeLocal: document.getElementById('masterTime').value.trim() || '14:00',
+        only: document.getElementById('masterOnly').value,
+        privacy: document.getElementById('masterPrivacy').value,
+      };
+      const r = await fetch('/api/autopilot/config', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+      const res = await r.json();
+      if (res.ok && res.overview) renderAll(res.overview);
+      toast(enabled ? `Daily Autopilot scheduled every day at ${payload.dailyTimeLocal}!` : 'Daily Autopilot paused.');
+    }
+
+    async function startMasterAutopilot() {
+      const payload = {
+        dailyTimeLocal: document.getElementById('masterTime').value.trim() || '14:00',
+        only: document.getElementById('masterOnly').value,
+        privacy: document.getElementById('masterPrivacy').value,
+      };
+      toast('Activating Daily Autopilot and starting today\'s video build & upload...');
+      const r = await fetch('/api/autopilot/master-start', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+      const res = await r.json();
+      if (res.ok) {
+        if (res.overview) renderAll(res.overview);
+        pollTasks();
+      } else {
+        toast(`Failed: ${res.error}`);
+      }
+    }
+
+    async function publishJob(slug, privacy, btnEl) {
+      if (btnEl) btnEl.disabled = true;
+      toast(`Uploading ${slug} to YouTube (${privacy})...`);
+      const r = await fetch(`/api/jobs/${encodeURIComponent(slug)}/publish`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ privacy }),
+      });
+      const res = await r.json();
+      if (res.ok) {
+        pollTasks();
+      } else {
+        if (btnEl) btnEl.disabled = false;
+        toast(`Upload failed: ${res.error}`);
+      }
+    }
+
+    async function openVideoModal(videoId) {
+      const v = (STATE?.snapshot?.videos || []).find((x) => x.id === videoId);
+      document.getElementById('modalTitle').textContent = v ? v.title : videoId;
+      document.getElementById('modalSub').textContent = `${videoId} · Loading live daily analytics...`;
+      document.getElementById('videoModal').classList.add('open');
+      const r = await fetch(`/api/video/${encodeURIComponent(videoId)}/analytics`);
+      const res = await r.json();
+      const a = res.analytics;
+      document.getElementById('modalSub').textContent = `${videoId} · Last 30 days daily views + lifetime geo/device breakdown`;
+      drawDailyChart('modalChart', a.daily30d || []);
+      renderBars('modalCountries', a.countries, 'country', 'views', ' views');
+      renderBars('modalDevices', [...(a.devices || []).map((d) => ({ k: d.deviceType, views: d.views, watchHours: d.watchHours })), ...(a.trafficSources || []).slice(0, 4).map((t) => ({ k: t.source, views: t.views, watchHours: t.watchHours }))], 'k', 'views', ' views');
+    }
+
+    function closeModal() { document.getElementById('videoModal').classList.remove('open'); }
+
+    if (location.hash && /^#(overview|audience|videos|weekly|voice-shorts|studio)$/.test(location.hash)) {
+      const tabId = location.hash.slice(1);
+      switchTab(tabId, document.querySelector(`[data-tab="${tabId}"]`));
+    }
+    loadOverview();
+  </script>
+</body>
+</html>

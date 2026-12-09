@@ -1,0 +1,403 @@
+{
+  "executedAtUtc": "2026-12-08T02:40:29.788Z",
+  "deletedVideos": [
+    {
+      "id": "EsVwokaU5hs",
+      "reason": "Off-niche Card Rummy video with gambling referral link policy risk",
+      "status": "deleted"
+    },
+    {
+      "id": "eQSDIBdHzFY",
+      "reason": "Empty 0:00 public live stream stub with 0 views",
+      "status": "deleted"
+    },
+    {
+      "id": "kofRPrXkvHs",
+      "reason": "Off-niche 0:32 2021 status promo video",
+      "status": "deleted"
+    }
+  ],
+  "deletedPlaylists": [
+    {
+      "id": "PLwJkzv3xQZ4220OCq6iA6KH7mrQsMTDJ0",
+      "title": "Make Money Online",
+      "status": "deleted"
+    }
+  ],
+  "privatizedVideos": [
+    {
+      "id": "UcHTJZo5-m0",
+      "reason": "Off-niche madeForKids animal names quiz clashing with 25-34 adult relaxation audience",
+      "status": "private"
+    }
+  ],
+  "playlists": {
+    "nature": {
+      "id": "PLwJkzv3xQZ42HH9PvWEXizdyD7yQRPo3l",
+      "title": "4K Nature, Birds & Scenic Relaxation",
+      "url": "https://www.youtube.com/playlist?list=PLwJkzv3xQZ42HH9PvWEXizdyD7yQRPo3l"
+    },
+    "sleep": {
+      "id": "PLD4GIv7I4PNU",
+      "title": "Deep Sleep & Rain Sounds (Calming Night Music)",
+      "url": "https://www.youtube.com/playlist?list=PLD4GIv7I4PNU"
+    },
+    "study": {
+      "id": "PLScsMzbrNNWE",
+      "title": "Study Focus & Deep Work Ambient Music",
+      "url": "https://www.youtube.com/playlist?list=PLScsMzbrNNWE"
+    },
+    "meditation": {
+      "id": "PLU3hui9DJaL4",
+      "title": "Mindfulness Meditation & Yoga Music",
+      "url": "https://www.youtube.com/playlist?list=PLU3hui9DJaL4"
+    }
+  },
+  "playlistMembershipUpdates": [
+    {
+      "playlist": "nature",
+      "action": "added",
+      "videoId": "cfhMLDOs1uE"
+    },
+    {
+      "playlist": "nature",
+      "action": "added",
+      "videoId": "XmHyjEVBLDk"
+    },
+    {
+      "playlist": "sleep",
+      "action": "added",
+      "videoId": "PVKWwF-c-kc"
+    },
+    {
+      "playlist": "sleep",
+      "action": "added",
+      "videoId": "zlZ3bbX_kP0"
+    },
+    {
+      "playlist": "sleep",
+      "action": "added",
+      "videoId": "66IcEmHl0ak"
+    },
+    {
+      "playlist": "sleep",
+      "action": "added",
+      "videoId": "HhYh3aOJQ9E"
+    },
+    {
+      "playlist": "sleep",
+      "action": "added",
+      "videoId": "ee3bJI8jdp8"
+    },
+    {
+      "playlist": "sleep",
+      "action": "added",
+      "videoId": "W_sQDa4P3nQ"
+    },
+    {
+      "playlist": "sleep",
+      "action": "added",
+      "videoId": "kJOBWX4TPnw"
+    },
+    {
+      "playlist": "sleep",
+      "action": "added",
+      "videoId": "XmHyjEVBLDk"
+    },
+    {
+      "playlist": "study",
+      "action": "added",
+      "videoId": "W_sQDa4P3nQ"
+    },
+    {
+      "playlist": "study",
+      "action": "added",
+      "videoId": "VwDKCHABP4s"
+    },
+    {
+      "playlist": "study",
+      "action": "added",
+      "videoId": "cfhMLDOs1uE"
+    },
+    {
+      "playlist": "study",
+      "action": "added",
+      "videoId": "YBKDxS8e0iA"
+    },
+    {
+      "playlist": "study",
+      "action": "added",
+      "videoId": "kJOBWX4TPnw"
+    },
+    {
+      "playlist": "study",
+      "action": "added",
+      "videoId": "Wawkdxm6cwY"
+    },
+    {
+      "playlist": "study",
+      "action": "added",
+      "videoId": "2ckZT-uQKr4"
+    },
+    {
+      "playlist": "meditation",
+      "action": "added",
+      "videoId": "4YbYWNQFCgo"
+    },
+    {
+      "playlist": "meditation",
+      "action": "added",
+      "videoId": "7m1o-_DmWQE"
+    },
+    {
+      "playlist": "meditation",
+      "action": "added",
+      "videoId": "DgHyeVfdcuA"
+    },
+    {
+      "playlist": "meditation",
+      "action": "added",
+      "videoId": "HhYh3aOJQ9E"
+    },
+    {
+      "playlist": "meditation",
+      "action": "added",
+      "videoId": "Y2JsmJBje-M"
+    },
+    {
+      "playlist": "meditation",
+      "action": "added",
+      "videoId": "Wawkdxm6cwY"
+    },
+    {
+      "playlist": "meditation",
+      "action": "added",
+      "videoId": "PKJOCemW96M"
+    }
+  ],
+  "updatedVideos": [
+    {
+      "id": "cfhMLDOs1uE",
+      "title": "Peaceful Piano & Scenic Autumn Nature — Relaxing Music for Calm & Focus",
+      "tagCount": 10,
+      "descriptionLength": 901,
+      "hashtagCount": 4,
+      "categoryId": "10",
+      "status": "updated"
+    },
+    {
+      "id": "Y2JsmJBje-M",
+      "title": "8 Minutes of Healing Music & 4K Scenic Nature — Peaceful Stress Relief Mix",
+      "tagCount": 10,
+      "descriptionLength": 863,
+      "hashtagCount": 4,
+      "categoryId": "10",
+      "status": "updated"
+    },
+    {
+      "id": "PVKWwF-c-kc",
+      "title": "16-Minute Deep Sleep & Stress Relief Music — Peaceful Instrumental Ambience",
+      "tagCount": 10,
+      "descriptionLength": 897,
+      "hashtagCount": 4,
+      "categoryId": "10",
+      "status": "updated"
+    },
+    {
+      "id": "YBKDxS8e0iA",
+      "title": "Morning Walk Music — Calm & Uplifting Instrumental Relaxation",
+      "tagCount": 10,
+      "descriptionLength": 849,
+      "hashtagCount": 4,
+      "categoryId": "10",
+      "status": "updated"
+    },
+    {
+      "id": "W_sQDa4P3nQ",
+      "title": "Calm Piano Music & Winter Snow Views — Peaceful Study & Sleep Ambience",
+      "tagCount": 10,
+      "descriptionLength": 863,
+      "hashtagCount": 4,
+      "categoryId": "10",
+      "status": "updated"
+    },
+    {
+      "id": "zlZ3bbX_kP0",
+      "title": "Gentle Piano & Rain Sounds for Deep Sleep — Calm Night Ambience",
+      "tagCount": 10,
+      "descriptionLength": 850,
+      "hashtagCount": 4,
+      "categoryId": "10",
+      "status": "updated"
+    },
+    {
+      "id": "DiFatc4QRXs",
+      "title": "Ultra 4K Nature Relaxation — Soothing Music with Natural Ambience",
+      "tagCount": 10,
+      "descriptionLength": 864,
+      "hashtagCount": 4,
+      "categoryId": "10",
+      "status": "updated"
+    },
+    {
+      "id": "fTS7_A8zsF4",
+      "title": "Exotic Birds in 4K Ultra HD — Calming Nature & Relaxing Music",
+      "tagCount": 10,
+      "descriptionLength": 858,
+      "hashtagCount": 4,
+      "categoryId": "10",
+      "status": "updated"
+    },
+    {
+      "id": "HhYh3aOJQ9E",
+      "title": "Deep Sleep Meditation Music — Calming Soundscape for Peaceful Rest",
+      "tagCount": 10,
+      "descriptionLength": 838,
+      "hashtagCount": 4,
+      "categoryId": "10",
+      "status": "updated"
+    },
+    {
+      "id": "4YbYWNQFCgo",
+      "title": "10-Minute Mindfulness Meditation Music — Calm Your Mind & Be Present",
+      "tagCount": 10,
+      "descriptionLength": 856,
+      "hashtagCount": 4,
+      "categoryId": "10",
+      "status": "updated"
+    },
+    {
+      "id": "7m1o-_DmWQE",
+      "title": "Peaceful Yoga & Meditation Music — Calming Stress Relief Soundtrack",
+      "tagCount": 10,
+      "descriptionLength": 857,
+      "hashtagCount": 4,
+      "categoryId": "10",
+      "status": "updated"
+    },
+    {
+      "id": "kJOBWX4TPnw",
+      "title": "10-Minute Soothing Instrumental Music — Peaceful Relaxation & Calm",
+      "tagCount": 10,
+      "descriptionLength": 847,
+      "hashtagCount": 4,
+      "categoryId": "10",
+      "status": "updated"
+    },
+    {
+      "id": "Ra6A_qf0GWY",
+      "title": "4K Birds & Wildlife Relaxation — 5 Minutes of Stunning Nature & Calm Music",
+      "tagCount": 10,
+      "descriptionLength": 830,
+      "hashtagCount": 4,
+      "categoryId": "10",
+      "status": "updated"
+    },
+    {
+      "id": "GhdRoDS-i1Q",
+      "title": "4K Wildlife & Scenic Nature — Calm Instrumental Background Music",
+      "tagCount": 10,
+      "descriptionLength": 850,
+      "hashtagCount": 4,
+      "categoryId": "10",
+      "status": "updated"
+    },
+    {
+      "id": "DgHyeVfdcuA",
+      "title": "5-Minute Deep Meditation Music — Relax Mind, Body & Inner Peace",
+      "tagCount": 10,
+      "descriptionLength": 824,
+      "hashtagCount": 4,
+      "categoryId": "10",
+      "status": "updated"
+    },
+    {
+      "id": "r8ttewRx4Rc",
+      "title": "Satisfying Scenic Nature & Calming Music — Instant Stress Relief",
+      "tagCount": 10,
+      "descriptionLength": 851,
+      "hashtagCount": 4,
+      "categoryId": "10",
+      "status": "updated"
+    },
+    {
+      "id": "VwDKCHABP4s",
+      "title": "Deep Focus & Study Music — 5 Minutes of Ambient Concentration Music",
+      "tagCount": 10,
+      "descriptionLength": 842,
+      "hashtagCount": 4,
+      "categoryId": "10",
+      "status": "updated"
+    },
+    {
+      "id": "Wawkdxm6cwY",
+      "title": "Autumn Calm: 13-Minute Soothing Instrumental Music for Meditation & Focus",
+      "tagCount": 10,
+      "descriptionLength": 855,
+      "hashtagCount": 4,
+      "categoryId": "10",
+      "status": "updated"
+    },
+    {
+      "id": "66IcEmHl0ak",
+      "title": "Ocean Waves & Soft Piano — Relaxing Sleep & Stress Relief Music",
+      "tagCount": 10,
+      "descriptionLength": 830,
+      "hashtagCount": 4,
+      "categoryId": "10",
+      "status": "updated"
+    },
+    {
+      "id": "ee3bJI8jdp8",
+      "title": "Deep Sleep & Stress Relief Music — Calm Night Meditation Soundtrack",
+      "tagCount": 10,
+      "descriptionLength": 852,
+      "hashtagCount": 4,
+      "categoryId": "10",
+      "status": "updated"
+    },
+    {
+      "id": "PKJOCemW96M",
+      "title": "Peaceful Wildlife & Nature — 7 Minutes of Calming Meditation Music",
+      "tagCount": 10,
+      "descriptionLength": 855,
+      "hashtagCount": 4,
+      "categoryId": "10",
+      "status": "updated"
+    },
+    {
+      "id": "EQvWIy_S6ZQ",
+      "title": "4K Scenic Nature Relaxation Film — 12 Minutes of Peaceful Landscapes & Music",
+      "tagCount": 10,
+      "descriptionLength": 798,
+      "hashtagCount": 4,
+      "categoryId": "10",
+      "status": "updated"
+    },
+    {
+      "id": "2ckZT-uQKr4",
+      "title": "4K Ultra HD Birds & Wildlife Collection — Calm Music for Focus & Relaxation",
+      "tagCount": 10,
+      "descriptionLength": 785,
+      "hashtagCount": 4,
+      "categoryId": "10",
+      "status": "updated"
+    },
+    {
+      "id": "XmHyjEVBLDk",
+      "title": "Calm Nature & Sleep Music — 5 Minutes of Peaceful Natural Ambience",
+      "tagCount": 10,
+      "descriptionLength": 779,
+      "hashtagCount": 4,
+      "categoryId": "10",
+      "status": "updated"
+    }
+  ],
+  "channelUpdate": {
+    "status": "updated",
+    "returnedDescriptionLength": 827,
+    "returnedKeywords": "\"relaxing music\" \"sleep music\" \"4k nature relaxation\" \"meditation music\" \"study focus music\" \"ambient music for studying\" \"deep sleep music\" \"piano rain sounds\" \"stress relief music\" \"yoga music\" \"calming nature sounds\" \"peaceful instrumental music\" \"mindfulness meditation\" \"ambient sleep sounds\" \"random stars\"",
+    "returnedTrailer": "cfhMLDOs1uE"
+  },
+  "errors": []
+}
