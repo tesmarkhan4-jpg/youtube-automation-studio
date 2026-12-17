@@ -117,6 +117,14 @@ async function main() {
     deployMeta.dashboardAccessKey ||
     crypto.randomBytes(18).toString('base64url');
 
+  // Persist Gist ID and access key immediately so retries reuse the same Gist & key
+  await saveCloudDeployMeta({
+    ...deployMeta,
+    repo: REPO,
+    stateGistId,
+    dashboardAccessKey,
+  });
+
   const clientSecretPath = path.join(ROOT_DIR, 'client_secret.json');
   const tokenPath = path.join(ROOT_DIR, 'token.json');
   const clientSecretJson = fsSync.existsSync(clientSecretPath)
@@ -145,9 +153,10 @@ async function main() {
   const syncedNames = [];
   for (const [key, val] of Object.entries(secretPairs)) {
     if (!val) continue;
-    setGitHubSecret(key, val);
+    if (!key.startsWith('GITHUB_')) {
+      setGitHubSecret(key, val);
+    }
     setVercelEnv(key, val, 'production');
-    setVercelEnv(key, val, 'preview');
     syncedNames.push(key);
   }
 
