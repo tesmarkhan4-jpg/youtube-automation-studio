@@ -113,6 +113,13 @@ jobs:
             let cfg = {};
             try { cfg = JSON.parse(fs.readFileSync('assets/autopilot-config.json', 'utf8')); } catch {}
 
+            let masterCfg = {};
+            try { masterCfg = JSON.parse(fs.readFileSync('assets/autonomous-master.json', 'utf8')); } catch {}
+
+            if (process.env.EVENT_NAME === 'schedule' && masterCfg.enabled) {
+              console.log('Master Autonomous Engine is active; skipping duplicate legacy cron.');
+              process.exit(0);
+            }
             if (process.env.EVENT_NAME === 'schedule' && !cfg.enabled) {
               console.log('Scheduled Daily Autopilot is paused in dashboard config. Skipping.');
               process.exit(0);

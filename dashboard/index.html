@@ -203,6 +203,29 @@
 
     <!-- OVERVIEW TAB -->
     <section id="tab-overview" class="panel active">
+      <!-- 1-CLICK 24/7 AUTONOMOUS MASTER HERO CARD -->
+      <div class="card" id="autonomousHeroCard" style="margin-bottom:18px;border-color:rgba(16,185,129,0.45);background:linear-gradient(135deg, rgba(16,185,129,0.13), rgba(56,189,248,0.10) 55%, rgba(167,139,250,0.10));">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px;">
+          <div style="flex:1;min-width:280px;">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;flex-wrap:wrap;">
+              <h2 style="font-size:19px;">24/7 Autonomous YouTube Growth System (1-Click Brain)</h2>
+              <span id="amStatusBadge" class="badge badge-amber">PAUSED</span>
+            </div>
+            <p id="amSummaryLine" style="font-size:13px;color:var(--text);line-height:1.5;">
+              Click once and let the system handle everything 24/7: mines live YouTube search keywords, diagnoses why videos aren't ranking, safely upgrades stalled SEO titles &amp; tags (A/B tested), publishes <strong>1 Voice Comfort Short + 1 Long Video every day</strong>, and evolves your ranking strategy every week.
+            </p>
+            <div id="amNextPairLine" style="font-size:12px;color:#fde68a;margin-top:6px;font-weight:600;"></div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+            <button id="btnStartAutonomous" class="btn btn-primary" style="padding:14px 22px;font-size:14px;box-shadow:0 8px 24px rgba(16,185,129,0.28);" onclick="startAutonomousMasterOnce()">
+              Start 24/7 Full Autonomous System (Click Once)
+            </button>
+            <button id="btnLearnNow" class="btn btn-violet" onclick="runAutonomousLearnNow()">Run Ranking Audit Now</button>
+            <button id="btnPauseAutonomous" class="btn" style="display:none;" onclick="saveAutonomousConfig(false)">Pause</button>
+          </div>
+        </div>
+      </div>
+
       <div class="grid-4">
         <div class="card">
           <div class="kpi-label">Subscribers (YPP Goal: 1,000)</div>
@@ -257,6 +280,25 @@
           <button class="btn btn-sm" onclick="switchTab('videos', document.querySelector('[data-tab=videos]'))">View All Videos</button>
         </div>
         <div id="topWinnersList" class="grid-4" style="margin-bottom:0;"></div>
+      </div>
+
+      <div class="grid-2" style="margin-top:16px;">
+        <div class="card" style="margin-bottom:0;">
+          <div class="card-hd">
+            <h2>Auto-Learned Strategy &amp; Why Videos Aren't Ranking</h2>
+            <span id="amDiagCount" class="badge badge-cyan">0 Issues</span>
+          </div>
+          <div id="amWinningSignals" class="note-box" style="margin-bottom:12px;">Loading learned ranking signals...</div>
+          <div id="amDiagnosticsList" style="max-height:280px;overflow-y:auto;"></div>
+        </div>
+        <div class="card" style="margin-bottom:0;">
+          <div class="card-hd">
+            <h2>Daily &amp; Weekly Self-Improvement Log</h2>
+            <span id="amExpCount" class="badge badge-violet">0 Experiments</span>
+          </div>
+          <div id="amTasksMini" style="margin-bottom:12px;"></div>
+          <div id="amJournalList" style="max-height:260px;overflow-y:auto;"></div>
+        </div>
       </div>
     </section>
 
@@ -832,6 +874,76 @@
 
     function renderAll(data) {
       STATE = data;
+      // 24/7 Autonomous Master Hero & Learning Brain
+      if (data.autonomousMasterConfig) {
+        const acfg = data.autonomousMasterConfig;
+        const amBadge = document.getElementById('amStatusBadge');
+        if (amBadge) {
+          amBadge.textContent = acfg.enabled ? '24/7 AUTONOMOUS BRAIN: ACTIVE' : 'PAUSED';
+          amBadge.className = `badge ${acfg.enabled ? 'badge-emerald' : 'badge-amber'}`;
+        }
+        const pauseBtn = document.getElementById('btnPauseAutonomous');
+        if (pauseBtn) pauseBtn.style.display = acfg.enabled ? 'inline-flex' : 'none';
+        const startBtn = document.getElementById('btnStartAutonomous');
+        if (startBtn) {
+          startBtn.textContent = acfg.enabled
+            ? '24/7 System Active (Click to Run Extra Cycle Now)'
+            : 'Start 24/7 Full Autonomous System (Click Once)';
+        }
+      }
+
+      if (data.autonomousLearning) {
+        const al = data.autonomousLearning;
+        const ws = al.winningSignals || {};
+        const nextLine = document.getElementById('amNextPairLine');
+        if (nextLine && al.nextPlannedPair) {
+          nextLine.textContent = `Next Daily Pair: Short (${al.nextPlannedPair.short?.duration || 24}s ${al.nextPlannedPair.short?.voiceName || 'Sulafat'}) "${al.nextPlannedPair.short?.dayLabel || ''}" + Long (30m) "${al.nextPlannedPair.long?.dayLabel || ''}"`;
+        }
+        const sigEl = document.getElementById('amWinningSignals');
+        if (sigEl) {
+          const kws = (ws.topDiscoveredKeywords || []).slice(0, 6).map((k) => esc(k)).join(', ');
+          sigEl.innerHTML = `<strong>Winning Signals:</strong> Best Short Length <strong>${ws.bestShortDurationSec || 24}s</strong> · Top Voice <strong>${esc(ws.bestVoice || 'Sulafat')}</strong> · Top Long Cluster: <strong>${esc(ws.bestLongTopicCluster || 'Rain & Soft Piano')}</strong>${kws ? `<br><span style="color:#7dd3fc;">Live Ranking Keywords:</span> ${kws}` : ''}`;
+        }
+        const diags = al.rankingDiagnostics || [];
+        const diagBadge = document.getElementById('amDiagCount');
+        if (diagBadge) diagBadge.textContent = `${diags.length} Checked`;
+        const diagBox = document.getElementById('amDiagnosticsList');
+        if (diagBox) {
+          diagBox.innerHTML = diags.slice(0, 8).map((d) => `
+            <div class="list-item">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;">
+                <strong style="font-size:12px;">${esc(d.title)}</strong>
+                <span class="badge ${d.autoFixed ? 'badge-emerald' : d.severity === 'high' ? 'badge-rose' : 'badge-amber'}">${d.autoFixed ? 'Auto-Upgraded SEO' : esc(d.severity)}</span>
+              </div>
+              <div style="font-size:12px;color:var(--muted);">Why not ranking: ${esc(d.whyNotRanking)}</div>
+              <div style="font-size:11px;color:#6ee7b7;margin-top:3px;">Action: ${esc(d.recommendedFix)}</div>
+            </div>`).join('') || '<div class="vid-meta">No ranking bottlenecks flagged yet. Click "Run Ranking Audit Now".</div>';
+        }
+        const exps = al.experiments || [];
+        const expBadge = document.getElementById('amExpCount');
+        if (expBadge) expBadge.textContent = `${exps.length} A/B Tests`;
+        const journalBox = document.getElementById('amJournalList');
+        if (journalBox) {
+          const jHtml = (al.dailyJournal || []).slice(0, 6).map((j) => `
+            <div class="list-item">
+              <div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:4px;">
+                <strong style="color:#7dd3fc;">${esc(j.date)}</strong>
+                <span class="vid-meta">28d Views: ${fmtNum(j.views28d)} · Watch Hrs: ${j.watchHours365d}h</span>
+              </div>
+              <div style="font-size:12px;">${(j.actionsTaken || []).slice(0, 3).map((a) => esc(a)).join(' | ')}</div>
+            </div>`).join('');
+          const wHtml = (al.weeklyEvolution || []).slice(0, 2).map((w) => `
+            <div class="list-item" style="border-color:rgba(167,139,250,0.35);">
+              <div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:4px;">
+                <strong style="color:#c4b5fd;">Weekly Upgrade (${esc(w.weekEnding)})</strong>
+                <span class="badge badge-violet">+${fmtNum(w.viewsDeltaVsPrevWeek)} views</span>
+              </div>
+              <div style="font-size:12px;">Next Focus: ${esc(w.nextWeekFocus)}</div>
+            </div>`).join('');
+          journalBox.innerHTML = (wHtml + jHtml) || '<div class="vid-meta">No daily learning entries yet.</div>';
+        }
+      }
+
       const snap = data.snapshot;
       const weekly = data.weeklyReport;
       const apis = data.apis || {};
@@ -1207,6 +1319,13 @@
 
       if (box) box.innerHTML = cardsHtml;
       if (vsBox) vsBox.innerHTML = cardsHtml;
+      const miniBox = document.getElementById('amTasksMini');
+      if (miniBox) {
+        const activeOrLatest = tasks.filter((t) => t.status === 'running').slice(0, 1);
+        miniBox.innerHTML = activeOrLatest.length
+          ? `<div class="list-item" style="border-color:rgba(56,189,248,0.45);background:rgba(56,189,248,0.08);"><strong>Live Cloud Task:</strong> ${esc(activeOrLatest[0].label)} · ${esc(activeOrLatest[0].progress?.step || 'Running')}</div>`
+          : '';
+      }
 
       if (runningCount > 0) {
         if (!POLL_TIMER) POLL_TIMER = setInterval(pollTasks, 1500);
@@ -1356,6 +1475,56 @@
       document.getElementById('stTopic').value = topic;
       switchTab('studio', document.querySelector('[data-tab=studio]'));
       toast('Loaded topic into Video Studio!');
+    }
+
+    async function startAutonomousMasterOnce() {
+      toast('Activating 24/7 Autonomous System & launching today\'s growth cycle...');
+      const r = await fetch('/api/autonomous/start-once', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ privacy: 'public' }),
+      });
+      const res = await r.json();
+      if (res.ok) {
+        if (res.overview) renderAll(res.overview);
+        pollTasks();
+        toast('24/7 Autonomous System is LIVE! Running keyword research, self-heal, Short + Long builds.');
+      } else {
+        toast(`Failed: ${res.error}`);
+      }
+    }
+
+    async function saveAutonomousConfig(enabled) {
+      const r = await fetch('/api/autonomous/config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ enabled }),
+      });
+      const res = await r.json();
+      if (res.ok && res.overview) renderAll(res.overview);
+      toast(enabled ? '24/7 Autonomous System enabled!' : '24/7 Autonomous System paused.');
+    }
+
+    async function runAutonomousLearnNow() {
+      const btn = document.getElementById('btnLearnNow');
+      if (btn) btn.disabled = true;
+      toast('Scanning live YouTube keywords, ranking issues & upgrading stalled SEO...');
+      try {
+        const r = await fetch('/api/autonomous/learn-now', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: '{}',
+        });
+        const res = await r.json();
+        if (res.ok && res.overview) {
+          renderAll(res.overview);
+          toast(`Ranking audit done (${(res.actionsTaken || []).length} learning steps updated)!`);
+        } else {
+          toast(`Audit failed: ${res.error}`);
+        }
+      } finally {
+        if (btn) btn.disabled = false;
+      }
     }
 
     function setVoicePreset(topic) {

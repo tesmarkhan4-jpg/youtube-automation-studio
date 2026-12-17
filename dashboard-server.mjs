@@ -23,6 +23,7 @@ import { getAuthorizedAccessToken, hasYouTubeCredentials } from './youtube-clien
 import { collectChannelSnapshot, fetchVideoDeepAnalytics, generateWeeklyReport } from './lib/analytics-engine.mjs';
 import { loadAppliedActions, recordResolvedImprovement, recordTitleAction } from './lib/action-tracker.mjs';
 import { runSelfHeal } from './lib/self-healer.mjs';
+import { runAutonomousLearningCycle } from './lib/strategy-learner.mjs';
 import { uploadRemainingThumbnails } from './upload-all-thumbnails.mjs';
 import { AUTO_VOICE_ROTATION, VOICE_SHORTS_TRACKS } from './lib/voice-shorts-catalog.mjs';
 
@@ -315,6 +316,50 @@ function syncVoiceShortsWindowsTask(cfg) {
   });
 }
 
+async function loadAutonomousMasterConfig() {
+  const cfg = await readOptionalJson('assets/autonomous-master.json', null);
+  return {
+    enabled: Boolean(cfg?.enabled),
+    dailyTimeLocal: /^\d{2}:\d{2}$/.test(cfg?.dailyTimeLocal || '') ? cfg.dailyTimeLocal : '18:00',
+    privacy: ['public', 'scheduled', 'unlisted', 'private'].includes(cfg?.privacy) ? cfg.privacy : 'public',
+    shortDuration: Math.max(18, Math.min(58, Number(cfg?.shortDuration || 24))),
+    longDuration: Math.max(300, Math.min(14400, Number(cfg?.longDuration || 1800))),
+    autoHealTitles: cfg?.autoHealTitles !== false,
+    lastTriggeredDate: cfg?.lastTriggeredDate || null,
+    windowsTaskSynced: Boolean(cfg?.windowsTaskSynced),
+  };
+}
+
+async function saveAutonomousMasterConfig(nextCfg) {
+  return writeCloudJson(DATA_ROOT, 'assets/autonomous-master.json', nextCfg, { syncToGist: true });
+}
+
+function syncAutonomousMasterWindowsTask(cfg) {
+  if (isCloudEnv() || process.platform !== 'win32') return Promise.resolve(false);
+  return new Promise((resolve) => {
+    const taskName = 'RandomStarsAutonomousMaster';
+    const psCmd = cfg.enabled
+      ? `$ErrorActionPreference='Stop'; $a=New-ScheduledTaskAction -Execute '${process.execPath.replace(/'/g, "''")}' -Argument '"${path
+          .join(ROOT_DIR, 'autonomous-master.mjs')
+          .replace(/'/g, "''")}" --run-cycle --only both --privacy ${cfg.privacy} --duration-short ${cfg.shortDuration} --duration-long ${cfg.longDuration}' -WorkingDirectory '${ROOT_DIR.replace(
+          /'/g,
+          "''"
+        )}'; $t=New-ScheduledTaskTrigger -Daily -At '${cfg.dailyTimeLocal}'; $s=New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable; Register-ScheduledTask -TaskName '${taskName}' -Action $a -Trigger $t -Settings $s -Force | Out-Null`
+      : `Unregister-ScheduledTask -TaskName '${taskName}' -Confirm:$false -ErrorAction SilentlyContinue`;
+    const ps = spawn('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', psCmd], {
+      stdio: 'ignore',
+    });
+    ps.on('close', (code) => resolve(code === 0));
+    ps.on('error', () => resolve(false));
+  });
+}
+
+async function disableLegacySchedules() {
+  const [ap, vs] = await Promise.all([loadAutopilotConfig(), loadVoiceAutopilotConfig()]);
+  if (ap.enabled) await saveAutopilotConfig({ ...ap, enabled: false });
+  if (vs.enabled) await saveVoiceAutopilotConfig({ ...vs, enabled: false });
+}
+
 async function listRenderedJobs() {
   const bySlug = new Map();
   const cloudJobs = await readOptionalJson('assets/recent-cloud-jobs.json', []);
@@ -541,6 +586,8 @@ async function buildOverviewPayload() {
     musicLibrarySummary,
     voiceAutopilotConfig,
     voiceShortsState,
+    autonomousMasterConfig,
+    autonomousLearning,
     ytCreds,
     cloudTasks,
   ] = await Promise.all([
@@ -557,6 +604,8 @@ async function buildOverviewPayload() {
     getMusicLibrarySummary(),
     loadVoiceAutopilotConfig(),
     readOptionalJson('assets/voice-shorts-state.json', { nextSlotIndex: 0, runs: [] }),
+    loadAutonomousMasterConfig(),
+    readOptionalJson('assets/autonomous-learning.json', null),
     hasYouTubeCredentials(),
     isCloudEnv() ? fetchGitHubWorkflowRuns() : Promise.resolve([]),
   ]);
@@ -583,6 +632,8 @@ async function buildOverviewPayload() {
     autopilotConfig,
     voiceAutopilotConfig,
     voiceShortsState,
+    autonomousMasterConfig,
+    autonomousLearning,
     voiceShortsCatalog: { tracks: VOICE_SHORTS_TRACKS, autoVoices: AUTO_VOICE_ROTATION },
     musicLibrarySummary,
     selfHealLog,
@@ -1258,6 +1309,94 @@ export async function handleRequest(req, res) {
       return;
     }
 
+    if (req.method === 'POST' && pathname === '/api/autonomous/config') {
+      const body = await readBodyJson(req);
+      const prev = await loadAutonomousMasterConfig();
+      const nextCfg = {
+        ...prev,
+        enabled: body?.enabled !== undefined ? Boolean(body.enabled) : prev.enabled,
+        dailyTimeLocal: /^\d{2}:\d{2}$/.test(body?.dailyTimeLocal || '') ? body.dailyTimeLocal : prev.dailyTimeLocal,
+        privacy: ['public', 'scheduled', 'unlisted', 'private'].includes(body?.privacy) ? body.privacy : prev.privacy,
+        shortDuration: body?.shortDuration !== undefined ? Math.max(18, Math.min(58, Number(body.shortDuration))) : prev.shortDuration,
+        longDuration: body?.longDuration !== undefined ? Math.max(300, Math.min(14400, Number(body.longDuration))) : prev.longDuration,
+        autoHealTitles: body?.autoHealTitles !== undefined ? Boolean(body.autoHealTitles) : prev.autoHealTitles,
+      };
+      if (nextCfg.enabled) {
+        await disableLegacySchedules();
+      }
+      nextCfg.windowsTaskSynced = await syncAutonomousMasterWindowsTask(nextCfg);
+      await saveAutonomousMasterConfig(nextCfg);
+      const overview = await buildOverviewPayload();
+      sendJson(res, 200, { ok: true, autonomousMasterConfig: nextCfg, overview });
+      return;
+    }
+
+    if (req.method === 'POST' && pathname === '/api/autonomous/start-once') {
+      const body = await readBodyJson(req);
+      const prev = await loadAutonomousMasterConfig();
+      const nextCfg = {
+        enabled: true,
+        dailyTimeLocal: /^\d{2}:\d{2}$/.test(body?.dailyTimeLocal || '') ? body.dailyTimeLocal : prev.dailyTimeLocal,
+        privacy: ['public', 'scheduled', 'unlisted', 'private'].includes(body?.privacy) ? body.privacy : prev.privacy,
+        shortDuration: body?.shortDuration !== undefined ? Math.max(18, Math.min(58, Number(body.shortDuration))) : prev.shortDuration,
+        longDuration: body?.longDuration !== undefined ? Math.max(300, Math.min(14400, Number(body.longDuration))) : prev.longDuration,
+        autoHealTitles: body?.autoHealTitles !== undefined ? Boolean(body.autoHealTitles) : prev.autoHealTitles,
+        lastTriggeredDate: getLocalDateKey(),
+        windowsTaskSynced: false,
+      };
+      await disableLegacySchedules();
+      nextCfg.windowsTaskSynced = await syncAutonomousMasterWindowsTask(nextCfg);
+      await saveAutonomousMasterConfig(nextCfg);
+
+      const task = isCloudEnv()
+        ? await dispatchGitHubWorkflow(
+            'autonomous-master.yml',
+            {
+              only: 'both',
+              privacy: nextCfg.privacy,
+              duration_short: String(nextCfg.shortDuration),
+              duration_long: String(nextCfg.longDuration),
+            },
+            `24/7 Master Cycle (1 Short + 1 Long Video, ${nextCfg.privacy})`
+          )
+        : spawnTrackedTask(`24/7 Master Cycle (1 Short + 1 Long Video, ${nextCfg.privacy})`, 'autonomous-master.mjs', [
+            '--run-cycle',
+            '--only',
+            'both',
+            '--privacy',
+            nextCfg.privacy,
+            '--duration-short',
+            String(nextCfg.shortDuration),
+            '--duration-long',
+            String(nextCfg.longDuration),
+          ]);
+      const overview = await buildOverviewPayload();
+      sendJson(res, 202, { ok: true, task, autonomousMasterConfig: nextCfg, overview });
+      return;
+    }
+
+    if (req.method === 'POST' && pathname === '/api/autonomous/learn-now') {
+      if (isCloudEnv()) await pullCloudStateToDir(DATA_ROOT).catch(() => {});
+      const snapshot =
+        (await readOptionalJson('assets/dashboard-snapshot.json', null)) || (await collectChannelSnapshot(DATA_ROOT));
+      const { learning, plannedPair, actionsTaken } = await runAutonomousLearningCycle({
+        rootDir: DATA_ROOT,
+        snapshot,
+        autoHealUnderperformers: true,
+        maxDailyAutoFixes: 2,
+      });
+      if (isCloudEnv()) {
+        await pushCloudFilesFromDir(DATA_ROOT, [
+          'assets/autonomous-learning.json',
+          'assets/applied-actions.json',
+          'assets/reports/weekly-latest.json',
+        ]).catch(() => {});
+      }
+      const overview = await buildOverviewPayload();
+      sendJson(res, 200, { ok: true, learning, plannedPair, actionsTaken, overview });
+      return;
+    }
+
     if (req.method === 'POST' && /^\/api\/tasks\/[^/]+\/cancel$/.test(pathname)) {
       const taskId = pathname.split('/')[3];
       if (isCloudEnv() && taskId.startsWith('gh-') && /^\d+$/.test(taskId.slice(3))) {
@@ -1318,6 +1457,35 @@ if (isMainModule) {
       const today = getLocalDateKey();
       const now = new Date();
       const nowHHMM = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+      const amCfg = await loadAutonomousMasterConfig();
+      if (amCfg.enabled) {
+        if (amCfg.lastTriggeredDate !== today && nowHHMM >= amCfg.dailyTimeLocal) {
+          const anyMasterRunning = [...activeTasks.values()].some(
+            (t) => t.status === 'running' && t.script === 'autonomous-master.mjs'
+          );
+          if (!anyMasterRunning) {
+            amCfg.lastTriggeredDate = today;
+            await saveAutonomousMasterConfig(amCfg);
+            spawnTrackedTask(
+              `Scheduled 24/7 Master Cycle (1 Short + 1 Long Video, ${amCfg.privacy})`,
+              'autonomous-master.mjs',
+              [
+                '--run-cycle',
+                '--only',
+                'both',
+                '--privacy',
+                amCfg.privacy,
+                '--duration-short',
+                String(amCfg.shortDuration),
+                '--duration-long',
+                String(amCfg.longDuration),
+              ]
+            );
+          }
+        }
+        return;
+      }
 
       const cfg = await loadAutopilotConfig();
       if (cfg.enabled && cfg.lastTriggeredDate !== today && nowHHMM >= cfg.dailyTimeLocal) {

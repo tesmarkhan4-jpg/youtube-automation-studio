@@ -35,7 +35,21 @@ jobs:
         run: node scripts/cloud-state-sync.mjs pull
 
       - name: Run Self-Heal & Analytics Sync
-        run: node self-heal.mjs --report
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          node --input-type=module -e "
+            import fs from 'node:fs';
+            import { spawnSync } from 'node:child_process';
+            let masterCfg = {};
+            try { masterCfg = JSON.parse(fs.readFileSync('assets/autonomous-master.json', 'utf8')); } catch {}
+            if (process.env.EVENT_NAME === 'schedule' && masterCfg.enabled) {
+              console.log('Master Autonomous Engine is active; skipping duplicate legacy self-heal cron.');
+              process.exit(0);
+            }
+            const r = spawnSync('node', ['self-heal.mjs', '--report'], { stdio: 'inherit' });
+            process.exit(r.status ?? 1);
+          "
 
       - name: Push updated cloud state
         if: always()
