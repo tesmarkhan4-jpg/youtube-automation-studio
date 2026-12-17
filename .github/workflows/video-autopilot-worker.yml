@@ -79,7 +79,14 @@ jobs:
         run: npm ci
 
       - name: Verify headless Chromium / Chrome binary
-        run: which google-chrome || which chromium || which chromium-browser || sudo apt-get update && sudo apt-get install -y chromium-browser
+        run: |
+          if ! command -v google-chrome >/dev/null 2>&1; then
+            wget -q https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
+            sudo DEBIAN_FRONTEND=noninteractive apt-get update -qq
+            sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq ./google-chrome-stable_current_amd64.deb
+            rm -f google-chrome-stable_current_amd64.deb
+          fi
+          google-chrome --version
 
       - name: Pull shared cloud state
         run: node scripts/cloud-state-sync.mjs pull
