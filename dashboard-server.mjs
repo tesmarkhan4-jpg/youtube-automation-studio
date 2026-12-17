@@ -1,13 +1,25 @@
 import dns from 'node:dns';
 import net from 'node:net';
 import http from 'node:http';
+import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
 import fsSync from 'node:fs';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
+import { pathToFileURL } from 'node:url';
 import { loadEnv } from './lib/env.mjs';
 import { sanitizeText } from './lib/sanitizer.mjs';
-import { getAuthorizedAccessToken } from './youtube-client.mjs';
+import {
+  getDataRoot,
+  getGitHubToken,
+  isCloudEnv,
+  isGistConfigured,
+  pullCloudStateToDir,
+  pushCloudFilesFromDir,
+  readCloudJson,
+  writeCloudJson,
+} from './lib/cloud-state.mjs';
+import { getAuthorizedAccessToken, hasYouTubeCredentials } from './youtube-client.mjs';
 import { collectChannelSnapshot, fetchVideoDeepAnalytics, generateWeeklyReport } from './lib/analytics-engine.mjs';
 import { loadAppliedActions, recordResolvedImprovement, recordTitleAction } from './lib/action-tracker.mjs';
 import { runSelfHeal } from './lib/self-healer.mjs';
@@ -20,22 +32,195 @@ if (typeof net.setDefaultAutoSelectFamily === 'function') {
 }
 
 const ROOT_DIR = import.meta.dirname;
+loadEnv(ROOT_DIR);
+
+const DATA_ROOT = getDataRoot(ROOT_DIR);
 const HOST = '127.0.0.1';
 const PORT = 3847;
+const GITHUB_REPO = process.env.GITHUB_REPO || 'tesmarkhan4-jpg/youtube-automation-studio';
+const AUTH_COOKIE_NAME = 'rs_session';
 const activeTasks = new Map();
 const activeChildren = new Map();
 let taskSeq = 1;
 
-loadEnv(ROOT_DIR);
+function sha256Hex(val) {
+  return crypto.createHash('sha256').update(String(val || '')).digest('hex');
+}
+
+function signSessionToken(secret) {
+  return crypto.createHmac('sha256', String(secret)).update('rs-dashboard-v1').digest('hex');
+}
+
+function parseCookies(req) {
+  const out = {};
+  const raw = String(req.headers?.cookie || '');
+  for (const part of raw.split(';')) {
+    const idx = part.indexOf('=');
+    if (idx <= 0) continue;
+    const k = part.slice(0, idx).trim();
+    const v = part.slice(idx + 1).trim();
+    try {
+      out[k] = decodeURIComponent(v);
+    } catch {
+      out[k] = v;
+    }
+  }
+  return out;
+}
+
+function timingSafeEqualHex(a, b) {
+  const ba = Buffer.from(String(a || ''), 'utf8');
+  const bb = Buffer.from(String(b || ''), 'utf8');
+  if (ba.length !== bb.length || ba.length === 0) return false;
+  return crypto.timingSafeEqual(ba, bb);
+}
+
+function isAuthorizedRequest(req) {
+  const secret = process.env.DASHBOARD_ACCESS_KEY;
+  if (!secret) return true;
+  const hdrKey = req.headers?.['x-dashboard-key'];
+  if (hdrKey && timingSafeEqualHex(sha256Hex(hdrKey), sha256Hex(secret))) {
+    return true;
+  }
+  const cookies = parseCookies(req);
+  const expectedToken = signSessionToken(secret);
+  return Boolean(cookies[AUTH_COOKIE_NAME] && timingSafeEqualHex(cookies[AUTH_COOKIE_NAME], expectedToken));
+}
+
+function isGitHubWorkerConfigured() {
+  return Boolean(getGitHubToken() && GITHUB_REPO);
+}
+
+async function dispatchGitHubWorkflow(workflowFile, inputs = {}, label = '') {
+  const token = getGitHubToken();
+  if (!token) {
+    throw new Error('GH_CLOUD_TOKEN is missing in cloud environment variables.');
+  }
+  const url = `https://api.github.com/repos/${GITHUB_REPO}/actions/workflows/${encodeURIComponent(
+    workflowFile
+  )}/dispatches`;
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${token}`,
+      Accept: 'application/vnd.github+json',
+      'Content-Type': 'application/json',
+      'User-Agent': 'youtube-automation-studio',
+    },
+    body: JSON.stringify({
+      ref: 'main',
+      inputs,
+    }),
+  });
+  if (!res.ok) {
+    const errText = await res.text().catch(() => '');
+    throw new Error(`GitHub Actions dispatch failed (HTTP ${res.status}): ${errText.slice(0, 160)}`);
+  }
+  const nowIso = new Date().toISOString();
+  return {
+    id: `gh-queued-${Date.now()}`,
+    label: label || `Cloud Worker (${workflowFile})`,
+    script: workflowFile,
+    status: 'running',
+    startedAtUtc: nowIso,
+    finishedAtUtc: null,
+    exitCode: null,
+    elapsedSec: 1,
+    heartbeatAgoSec: 0,
+    runUrl: `https://github.com/${GITHUB_REPO}/actions`,
+    progress: {
+      pct: 6,
+      stage: 'Cloud Queue',
+      step: `Dispatched to GitHub Actions (${workflowFile})`,
+      etaSec: null,
+      detail: 'Provisioning runner',
+      updatedAtUtc: nowIso,
+    },
+    logs: [
+      `Dispatched ${workflowFile} on ${GITHUB_REPO}`,
+      `Live runner view: https://github.com/${GITHUB_REPO}/actions`,
+    ],
+  };
+}
+
+async function fetchGitHubWorkflowRuns() {
+  const token = getGitHubToken();
+  if (!token) return [];
+  try {
+    const res = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/actions/runs?per_page=8`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+        Accept: 'application/vnd.github+json',
+        'User-Agent': 'youtube-automation-studio',
+      },
+    });
+    if (!res.ok) return [];
+    const data = await res.json().catch(() => null);
+    const runs = Array.isArray(data?.workflow_runs) ? data.workflow_runs : [];
+    const nowMs = Date.now();
+    return runs.map((r) => {
+      const startMs = Date.parse(r.run_started_at || r.created_at || '');
+      const endMs = r.status === 'completed' ? Date.parse(r.updated_at || '') : nowMs;
+      const updMs = Date.parse(r.updated_at || r.created_at || '');
+      const mappedStatus =
+        r.status === 'completed'
+          ? r.conclusion === 'success'
+            ? 'done'
+            : r.conclusion === 'cancelled'
+            ? 'cancelled'
+            : 'failed'
+          : 'running';
+      const pct = mappedStatus === 'done' ? 100 : mappedStatus === 'running' ? (r.status === 'in_progress' ? 55 : 12) : 100;
+      return {
+        id: `gh-${r.id}`,
+        label: `${r.name || 'Cloud Worker'} #${r.run_number}`,
+        script: r.path || 'github-actions',
+        status: mappedStatus,
+        startedAtUtc: r.created_at,
+        finishedAtUtc: r.status === 'completed' ? r.updated_at : null,
+        exitCode: mappedStatus === 'done' ? 0 : mappedStatus === 'failed' ? 1 : null,
+        elapsedSec: Number.isFinite(startMs) ? Math.max(0, Math.round((endMs - startMs) / 1000)) : 0,
+        heartbeatAgoSec: Number.isFinite(updMs) ? Math.max(0, Math.round((nowMs - updMs) / 1000)) : 0,
+        runUrl: r.html_url,
+        progress: {
+          pct,
+          stage: 'GitHub Cloud',
+          step: r.status === 'completed' ? `Finished (${r.conclusion})` : `Cloud status: ${r.status}`,
+          etaSec: null,
+          detail: r.event || '',
+          updatedAtUtc: r.updated_at || r.created_at,
+        },
+        logs: [
+          `Workflow: ${r.name || 'Cloud Worker'} #${r.run_number} (${r.event})`,
+          `Status: ${r.status}${r.conclusion ? ` -> ${r.conclusion}` : ''}`,
+          `Logs: ${r.html_url}`,
+        ],
+      };
+    });
+  } catch {
+    return [];
+  }
+}
+
+async function cancelGitHubWorkflowRun(runId) {
+  const token = getGitHubToken();
+  if (!token) throw new Error('GH_CLOUD_TOKEN missing');
+  const res = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/actions/runs/${encodeURIComponent(runId)}/cancel`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${token}`,
+      Accept: 'application/vnd.github+json',
+      'User-Agent': 'youtube-automation-studio',
+    },
+  });
+  if (!res.ok && res.status !== 202) {
+    throw new Error(`Cancel failed (HTTP ${res.status})`);
+  }
+  return true;
+}
 
 async function readOptionalJson(relPath, fallback = null) {
-  const full = path.join(ROOT_DIR, relPath);
-  if (!fsSync.existsSync(full)) return fallback;
-  try {
-    return JSON.parse(await fs.readFile(full, 'utf8'));
-  } catch {
-    return fallback;
-  }
+  return readCloudJson(DATA_ROOT, relPath, fallback, { fallbackReadRoot: ROOT_DIR });
 }
 
 function getNextPeakPublishUtc() {
@@ -65,15 +250,11 @@ async function loadAutopilotConfig() {
 }
 
 async function saveAutopilotConfig(nextCfg) {
-  const outPath = path.join(ROOT_DIR, 'assets', 'autopilot-config.json');
-  const tmpPath = `${outPath}.tmp`;
-  await fs.mkdir(path.dirname(outPath), { recursive: true });
-  await fs.writeFile(tmpPath, JSON.stringify(nextCfg, null, 2) + '\n', 'utf8');
-  await fs.rename(tmpPath, outPath);
-  return nextCfg;
+  return writeCloudJson(DATA_ROOT, 'assets/autopilot-config.json', nextCfg, { syncToGist: true });
 }
 
 function syncWindowsScheduledTask(cfg) {
+  if (isCloudEnv() || process.platform !== 'win32') return Promise.resolve(false);
   return new Promise((resolve) => {
     const taskName = 'RandomStarsDailyYouTube';
     const psCmd = cfg.enabled
@@ -111,15 +292,11 @@ async function loadVoiceAutopilotConfig() {
 }
 
 async function saveVoiceAutopilotConfig(nextCfg) {
-  const outPath = path.join(ROOT_DIR, 'assets', 'voice-shorts-autopilot.json');
-  const tmpPath = `${outPath}.tmp`;
-  await fs.mkdir(path.dirname(outPath), { recursive: true });
-  await fs.writeFile(tmpPath, JSON.stringify(nextCfg, null, 2) + '\n', 'utf8');
-  await fs.rename(tmpPath, outPath);
-  return nextCfg;
+  return writeCloudJson(DATA_ROOT, 'assets/voice-shorts-autopilot.json', nextCfg, { syncToGist: true });
 }
 
 function syncVoiceShortsWindowsTask(cfg) {
+  if (isCloudEnv() || process.platform !== 'win32') return Promise.resolve(false);
   return new Promise((resolve) => {
     const taskName = 'RandomStarsDailyVoiceShorts';
     const psCmd = cfg.enabled
@@ -139,52 +316,61 @@ function syncVoiceShortsWindowsTask(cfg) {
 }
 
 async function listRenderedJobs() {
-  const jobsDir = path.join(ROOT_DIR, 'jobs');
-  if (!fsSync.existsSync(jobsDir)) return [];
-  const entries = await fs.readdir(jobsDir, { withFileTypes: true }).catch(() => []);
-  const jobs = [];
-  for (const e of entries) {
-    if (!e.isDirectory()) continue;
-    const render = await readOptionalJson(`jobs/${e.name}/05-render.json`, null);
-    if (!render) continue;
-    const [seo, upload, audio, voice] = await Promise.all([
-      readOptionalJson(`jobs/${e.name}/02-seo-plan.json`, null),
-      readOptionalJson(`jobs/${e.name}/06-upload.json`, null),
-      readOptionalJson(`jobs/${e.name}/04-audio.json`, null),
-      readOptionalJson(`jobs/${e.name}/04-voice.json`, null),
-    ]);
-    const thumbExists = fsSync.existsSync(path.join(jobsDir, e.name, 'thumbnail.jpg'));
-    const voiceMode = audio?.voiceMode || (voice ? 'guided' : 'none');
-    jobs.push({
-      jobSlug: e.name,
-      title: seo?.title || e.name,
-      format: seo?.format || (String(render.videoStream || '').includes('1080x1920') ? 'short' : 'long'),
-      durationSeconds: Number(render.durationSeconds || seo?.durationSeconds || 0),
-      sizeMB: Number(render.sizeMB || 0),
-      clipCount: Number(render.clipCount || 1),
-      slowMotionFactor: render.slowMotionFactor || null,
-      renderedAtUtc: render.renderedAtUtc || null,
-      thumbnailUrl: thumbExists ? `/job-thumb/${e.name}` : '',
-      videoUrl: `/job-video/${e.name}`,
-      voiceMode,
-      voiceName: voice?.voiceName || audio?.voiceInfo?.voiceName || null,
-      scriptStyle: voice?.scriptStyle || audio?.voiceInfo?.scriptStyle || null,
-      spokenLines: voice?.lines || audio?.voiceInfo?.lines || [],
-      seo: {
-        title: seo?.title || '',
-        tagsCount: (seo?.tags || []).length,
-        tags: (seo?.tags || []).slice(0, 14),
-        hashtags: seo?.hashtags || [],
-        descriptionPreview: String(seo?.description || '').slice(0, 320),
-        pinnedComment: seo?.pinnedComment || '',
-        categoryId: seo?.categoryId || '10',
-      },
-      uploaded: Boolean(upload?.videoId),
-      youtubeUrl: upload?.url || null,
-      privacyStatus: upload?.privacyStatus || null,
-      publishAt: upload?.publishAt || null,
-    });
+  const bySlug = new Map();
+  const cloudJobs = await readOptionalJson('assets/recent-cloud-jobs.json', []);
+  if (Array.isArray(cloudJobs)) {
+    for (const cj of cloudJobs) {
+      if (cj?.jobSlug) bySlug.set(cj.jobSlug, cj);
+    }
   }
+
+  const jobsDir = path.join(ROOT_DIR, 'jobs');
+  if (!isCloudEnv() && fsSync.existsSync(jobsDir)) {
+    const entries = await fs.readdir(jobsDir, { withFileTypes: true }).catch(() => []);
+    for (const e of entries) {
+      if (!e.isDirectory()) continue;
+      const render = await readOptionalJson(`jobs/${e.name}/05-render.json`, null);
+      if (!render) continue;
+      const [seo, upload, audio, voice] = await Promise.all([
+        readOptionalJson(`jobs/${e.name}/02-seo-plan.json`, null),
+        readOptionalJson(`jobs/${e.name}/06-upload.json`, null),
+        readOptionalJson(`jobs/${e.name}/04-audio.json`, null),
+        readOptionalJson(`jobs/${e.name}/04-voice.json`, null),
+      ]);
+      const thumbExists = fsSync.existsSync(path.join(jobsDir, e.name, 'thumbnail.jpg'));
+      const voiceMode = audio?.voiceMode || (voice ? 'guided' : 'none');
+      bySlug.set(e.name, {
+        jobSlug: e.name,
+        title: seo?.title || e.name,
+        format: seo?.format || (String(render.videoStream || '').includes('1080x1920') ? 'short' : 'long'),
+        durationSeconds: Number(render.durationSeconds || seo?.durationSeconds || 0),
+        sizeMB: Number(render.sizeMB || 0),
+        clipCount: Number(render.clipCount || 1),
+        slowMotionFactor: render.slowMotionFactor || null,
+        renderedAtUtc: render.renderedAtUtc || null,
+        thumbnailUrl: thumbExists ? `/job-thumb/${e.name}` : '',
+        videoUrl: `/job-video/${e.name}`,
+        voiceMode,
+        voiceName: voice?.voiceName || audio?.voiceInfo?.voiceName || null,
+        scriptStyle: voice?.scriptStyle || audio?.voiceInfo?.scriptStyle || null,
+        spokenLines: voice?.lines || audio?.voiceInfo?.lines || [],
+        seo: {
+          title: seo?.title || '',
+          tagsCount: (seo?.tags || []).length,
+          tags: (seo?.tags || []).slice(0, 14),
+          hashtags: seo?.hashtags || [],
+          descriptionPreview: String(seo?.description || '').slice(0, 320),
+          pinnedComment: seo?.pinnedComment || '',
+          categoryId: seo?.categoryId || '10',
+        },
+        uploaded: Boolean(upload?.videoId),
+        youtubeUrl: upload?.url || null,
+        privacyStatus: upload?.privacyStatus || null,
+        publishAt: upload?.publishAt || null,
+      });
+    }
+  }
+  const jobs = [...bySlug.values()];
   jobs.sort((a, b) => Date.parse(b.renderedAtUtc || '') - Date.parse(a.renderedAtUtc || ''));
   return jobs;
 }
@@ -355,6 +541,8 @@ async function buildOverviewPayload() {
     musicLibrarySummary,
     voiceAutopilotConfig,
     voiceShortsState,
+    ytCreds,
+    cloudTasks,
   ] = await Promise.all([
     readOptionalJson('assets/dashboard-snapshot.json', null),
     readOptionalJson('assets/reports/weekly-latest.json', null),
@@ -363,18 +551,26 @@ async function buildOverviewPayload() {
     readOptionalJson('thumbnail-upload-report.json', { uploaded: [], errors: [] }),
     readOptionalJson('assets/daily-schedule-state.json', { nextSlotIndex: 0, runs: [] }),
     readOptionalJson('assets/used-history.json', { videos: [], music: [] }),
-    loadAppliedActions(ROOT_DIR),
+    loadAppliedActions(DATA_ROOT),
     listRenderedJobs(),
     loadAutopilotConfig(),
     getMusicLibrarySummary(),
     loadVoiceAutopilotConfig(),
     readOptionalJson('assets/voice-shorts-state.json', { nextSlotIndex: 0, runs: [] }),
+    hasYouTubeCredentials(),
+    isCloudEnv() ? fetchGitHubWorkflowRuns() : Promise.resolve([]),
   ]);
 
   return {
     generatedAtUtc: new Date().toISOString(),
+    runtimeMode: isCloudEnv() ? 'vercel-cloud' : 'local',
+    cloudStatus: {
+      githubWorkerConfigured: isGitHubWorkerConfigured(),
+      gistStateConfigured: isGistConfigured(),
+      githubRepo: GITHUB_REPO,
+    },
     apis: {
-      youtubeOAuth: fsSync.existsSync(path.join(ROOT_DIR, 'token.json')),
+      youtubeOAuth: ytCreds,
       gemini: Boolean(process.env.GEMINI_API_KEY),
       pexels: Boolean(process.env.PEXELS_API_KEY),
       pixabay: Boolean(process.env.PIXABAY_API_KEY),
@@ -401,7 +597,7 @@ async function buildOverviewPayload() {
       usedVideos: (assetHistory?.videos || []).length,
       usedMusic: (assetHistory?.music || []).length,
     },
-    tasks: [...activeTasks.values()].reverse().map(serializeTask),
+    tasks: isCloudEnv() ? cloudTasks : [...activeTasks.values()].reverse().map(serializeTask),
   };
 }
 
@@ -442,9 +638,9 @@ async function applyLiveVideoTitle({ videoId, newTitle }) {
   return { videoId, title: cleanTitle };
 }
 
-const server = http.createServer(async (req, res) => {
+export async function handleRequest(req, res) {
   try {
-    const reqUrl = new URL(req.url || '/', `http://${HOST}:${PORT}`);
+    const reqUrl = new URL(req.url || '/', `http://${req.headers?.host || `${HOST}:${PORT}`}`);
     const pathname = reqUrl.pathname;
 
     if (req.method === 'GET' && pathname === '/') {
@@ -452,6 +648,73 @@ const server = http.createServer(async (req, res) => {
       const html = await fs.readFile(htmlPath, 'utf8');
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
       res.end(html);
+      return;
+    }
+
+    if (req.method === 'GET' && pathname === '/api/health') {
+      const ytCreds = await hasYouTubeCredentials();
+      sendJson(res, 200, {
+        ok: true,
+        runtimeMode: isCloudEnv() ? 'vercel-cloud' : 'local',
+        githubWorkerConfigured: isGitHubWorkerConfigured(),
+        gistStateConfigured: isGistConfigured(),
+        authRequired: Boolean(process.env.DASHBOARD_ACCESS_KEY),
+        apis: {
+          youtubeOAuth: ytCreds,
+          gemini: Boolean(process.env.GEMINI_API_KEY),
+          pexels: Boolean(process.env.PEXELS_API_KEY),
+          pixabay: Boolean(process.env.PIXABAY_API_KEY),
+          freesound: Boolean(process.env.FREESOUND_API_KEY),
+        },
+      });
+      return;
+    }
+
+    if (req.method === 'GET' && pathname === '/api/auth/status') {
+      sendJson(res, 200, {
+        authRequired: Boolean(process.env.DASHBOARD_ACCESS_KEY),
+        authenticated: isAuthorizedRequest(req),
+      });
+      return;
+    }
+
+    if (req.method === 'POST' && pathname === '/api/auth/login') {
+      const secret = process.env.DASHBOARD_ACCESS_KEY;
+      if (!secret) {
+        sendJson(res, 200, { ok: true, authRequired: false });
+        return;
+      }
+      const body = await readBodyJson(req);
+      const supplied = String(body?.key || '').trim();
+      if (!timingSafeEqualHex(sha256Hex(supplied), sha256Hex(secret))) {
+        sendJson(res, 401, { ok: false, error: 'Invalid Dashboard Access Key' });
+        return;
+      }
+      const token = signSessionToken(secret);
+      const cookieParts = [
+        `${AUTH_COOKIE_NAME}=${encodeURIComponent(token)}`,
+        'Path=/',
+        'HttpOnly',
+        'SameSite=Lax',
+        'Max-Age=2592000',
+      ];
+      if (isCloudEnv()) cookieParts.push('Secure');
+      res.writeHead(200, {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Cache-Control': 'no-store',
+        'Set-Cookie': cookieParts.join('; '),
+      });
+      res.end(JSON.stringify({ ok: true }));
+      return;
+    }
+
+    if (req.method === 'POST' && pathname === '/api/auth/logout') {
+      res.writeHead(200, {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Cache-Control': 'no-store',
+        'Set-Cookie': `${AUTH_COOKIE_NAME}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0`,
+      });
+      res.end(JSON.stringify({ ok: true }));
       return;
     }
 
@@ -474,6 +737,11 @@ const server = http.createServer(async (req, res) => {
         'Cache-Control': 'public, max-age=300',
       });
       res.end(data);
+      return;
+    }
+
+    if (!isAuthorizedRequest(req)) {
+      sendJson(res, 401, { ok: false, error: 'Unauthorized: please sign in with Dashboard Access Key' });
       return;
     }
 
@@ -560,42 +828,58 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (req.method === 'POST' && pathname === '/api/refresh') {
-      const snapshot = await collectChannelSnapshot(ROOT_DIR);
+      if (isCloudEnv()) await pullCloudStateToDir(DATA_ROOT).catch(() => {});
+      const snapshot = await collectChannelSnapshot(DATA_ROOT);
+      if (isCloudEnv()) {
+        await pushCloudFilesFromDir(DATA_ROOT, ['assets/dashboard-snapshot.json']).catch(() => {});
+      }
       sendJson(res, 200, { ok: true, snapshot });
       return;
     }
 
     if (req.method === 'GET' && /^\/api\/video\/[a-zA-Z0-9_-]{5,20}\/analytics$/.test(pathname)) {
       const videoId = pathname.split('/')[3];
-      const deep = await fetchVideoDeepAnalytics(ROOT_DIR, videoId);
+      const deep = await fetchVideoDeepAnalytics(DATA_ROOT, videoId);
       sendJson(res, 200, { ok: true, analytics: deep });
       return;
     }
 
     if (req.method === 'POST' && pathname === '/api/weekly-report') {
+      if (isCloudEnv()) await pullCloudStateToDir(DATA_ROOT).catch(() => {});
       const snapshot =
-        (await readOptionalJson('assets/dashboard-snapshot.json', null)) || (await collectChannelSnapshot(ROOT_DIR));
-      const report = await generateWeeklyReport(ROOT_DIR, snapshot);
+        (await readOptionalJson('assets/dashboard-snapshot.json', null)) || (await collectChannelSnapshot(DATA_ROOT));
+      const report = await generateWeeklyReport(DATA_ROOT, snapshot);
+      if (isCloudEnv()) {
+        await pushCloudFilesFromDir(DATA_ROOT, ['assets/dashboard-snapshot.json', 'assets/reports/weekly-latest.json']).catch(() => {});
+      }
       sendJson(res, 200, { ok: true, weeklyReport: report });
       return;
     }
 
     if (req.method === 'POST' && pathname === '/api/self-heal') {
       const body = await readBodyJson(req);
+      if (isCloudEnv()) await pullCloudStateToDir(DATA_ROOT).catch(() => {});
       const result = await runSelfHeal({
-        rootDir: ROOT_DIR,
+        rootDir: DATA_ROOT,
         autoApplySeo: Boolean(body?.autoApplySeo),
         retryThumbnails: body?.retryThumbnails !== false,
         forceReport: true,
       });
+      if (isCloudEnv()) {
+        await pushCloudFilesFromDir(DATA_ROOT).catch(() => {});
+      }
       sendJson(res, 200, { ok: true, ...result });
       return;
     }
 
     if (req.method === 'POST' && pathname === '/api/thumbnails/retry') {
-      const outcome = await uploadRemainingThumbnails(ROOT_DIR);
+      if (isCloudEnv()) await pullCloudStateToDir(DATA_ROOT).catch(() => {});
+      const outcome = await uploadRemainingThumbnails(DATA_ROOT);
       if (outcome.uploadedNow > 0) {
-        await collectChannelSnapshot(ROOT_DIR);
+        await collectChannelSnapshot(DATA_ROOT);
+      }
+      if (isCloudEnv()) {
+        await pushCloudFilesFromDir(DATA_ROOT, ['thumbnail-upload-report.json', 'assets/dashboard-snapshot.json']).catch(() => {});
       }
       sendJson(res, 200, { ok: true, ...outcome });
       return;
@@ -603,14 +887,22 @@ const server = http.createServer(async (req, res) => {
 
     if (req.method === 'POST' && pathname === '/api/video/apply-title') {
       const body = await readBodyJson(req);
+      if (isCloudEnv()) await pullCloudStateToDir(DATA_ROOT).catch(() => {});
       const updated = await applyLiveVideoTitle({ videoId: body.videoId, newTitle: body.newTitle });
-      await recordTitleAction(ROOT_DIR, {
+      await recordTitleAction(DATA_ROOT, {
         videoId: updated.videoId,
         appliedTitle: updated.title,
         status: 'applied',
         cooldownDays: 14,
       });
-      await collectChannelSnapshot(ROOT_DIR);
+      await collectChannelSnapshot(DATA_ROOT);
+      if (isCloudEnv()) {
+        await pushCloudFilesFromDir(DATA_ROOT, [
+          'assets/applied-actions.json',
+          'assets/reports/weekly-latest.json',
+          'assets/dashboard-snapshot.json',
+        ]).catch(() => {});
+      }
       const overview = await buildOverviewPayload();
       sendJson(res, 200, { ok: true, updated, overview });
       return;
@@ -622,12 +914,16 @@ const server = http.createServer(async (req, res) => {
         sendJson(res, 400, { ok: false, error: 'videoId is required' });
         return;
       }
-      await recordTitleAction(ROOT_DIR, {
+      if (isCloudEnv()) await pullCloudStateToDir(DATA_ROOT).catch(() => {});
+      await recordTitleAction(DATA_ROOT, {
         videoId: String(body.videoId),
         appliedTitle: String(body.currentTitle || ''),
         status: 'dismissed',
         cooldownDays: 14,
       });
+      if (isCloudEnv()) {
+        await pushCloudFilesFromDir(DATA_ROOT, ['assets/applied-actions.json', 'assets/reports/weekly-latest.json']).catch(() => {});
+      }
       const overview = await buildOverviewPayload();
       sendJson(res, 200, { ok: true, overview });
       return;
@@ -639,7 +935,11 @@ const server = http.createServer(async (req, res) => {
         sendJson(res, 400, { ok: false, error: 'id is required' });
         return;
       }
-      await recordResolvedImprovement(ROOT_DIR, String(body.id));
+      if (isCloudEnv()) await pullCloudStateToDir(DATA_ROOT).catch(() => {});
+      await recordResolvedImprovement(DATA_ROOT, String(body.id));
+      if (isCloudEnv()) {
+        await pushCloudFilesFromDir(DATA_ROOT, ['assets/applied-actions.json', 'assets/reports/weekly-latest.json']).catch(() => {});
+      }
       const overview = await buildOverviewPayload();
       sendJson(res, 200, { ok: true, overview });
       return;
@@ -659,6 +959,30 @@ const server = http.createServer(async (req, res) => {
 
       const voiceMode = body?.voiceMode === 'guided' ? 'guided' : 'none';
       const voiceName = typeof body?.voiceName === 'string' && body.voiceName ? body.voiceName : 'Vindemiatrix';
+      const privacy = ['private', 'unlisted', 'public', 'scheduled'].includes(body?.privacy)
+        ? body.privacy
+        : 'unlisted';
+
+      if (isCloudEnv()) {
+        const task = await dispatchGitHubWorkflow(
+          'video-autopilot-worker.yml',
+          {
+            mode: 'custom',
+            topic,
+            format,
+            duration: String(duration),
+            visual_mode: visualMode,
+            clips: String(clips),
+            voice_mode: voiceMode,
+            voice_name: voiceName,
+            upload: body?.upload ? 'true' : 'false',
+            privacy,
+          },
+          `Cloud Video: ${topic} (${format}, ${duration}s)`
+        );
+        sendJson(res, 202, { ok: true, task });
+        return;
+      }
 
       const cliArgs = [
         '--topic',
@@ -677,9 +1001,6 @@ const server = http.createServer(async (req, res) => {
         voiceName,
       ];
       if (body?.upload) {
-        const privacy = ['private', 'unlisted', 'public', 'scheduled'].includes(body?.privacy)
-          ? body.privacy
-          : 'unlisted';
         if (privacy === 'scheduled') {
           cliArgs.push('--upload', '--privacy', 'private', '--publish-at', getNextPeakPublishUtc(), '--post-comment');
         } else {
@@ -743,8 +1064,25 @@ const server = http.createServer(async (req, res) => {
       nextCfg.windowsTaskSynced = await syncWindowsScheduledTask(nextCfg);
       await saveAutopilotConfig(nextCfg);
 
-      const cliArgs = ['--run-today', '--only', nextCfg.only, '--upload', '--privacy', nextCfg.privacy];
-      const task = spawnTrackedTask(`Master Daily Autopilot (${nextCfg.only}, ${nextCfg.privacy})`, 'daily-autopilot.mjs', cliArgs);
+      const task = isCloudEnv()
+        ? await dispatchGitHubWorkflow(
+            'video-autopilot-worker.yml',
+            {
+              mode: 'autopilot-today',
+              only: nextCfg.only,
+              upload: 'true',
+              privacy: nextCfg.privacy,
+            },
+            `Cloud Master Daily Autopilot (${nextCfg.only}, ${nextCfg.privacy})`
+          )
+        : spawnTrackedTask(`Master Daily Autopilot (${nextCfg.only}, ${nextCfg.privacy})`, 'daily-autopilot.mjs', [
+            '--run-today',
+            '--only',
+            nextCfg.only,
+            '--upload',
+            '--privacy',
+            nextCfg.privacy,
+          ]);
       const overview = await buildOverviewPayload();
       sendJson(res, 202, { ok: true, task, autopilotConfig: nextCfg, overview });
       return;
@@ -753,14 +1091,30 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'POST' && pathname === '/api/autopilot/run') {
       const body = await readBodyJson(req);
       const only = ['both', 'long', 'short'].includes(body?.only) ? body.only : 'short';
+      const privacy = ['scheduled', 'private', 'unlisted', 'public'].includes(body?.privacy)
+        ? body.privacy
+        : 'unlisted';
+
+      if (isCloudEnv()) {
+        const task = await dispatchGitHubWorkflow(
+          'video-autopilot-worker.yml',
+          {
+            mode: 'autopilot-today',
+            only,
+            upload: body?.upload ? 'true' : 'false',
+            privacy,
+          },
+          `Cloud Daily Autopilot (${only})`
+        );
+        sendJson(res, 202, { ok: true, task });
+        return;
+      }
+
       const cliArgs = ['--run-today', '--only', only];
       if (body?.durationOverride) {
         cliArgs.push('--duration-override', String(Number(body.durationOverride)));
       }
       if (body?.upload) {
-        const privacy = ['scheduled', 'private', 'unlisted', 'public'].includes(body?.privacy)
-          ? body.privacy
-          : 'unlisted';
         cliArgs.push('--upload', '--privacy', privacy);
       }
       const task = spawnTrackedTask(`Daily Autopilot (${only})`, 'daily-autopilot.mjs', cliArgs);
@@ -778,6 +1132,28 @@ const server = http.createServer(async (req, res) => {
       const duration = Math.max(20, Math.min(58, Number(body?.duration || 35)));
       const clips = Math.max(1, Math.min(5, Number(body?.clips || 3)));
       const voiceName = typeof body?.voiceName === 'string' && body.voiceName ? body.voiceName : 'Sulafat';
+      const privacy = ['private', 'unlisted', 'public', 'scheduled'].includes(body?.privacy)
+        ? body.privacy
+        : 'public';
+
+      if (isCloudEnv()) {
+        const task = await dispatchGitHubWorkflow(
+          'voice-shorts-worker.yml',
+          {
+            mode: 'custom',
+            topic,
+            voice_name: voiceName,
+            duration: String(duration),
+            clips: String(clips),
+            upload: body?.upload ? 'true' : 'false',
+            privacy,
+          },
+          `Cloud Voice Short (${voiceName}): ${topic}`
+        );
+        sendJson(res, 202, { ok: true, task });
+        return;
+      }
+
       const cliArgs = [
         '--topic',
         topic,
@@ -795,9 +1171,6 @@ const server = http.createServer(async (req, res) => {
         voiceName,
       ];
       if (body?.upload) {
-        const privacy = ['private', 'unlisted', 'public', 'scheduled'].includes(body?.privacy)
-          ? body.privacy
-          : 'public';
         if (privacy === 'scheduled') {
           cliArgs.push('--upload', '--privacy', 'private', '--publish-at', getNextPeakPublishUtc(), '--post-comment');
         } else {
@@ -852,25 +1225,34 @@ const server = http.createServer(async (req, res) => {
       nextCfg.windowsTaskSynced = await syncVoiceShortsWindowsTask(nextCfg);
       await saveVoiceAutopilotConfig(nextCfg);
 
-      const cliArgs = [
-        '--run-today',
-        '--track',
-        nextCfg.track,
-        '--voice-name',
-        nextCfg.voiceName,
-        '--duration',
-        String(nextCfg.duration),
-        '--clips',
-        String(nextCfg.clips),
-        '--upload',
-        '--privacy',
-        nextCfg.privacy,
-      ];
-      const task = spawnTrackedTask(
-        `Daily Voice Short Autopilot (${nextCfg.voiceName}, ${nextCfg.privacy})`,
-        'voice-shorts-autopilot.mjs',
-        cliArgs
-      );
+      const task = isCloudEnv()
+        ? await dispatchGitHubWorkflow(
+            'voice-shorts-worker.yml',
+            {
+              mode: 'autopilot-today',
+              track: nextCfg.track,
+              voice_name: nextCfg.voiceName,
+              duration: String(nextCfg.duration),
+              clips: String(nextCfg.clips),
+              upload: 'true',
+              privacy: nextCfg.privacy,
+            },
+            `Cloud Daily Voice Short Autopilot (${nextCfg.voiceName}, ${nextCfg.privacy})`
+          )
+        : spawnTrackedTask(`Daily Voice Short Autopilot (${nextCfg.voiceName}, ${nextCfg.privacy})`, 'voice-shorts-autopilot.mjs', [
+            '--run-today',
+            '--track',
+            nextCfg.track,
+            '--voice-name',
+            nextCfg.voiceName,
+            '--duration',
+            String(nextCfg.duration),
+            '--clips',
+            String(nextCfg.clips),
+            '--upload',
+            '--privacy',
+            nextCfg.privacy,
+          ]);
       const overview = await buildOverviewPayload();
       sendJson(res, 202, { ok: true, task, voiceAutopilotConfig: nextCfg, overview });
       return;
@@ -878,6 +1260,11 @@ const server = http.createServer(async (req, res) => {
 
     if (req.method === 'POST' && /^\/api\/tasks\/[^/]+\/cancel$/.test(pathname)) {
       const taskId = pathname.split('/')[3];
+      if (isCloudEnv() && taskId.startsWith('gh-') && /^\d+$/.test(taskId.slice(3))) {
+        await cancelGitHubWorkflowRun(taskId.slice(3));
+        sendJson(res, 200, { ok: true });
+        return;
+      }
       const task = activeTasks.get(taskId);
       const child = activeChildren.get(taskId);
       if (!task) {
@@ -898,7 +1285,10 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (req.method === 'GET' && pathname === '/api/tasks') {
-      sendJson(res, 200, { tasks: [...activeTasks.values()].reverse().map(serializeTask) });
+      const tasks = isCloudEnv()
+        ? await fetchGitHubWorkflowRuns()
+        : [...activeTasks.values()].reverse().map(serializeTask);
+      sendJson(res, 200, { tasks });
       return;
     }
 
@@ -906,64 +1296,75 @@ const server = http.createServer(async (req, res) => {
   } catch (err) {
     sendJson(res, 500, { ok: false, error: err.message });
   }
-});
+}
 
-server.listen(PORT, HOST, () => {
-  console.log(`Random stars YouTube Control Panel live at http://localhost:${PORT}`);
-});
+const isMainModule =
+  !isCloudEnv() &&
+  Boolean(process.argv[1]) &&
+  import.meta.url === pathToFileURL(process.argv[1]).href;
 
-// Built-in background daily scheduler loop (fires once per day at configured local time while server is up)
-setInterval(async () => {
-  try {
-    const today = getLocalDateKey();
-    const now = new Date();
-    const nowHHMM = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+if (isMainModule) {
+  const server = http.createServer((req, res) => {
+    handleRequest(req, res);
+  });
 
-    const cfg = await loadAutopilotConfig();
-    if (cfg.enabled && cfg.lastTriggeredDate !== today && nowHHMM >= cfg.dailyTimeLocal) {
-      const anyAutopilotRunning = [...activeTasks.values()].some(
-        (t) => t.status === 'running' && t.script === 'daily-autopilot.mjs'
-      );
-      if (!anyAutopilotRunning) {
-        cfg.lastTriggeredDate = today;
-        await saveAutopilotConfig(cfg);
-        spawnTrackedTask(
-          `Scheduled Daily Autopilot (${cfg.only}, ${cfg.privacy})`,
-          'daily-autopilot.mjs',
-          ['--run-today', '--only', cfg.only, '--upload', '--privacy', cfg.privacy]
+  server.listen(PORT, HOST, () => {
+    console.log(`Random stars YouTube Control Panel live at http://localhost:${PORT}`);
+  });
+
+  // Built-in background daily scheduler loop (fires once per day at configured local time while local server is up)
+  setInterval(async () => {
+    try {
+      const today = getLocalDateKey();
+      const now = new Date();
+      const nowHHMM = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+      const cfg = await loadAutopilotConfig();
+      if (cfg.enabled && cfg.lastTriggeredDate !== today && nowHHMM >= cfg.dailyTimeLocal) {
+        const anyAutopilotRunning = [...activeTasks.values()].some(
+          (t) => t.status === 'running' && t.script === 'daily-autopilot.mjs'
         );
+        if (!anyAutopilotRunning) {
+          cfg.lastTriggeredDate = today;
+          await saveAutopilotConfig(cfg);
+          spawnTrackedTask(
+            `Scheduled Daily Autopilot (${cfg.only}, ${cfg.privacy})`,
+            'daily-autopilot.mjs',
+            ['--run-today', '--only', cfg.only, '--upload', '--privacy', cfg.privacy]
+          );
+        }
       }
-    }
 
-    const vsCfg = await loadVoiceAutopilotConfig();
-    if (vsCfg.enabled && vsCfg.lastTriggeredDate !== today && nowHHMM >= vsCfg.dailyTimeLocal) {
-      const anyVoiceRunning = [...activeTasks.values()].some(
-        (t) => t.status === 'running' && t.script === 'voice-shorts-autopilot.mjs'
-      );
-      if (!anyVoiceRunning) {
-        vsCfg.lastTriggeredDate = today;
-        await saveVoiceAutopilotConfig(vsCfg);
-        spawnTrackedTask(
-          `Scheduled Daily Voice Short (${vsCfg.voiceName}, ${vsCfg.privacy})`,
-          'voice-shorts-autopilot.mjs',
-          [
-            '--run-today',
-            '--track',
-            vsCfg.track,
-            '--voice-name',
-            vsCfg.voiceName,
-            '--duration',
-            String(vsCfg.duration),
-            '--clips',
-            String(vsCfg.clips),
-            '--upload',
-            '--privacy',
-            vsCfg.privacy,
-          ]
+      const vsCfg = await loadVoiceAutopilotConfig();
+      if (vsCfg.enabled && vsCfg.lastTriggeredDate !== today && nowHHMM >= vsCfg.dailyTimeLocal) {
+        const anyVoiceRunning = [...activeTasks.values()].some(
+          (t) => t.status === 'running' && t.script === 'voice-shorts-autopilot.mjs'
         );
+        if (!anyVoiceRunning) {
+          vsCfg.lastTriggeredDate = today;
+          await saveVoiceAutopilotConfig(vsCfg);
+          spawnTrackedTask(
+            `Scheduled Daily Voice Short (${vsCfg.voiceName}, ${vsCfg.privacy})`,
+            'voice-shorts-autopilot.mjs',
+            [
+              '--run-today',
+              '--track',
+              vsCfg.track,
+              '--voice-name',
+              vsCfg.voiceName,
+              '--duration',
+              String(vsCfg.duration),
+              '--clips',
+              String(vsCfg.clips),
+              '--upload',
+              '--privacy',
+              vsCfg.privacy,
+            ]
+          );
+        }
       }
+    } catch {
+      // non-fatal scheduler tick
     }
-  } catch {
-    // non-fatal scheduler tick
-  }
-}, 60 * 1000);
+  }, 60 * 1000);
+}

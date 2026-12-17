@@ -182,6 +182,7 @@
         </div>
       </div>
       <div class="top-actions">
+        <span id="pillCloudMode" class="pill" style="display:none;">24/7 Cloud Mode</span>
         <span id="pillYoutube" class="pill">YouTube API</span>
         <span id="pillGemini" class="pill">Gemini AI</span>
         <span id="pillPexels" class="pill">Pexels 4K</span>
@@ -680,6 +681,24 @@
     </div>
   </div>
 
+  <div id="authGate" class="modal-backdrop">
+    <div class="modal" style="max-width:440px;">
+      <div class="card-hd" style="margin-bottom:10px;">
+        <div>
+          <h2>Random stars Control Studio</h2>
+          <p style="font-size:12px;color:var(--muted);margin-top:4px;">Protected 24/7 Cloud Dashboard</p>
+        </div>
+      </div>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">Enter your Dashboard Access Key to manage your YouTube channel, Voice Comfort Shorts, and APIs.</p>
+      <div class="field" style="margin-bottom:12px;">
+        <label>Dashboard Access Key</label>
+        <input type="password" id="authKeyInput" placeholder="Enter access key..." onkeydown="if(event.key==='Enter') submitDashboardLogin()" />
+      </div>
+      <div id="authErrMsg" style="font-size:12px;color:#fda4af;margin-bottom:10px;display:none;"></div>
+      <button class="btn btn-primary" style="width:100%;" onclick="submitDashboardLogin()">Unlock Dashboard</button>
+    </div>
+  </div>
+
   <div id="toast" class="toast"></div>
 
   <script>
@@ -817,6 +836,15 @@
       const weekly = data.weeklyReport;
       const apis = data.apis || {};
 
+      const cloudPill = document.getElementById('pillCloudMode');
+      if (cloudPill) {
+        const isCloud = data.runtimeMode === 'vercel-cloud';
+        cloudPill.style.display = isCloud ? 'inline-flex' : 'none';
+        cloudPill.classList.toggle('ok', Boolean(isCloud && data.cloudStatus?.githubWorkerConfigured));
+        cloudPill.textContent = data.cloudStatus?.githubWorkerConfigured
+          ? '24/7 Cloud (Vercel + Actions)'
+          : 'Vercel Cloud Mode';
+      }
       document.getElementById('pillYoutube').classList.toggle('ok', Boolean(apis.youtubeOAuth));
       document.getElementById('pillGemini').classList.toggle('ok', Boolean(apis.gemini));
       document.getElementById('pillPexels').classList.toggle('ok', Boolean(apis.pexels));
@@ -1162,6 +1190,7 @@
             <strong style="font-size:13px;">${esc(t.label)}</strong>
             <div style="display:flex;align-items:center;gap:8px;">
               <span class="badge ${statusCls}">${esc(t.status)} · ${pct}%</span>
+              ${t.runUrl ? `<a class="btn btn-sm" href="${esc(t.runUrl)}" target="_blank" style="text-decoration:none;">Cloud Logs</a>` : ''}
               ${t.status === 'running' ? `<button class="btn btn-sm" onclick="cancelTask('${esc(t.id)}')">Cancel</button>` : ''}
             </div>
           </div>
@@ -1195,8 +1224,32 @@
 
     async function loadOverview() {
       const r = await fetch('/api/overview');
+      if (r.status === 401) {
+        document.getElementById('authGate').classList.add('open');
+        return;
+      }
       const data = await r.json();
       renderAll(data);
+    }
+
+    async function submitDashboardLogin() {
+      const key = document.getElementById('authKeyInput').value.trim();
+      const errBox = document.getElementById('authErrMsg');
+      errBox.style.display = 'none';
+      const r = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ key }),
+      });
+      const res = await r.json().catch(() => ({}));
+      if (!r.ok || !res.ok) {
+        errBox.textContent = res.error || 'Invalid access key';
+        errBox.style.display = 'block';
+        return;
+      }
+      document.getElementById('authGate').classList.remove('open');
+      await loadOverview();
+      toast('Dashboard unlocked!');
     }
 
     async function pollTasks() {
@@ -1479,7 +1532,17 @@
       const tabId = location.hash.slice(1);
       switchTab(tabId, document.querySelector(`[data-tab="${tabId}"]`));
     }
-    loadOverview();
+    (async () => {
+      try {
+        const sr = await fetch('/api/auth/status');
+        const st = await sr.json();
+        if (st.authRequired && !st.authenticated) {
+          document.getElementById('authGate').classList.add('open');
+          return;
+        }
+      } catch {}
+      await loadOverview();
+    })();
   </script>
 </body>
 </html>

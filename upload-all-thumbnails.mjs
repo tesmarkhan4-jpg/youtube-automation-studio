@@ -27,8 +27,10 @@ function getMimeType(ext) {
  * Upload all pending thumbnails in thumbnails/, skipping IDs already recorded as uploaded.
  */
 export async function uploadRemainingThumbnails(rootDir = import.meta.dirname) {
-  const thumbDir = path.join(rootDir, 'thumbnails');
+  const localThumbDir = path.join(rootDir, 'thumbnails');
+  const thumbDir = fsSync.existsSync(localThumbDir) ? localThumbDir : path.join(import.meta.dirname, 'thumbnails');
   const reportPath = path.join(rootDir, 'thumbnail-upload-report.json');
+  const fallbackReportPath = path.join(import.meta.dirname, 'thumbnail-upload-report.json');
 
   const entries = await fs.readdir(thumbDir, { withFileTypes: true }).catch(() => []);
   const files = entries.filter((e) => e.isFile() && getMimeType(path.extname(e.name).toLowerCase()));
@@ -37,9 +39,10 @@ export async function uploadRemainingThumbnails(rootDir = import.meta.dirname) {
   }
 
   let existingUploaded = [];
-  if (fsSync.existsSync(reportPath)) {
+  const readReportPath = fsSync.existsSync(reportPath) ? reportPath : fallbackReportPath;
+  if (fsSync.existsSync(readReportPath)) {
     try {
-      const prev = JSON.parse(await fs.readFile(reportPath, 'utf8'));
+      const prev = JSON.parse(await fs.readFile(readReportPath, 'utf8'));
       if (Array.isArray(prev?.uploaded)) existingUploaded = prev.uploaded;
     } catch {
       existingUploaded = [];

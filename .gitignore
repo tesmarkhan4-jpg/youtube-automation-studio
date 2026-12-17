@@ -5,8 +5,10 @@ node_modules/
 backups/
 jobs/
 assets/
+.vercel
 *.tmp
 *.log
 .DS_Store
 Thumbs.db
+
 

@@ -1,0 +1,42 @@
+name: Daily Self-Heal & Analytics Worker
+
+on:
+  schedule:
+    - cron: '30 1 * * *'
+  workflow_dispatch:
+
+jobs:
+  self-heal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+      PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+      FREESOUND_API_KEY: ${{ secrets.FREESOUND_API_KEY }}
+      YOUTUBE_CLIENT_SECRET_JSON: ${{ secrets.YOUTUBE_CLIENT_SECRET_JSON }}
+      YOUTUBE_TOKEN_JSON: ${{ secrets.YOUTUBE_TOKEN_JSON }}
+      STATE_GIST_ID: ${{ secrets.STATE_GIST_ID }}
+      GH_CLOUD_TOKEN: ${{ secrets.GH_CLOUD_TOKEN }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Pull shared cloud state
+        run: node scripts/cloud-state-sync.mjs pull
+
+      - name: Run Self-Heal & Analytics Sync
+        run: node self-heal.mjs --report
+
+      - name: Push updated cloud state
+        if: always()
+        run: node scripts/cloud-state-sync.mjs push

@@ -1,5 +1,5 @@
 {
-  "uploadedAtUtc": "2026-12-09T01:24:33.177Z",
+  "uploadedAtUtc": "2026-12-13T10:28:58.657Z",
   "uploaded": [
     {
       "videoId": "2ckZT-uQKr4",
@@ -60,78 +60,91 @@
       "file": "fTS7_A8zsF4.jpg",
       "bytes": 137391,
       "url": "https://i.ytimg.com/vi/fTS7_A8zsF4/maxresdefault.jpg"
-    }
-  ],
-  "errors": [
+    },
     {
       "videoId": "GhdRoDS-i1Q",
       "file": "GhdRoDS-i1Q.jpg",
-      "error": "The user has uploaded too many thumbnails recently. Please try the request again later."
+      "bytes": 107721,
+      "url": "https://i.ytimg.com/vi/GhdRoDS-i1Q/maxresdefault.jpg"
     },
     {
       "videoId": "HhYh3aOJQ9E",
       "file": "HhYh3aOJQ9E.jpg",
-      "error": "The user has uploaded too many thumbnails recently. Please try the request again later."
+      "bytes": 112741,
+      "url": "https://i.ytimg.com/vi/HhYh3aOJQ9E/maxresdefault.jpg"
     },
     {
       "videoId": "kJOBWX4TPnw",
       "file": "kJOBWX4TPnw.jpg",
-      "error": "The user has uploaded too many thumbnails recently. Please try the request again later."
+      "bytes": 102120,
+      "url": "https://i.ytimg.com/vi/kJOBWX4TPnw/maxresdefault.jpg"
     },
     {
       "videoId": "PKJOCemW96M",
       "file": "PKJOCemW96M.jpg",
-      "error": "The user has uploaded too many thumbnails recently. Please try the request again later."
+      "bytes": 114352,
+      "url": "https://i.ytimg.com/vi/PKJOCemW96M/maxresdefault.jpg"
     },
     {
       "videoId": "PVKWwF-c-kc",
       "file": "PVKWwF-c-kc.jpg",
-      "error": "The user has uploaded too many thumbnails recently. Please try the request again later."
+      "bytes": 144333,
+      "url": "https://i.ytimg.com/vi/PVKWwF-c-kc/maxresdefault.jpg"
     },
     {
       "videoId": "r8ttewRx4Rc",
       "file": "r8ttewRx4Rc.jpg",
-      "error": "The user has uploaded too many thumbnails recently. Please try the request again later."
+      "bytes": 173986,
+      "url": "https://i.ytimg.com/vi/r8ttewRx4Rc/maxresdefault.jpg"
     },
     {
       "videoId": "Ra6A_qf0GWY",
       "file": "Ra6A_qf0GWY.jpg",
-      "error": "The user has uploaded too many thumbnails recently. Please try the request again later."
+      "bytes": 120545,
+      "url": "https://i.ytimg.com/vi/Ra6A_qf0GWY/maxresdefault.jpg"
     },
     {
       "videoId": "VwDKCHABP4s",
       "file": "VwDKCHABP4s.jpg",
-      "error": "The user has uploaded too many thumbnails recently. Please try the request again later."
+      "bytes": 164690,
+      "url": "https://i.ytimg.com/vi/VwDKCHABP4s/maxresdefault.jpg"
     },
     {
       "videoId": "Wawkdxm6cwY",
       "file": "Wawkdxm6cwY.jpg",
-      "error": "The user has uploaded too many thumbnails recently. Please try the request again later."
+      "bytes": 121375,
+      "url": "https://i.ytimg.com/vi/Wawkdxm6cwY/maxresdefault.jpg"
     },
     {
       "videoId": "W_sQDa4P3nQ",
       "file": "W_sQDa4P3nQ.jpg",
-      "error": "The user has uploaded too many thumbnails recently. Please try the request again later."
+      "bytes": 152948,
+      "url": "https://i.ytimg.com/vi/W_sQDa4P3nQ/maxresdefault.jpg"
     },
     {
       "videoId": "XmHyjEVBLDk",
       "file": "XmHyjEVBLDk.jpg",
-      "error": "The user has uploaded too many thumbnails recently. Please try the request again later."
+      "bytes": 95209,
+      "url": "https://i.ytimg.com/vi/XmHyjEVBLDk/maxresdefault.jpg"
     },
     {
       "videoId": "Y2JsmJBje-M",
       "file": "Y2JsmJBje-M.jpg",
-      "error": "The user has uploaded too many thumbnails recently. Please try the request again later."
+      "bytes": 175488,
+      "url": "https://i.ytimg.com/vi/Y2JsmJBje-M/maxresdefault.jpg"
     },
     {
       "videoId": "YBKDxS8e0iA",
       "file": "YBKDxS8e0iA.jpg",
-      "error": "The user has uploaded too many thumbnails recently. Please try the request again later."
+      "bytes": 98564,
+      "url": "https://i.ytimg.com/vi/YBKDxS8e0iA/maxresdefault.jpg"
     },
     {
       "videoId": "zlZ3bbX_kP0",
       "file": "zlZ3bbX_kP0.jpg",
-      "error": "The user has uploaded too many thumbnails recently. Please try the request again later."
+      "bytes": 706591,
+      "url": "https://i.ytimg.com/vi/zlZ3bbX_kP0/maxresdefault.jpg"
     }
-  ]
+  ],
+  "errors": []
 }

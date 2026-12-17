@@ -1,26 +1,43 @@
 import dns from 'node:dns';
 import net from 'node:net';
 import fs from 'node:fs/promises';
+import fsSync from 'node:fs';
 import path from 'node:path';
+import { getDataRoot, isCloudEnv, isGistConfigured, readCloudJson, writeCloudJson } from './lib/cloud-state.mjs';
 
 dns.setDefaultResultOrder('ipv4first');
 if (typeof net.setDefaultAutoSelectFamily === 'function') {
   net.setDefaultAutoSelectFamily(false);
 }
 
-const CLIENT_SECRET_PATH = path.join(import.meta.dirname, 'client_secret.json');
-const TOKEN_PATH = path.join(import.meta.dirname, 'token.json');
+const ROOT_DIR = import.meta.dirname;
+const CLIENT_SECRET_PATH = path.join(ROOT_DIR, 'client_secret.json');
 const YOUTUBE_API_BASE = 'https://www.googleapis.com/youtube/v3';
 
+function getTokenWriteRoot() {
+  return getDataRoot(ROOT_DIR);
+}
+
+export async function hasYouTubeCredentials() {
+  if (process.env.YOUTUBE_TOKEN_JSON) return true;
+  if (fsSync.existsSync(path.join(getTokenWriteRoot(), 'token.json'))) return true;
+  if (fsSync.existsSync(path.join(ROOT_DIR, 'token.json'))) return true;
+  if (isGistConfigured()) {
+    const gistToken = await readCloudJson(getTokenWriteRoot(), 'token.json', null);
+    if (gistToken?.access_token) return true;
+  }
+  return false;
+}
+
 /**
- * Load OAuth client configuration from client_secret.json.
+ * Load OAuth client configuration from YOUTUBE_CLIENT_SECRET_JSON env or client_secret.json.
  */
 export async function loadClientConfig() {
-  const rawText = await fs.readFile(CLIENT_SECRET_PATH, 'utf8');
+  const rawText = process.env.YOUTUBE_CLIENT_SECRET_JSON || (await fs.readFile(CLIENT_SECRET_PATH, 'utf8'));
   const raw = JSON.parse(rawText);
   const cfg = raw.installed || raw.web;
   if (!cfg || !cfg.client_id || !cfg.client_secret || !cfg.auth_uri || !cfg.token_uri) {
-    throw new Error('Invalid client_secret.json: missing required OAuth client fields.');
+    throw new Error('Invalid client_secret config: missing required OAuth client fields.');
   }
   return {
     client_id: cfg.client_id,
@@ -31,11 +48,36 @@ export async function loadClientConfig() {
 }
 
 /**
- * Load stored OAuth tokens from token.json. Returns null if not found.
+ * Load stored OAuth tokens from writable cache, Private State Gist, YOUTUBE_TOKEN_JSON env, or token.json.
  */
 export async function loadToken() {
+  const dataRoot = getTokenWriteRoot();
+  const localTokenPath = path.join(dataRoot, 'token.json');
+  if (fsSync.existsSync(localTokenPath)) {
+    try {
+      const parsed = JSON.parse(await fs.readFile(localTokenPath, 'utf8'));
+      if (parsed?.access_token) return parsed;
+    } catch {
+      // fall through
+    }
+  }
+
+  if (isGistConfigured()) {
+    const gistToken = await readCloudJson(dataRoot, 'token.json', null);
+    if (gistToken?.access_token) return gistToken;
+  }
+
+  if (process.env.YOUTUBE_TOKEN_JSON) {
+    try {
+      const envToken = JSON.parse(process.env.YOUTUBE_TOKEN_JSON);
+      if (envToken?.access_token) return envToken;
+    } catch {
+      // ignore invalid JSON env
+    }
+  }
+
   try {
-    const raw = await fs.readFile(TOKEN_PATH, 'utf8');
+    const raw = await fs.readFile(path.join(ROOT_DIR, 'token.json'), 'utf8');
     return JSON.parse(raw);
   } catch (err) {
     if (err.code === 'ENOENT') return null;
@@ -44,10 +86,20 @@ export async function loadToken() {
 }
 
 /**
- * Save OAuth tokens to token.json.
+ * Save OAuth tokens cleanly (locally to token.json, on Vercel to /tmp + Private State Gist).
  */
 export async function saveToken(token) {
-  await fs.writeFile(TOKEN_PATH, JSON.stringify(token, null, 2) + '\n', 'utf8');
+  const dataRoot = getTokenWriteRoot();
+  if (isGistConfigured()) {
+    await writeCloudJson(dataRoot, 'token.json', token, { syncToGist: true });
+    return;
+  }
+  if (!isCloudEnv()) {
+    await fs.writeFile(path.join(ROOT_DIR, 'token.json'), JSON.stringify(token, null, 2) + '\n', 'utf8');
+    return;
+  }
+  await fs.mkdir(dataRoot, { recursive: true });
+  await fs.writeFile(path.join(dataRoot, 'token.json'), JSON.stringify(token, null, 2) + '\n', 'utf8');
 }
 
 /**

@@ -1,0 +1,13 @@
+jobs/
+assets/
+backups/
+node_modules/
+.git/
+client_secret*.json
+token.json
+.env
+*.mp4
+*.mov
+*.mkv
+*.wav
+*.pcm
