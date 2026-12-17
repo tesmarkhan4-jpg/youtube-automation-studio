@@ -31,7 +31,7 @@ function parseArgs(argv) {
     runToday: false,
     track: 'heartbreak-women',
     voiceName: 'Sulafat',
-    duration: 35,
+    duration: 24,
     clips: 3,
     upload: false,
     privacy: 'public',
@@ -50,7 +50,7 @@ function parseArgs(argv) {
     else if (a === '--privacy') args.privacy = (argv[++i] || 'public').toLowerCase();
   }
 
-  args.duration = Math.max(20, Math.min(58, Number.isFinite(args.duration) ? Math.round(args.duration) : 35));
+  args.duration = Math.max(18, Math.min(58, Number.isFinite(args.duration) ? Math.round(args.duration) : 24));
   args.clips = Math.max(1, Math.min(5, Number.isFinite(args.clips) ? Math.round(args.clips) : 3));
   if (!['public', 'scheduled', 'unlisted', 'private'].includes(args.privacy)) {
     args.privacy = 'public';

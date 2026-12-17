@@ -283,7 +283,7 @@ async function loadVoiceAutopilotConfig() {
       ['Sulafat', 'Achernar', 'Aoede', 'Vindemiatrix', 'Enceladus', 'auto'].includes(cfg?.voiceName)
         ? cfg.voiceName
         : 'Sulafat',
-    duration: Math.max(20, Math.min(58, Number(cfg?.duration || 35))),
+    duration: Math.max(18, Math.min(58, Number(cfg?.duration || 24))),
     clips: Math.max(1, Math.min(5, Number(cfg?.clips || 3))),
     privacy: ['public', 'scheduled', 'unlisted', 'private'].includes(cfg?.privacy) ? cfg.privacy : 'public',
     lastTriggeredDate: cfg?.lastTriggeredDate || null,
@@ -1129,7 +1129,7 @@ export async function handleRequest(req, res) {
         sendJson(res, 400, { ok: false, error: 'Topic is required' });
         return;
       }
-      const duration = Math.max(20, Math.min(58, Number(body?.duration || 35)));
+      const duration = Math.max(18, Math.min(58, Number(body?.duration || 24)));
       const clips = Math.max(1, Math.min(5, Number(body?.clips || 3)));
       const voiceName = typeof body?.voiceName === 'string' && body.voiceName ? body.voiceName : 'Sulafat';
       const privacy = ['private', 'unlisted', 'public', 'scheduled'].includes(body?.privacy)
@@ -1194,7 +1194,7 @@ export async function handleRequest(req, res) {
           ['Sulafat', 'Achernar', 'Aoede', 'Vindemiatrix', 'Enceladus', 'auto'].includes(body?.voiceName)
             ? body.voiceName
             : prev.voiceName,
-        duration: body?.duration !== undefined ? Math.max(20, Math.min(58, Number(body.duration))) : prev.duration,
+        duration: body?.duration !== undefined ? Math.max(18, Math.min(58, Number(body.duration))) : prev.duration,
         clips: body?.clips !== undefined ? Math.max(1, Math.min(5, Number(body.clips))) : prev.clips,
         privacy: ['public', 'scheduled', 'unlisted', 'private'].includes(body?.privacy) ? body.privacy : prev.privacy,
       };
@@ -1216,7 +1216,7 @@ export async function handleRequest(req, res) {
           ['Sulafat', 'Achernar', 'Aoede', 'Vindemiatrix', 'Enceladus', 'auto'].includes(body?.voiceName)
             ? body.voiceName
             : prev.voiceName,
-        duration: body?.duration !== undefined ? Math.max(20, Math.min(58, Number(body.duration))) : prev.duration,
+        duration: body?.duration !== undefined ? Math.max(18, Math.min(58, Number(body.duration))) : prev.duration,
         clips: body?.clips !== undefined ? Math.max(1, Math.min(5, Number(body.clips))) : prev.clips,
         privacy: ['public', 'scheduled', 'unlisted', 'private'].includes(body?.privacy) ? body.privacy : prev.privacy,
         lastTriggeredDate: getLocalDateKey(),

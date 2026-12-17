@@ -20,7 +20,7 @@ on:
       duration:
         description: Target duration seconds
         required: false
-        default: '35'
+        default: '24'
       clips:
         description: Clip count (1-5)
         required: false
@@ -106,7 +106,7 @@ jobs:
               args = [
                 '--topic', process.env.IN_TOPIC,
                 '--format', 'short',
-                '--duration', process.env.IN_DURATION || String(cfg.duration || 35),
+                '--duration', process.env.IN_DURATION || String(cfg.duration || 24),
                 '--visual-mode', 'multi',
                 '--clips', process.env.IN_CLIPS || String(cfg.clips || 3),
                 '--voice-mode', 'guided',
@@ -127,7 +127,7 @@ jobs:
                 '--run-today',
                 '--track', process.env.IN_TRACK || cfg.track || 'heartbreak-women',
                 '--voice-name', process.env.IN_VOICE || cfg.voiceName || 'Sulafat',
-                '--duration', process.env.IN_DURATION || String(cfg.duration || 35),
+                '--duration', process.env.IN_DURATION || String(cfg.duration || 24),
                 '--clips', process.env.IN_CLIPS || String(cfg.clips || 3),
                 '--privacy', process.env.IN_PRIVACY || cfg.privacy || 'public',
               ];
