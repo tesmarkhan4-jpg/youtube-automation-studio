@@ -5,16 +5,22 @@ import path from 'node:path';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { pathToFileURL } from 'node:url';
+import ffmpegPath from 'ffmpeg-static';
 
 const execFileAsync = promisify(execFile);
 
 const THUMB_DIR = path.join(import.meta.dirname, 'thumbnails');
 const BROWSER_CANDIDATES = [
+  process.env.CHROME_PATH,
+  '/usr/bin/google-chrome',
+  '/usr/bin/google-chrome-stable',
+  '/usr/bin/chromium',
+  '/usr/bin/chromium-browser',
   'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
   'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
   'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
   'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe',
-];
+].filter(Boolean);
 
 const THEMES = {
   'sleep-glow': {
@@ -337,42 +343,17 @@ function buildHtml({ spec, bgInfo }) {
 
 async function convertPngsToJpeg(pairs) {
   if (!pairs.length) return;
-  const manifestJson = JSON.stringify(pairs);
-  const psScript = `
-Add-Type -AssemblyName System.Drawing
-$pairs = '${manifestJson.replace(/'/g, "''")}' | ConvertFrom-Json
-$jpegCodec = [System.Drawing.Imaging.ImageCodecInfo]::GetImageEncoders() | Where-Object { $_.MimeType -eq 'image/jpeg' } | Select-Object -First 1
-$encParam = New-Object System.Drawing.Imaging.EncoderParameter([System.Drawing.Imaging.Encoder]::Quality, [long]92)
-$encParams = New-Object System.Drawing.Imaging.EncoderParameters(1)
-$encParams.Param[0] = $encParam
-
-foreach ($p in $pairs) {
-  $img = [System.Drawing.Image]::FromFile($p.png)
-  try {
-    $bmp = New-Object System.Drawing.Bitmap(1280, 720)
-    try {
-      $g = [System.Drawing.Graphics]::FromImage($bmp)
-      try {
-        $g.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
-        $g.DrawImage($img, 0, 0, 1280, 720)
-      } finally {
-        $g.Dispose()
-      }
-      $bmp.Save($p.jpg, $jpegCodec, $encParams)
-    } finally {
-      $bmp.Dispose()
-    }
-  } finally {
-    $img.Dispose()
-  }
-}
-`;
-  const tmpPs = path.join(os.tmpdir(), `convert-thumbs-${Date.now()}.ps1`);
-  await fs.writeFile(tmpPs, psScript, 'utf8');
-  try {
-    await execFileAsync('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', tmpPs]);
-  } finally {
-    await fs.rm(tmpPs, { force: true });
+  for (const p of pairs) {
+    await execFileAsync(ffmpegPath, [
+      '-y',
+      '-i',
+      p.png,
+      '-vf',
+      'scale=1280:720:flags=lanczos',
+      '-q:v',
+      '3',
+      p.jpg,
+    ]);
   }
 }
 
@@ -442,9 +423,11 @@ async function main() {
       const pngPath = path.join(workDir, `${spec.id}.png`);
       await fs.writeFile(htmlPath, html, 'utf8');
 
+      const linuxFlags = process.platform === 'linux' ? ['--no-sandbox', '--disable-dev-shm-usage'] : [];
       await execFileAsync(browserPath, [
         '--headless=new',
         '--disable-gpu',
+        ...linuxFlags,
         '--no-first-run',
         '--no-default-browser-check',
         `--user-data-dir=${profileDir}`,
