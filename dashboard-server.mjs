@@ -24,7 +24,7 @@ import { collectChannelSnapshot, fetchVideoDeepAnalytics, generateWeeklyReport }
 import { loadAppliedActions, recordResolvedImprovement, recordTitleAction } from './lib/action-tracker.mjs';
 import { runSelfHeal } from './lib/self-healer.mjs';
 import { runAutonomousLearningCycle } from './lib/strategy-learner.mjs';
-import { appendActivity, loadActivityLog, loadSystemStatus, saveSystemStatus } from './lib/activity-logger.mjs';
+import { appendActivity, defaultSystemStatus, saveSystemStatus } from './lib/activity-logger.mjs';
 import { uploadRemainingThumbnails } from './upload-all-thumbnails.mjs';
 import { AUTO_VOICE_ROTATION, VOICE_SHORTS_TRACKS } from './lib/voice-shorts-catalog.mjs';
 
@@ -224,6 +224,14 @@ async function cancelGitHubWorkflowRun(runId) {
 
 async function readOptionalJson(relPath, fallback = null) {
   return readCloudJson(DATA_ROOT, relPath, fallback, { fallbackReadRoot: ROOT_DIR });
+}
+
+async function loadCloudSystemStatus() {
+  const raw = await readOptionalJson('assets/autonomous-status.json', null);
+  return {
+    ...defaultSystemStatus(),
+    ...(raw && typeof raw === 'object' ? raw : {}),
+  };
 }
 
 async function probeYouTubeAuthHealth() {
@@ -455,13 +463,14 @@ function computeLiveSystemHealth({ autonomousMasterConfig, systemStatus, tasks, 
 
 async function buildMergedDailyActivity() {
   const [actLog, learning, selfHealLog, cloudJobs] = await Promise.all([
-    loadActivityLog(DATA_ROOT),
+    readOptionalJson('assets/autonomous-activity.json', { entries: [] }),
     readOptionalJson('assets/autonomous-learning.json', null),
     readOptionalJson('assets/self-heal-log.json', []),
     readOptionalJson('assets/recent-cloud-jobs.json', []),
   ]);
 
-  const entries = [...(actLog.entries || [])];
+  const rawEntries = Array.isArray(actLog) ? actLog : Array.isArray(actLog?.entries) ? actLog.entries : [];
+  const entries = [...rawEntries];
   const existingKeys = new Set(
     entries.map((e) => `${e.date}|${e.type}|${e.videoId || ''}|${e.title}`)
   );
@@ -930,7 +939,7 @@ async function buildOverviewPayload() {
     readOptionalJson('assets/voice-shorts-state.json', { nextSlotIndex: 0, runs: [] }),
     loadAutonomousMasterConfig(),
     readOptionalJson('assets/autonomous-learning.json', null),
-    loadSystemStatus(DATA_ROOT),
+    loadCloudSystemStatus(),
     buildMergedDailyActivity(),
     probeYouTubeAuthHealth(),
     hasYouTubeCredentials(),
@@ -1845,7 +1854,7 @@ export async function handleRequest(req, res) {
       if (dateFilter) entries = entries.filter((e) => e.date === dateFilter);
       if (typeFilter && typeFilter !== 'all') entries = entries.filter((e) => e.type === typeFilter);
       const [systemStatus, autonomousMasterConfig, ytHealth, cloudTasks] = await Promise.all([
-        loadSystemStatus(DATA_ROOT),
+        loadCloudSystemStatus(),
         loadAutonomousMasterConfig(),
         probeYouTubeAuthHealth(),
         isCloudEnv() ? fetchGitHubWorkflowRuns() : Promise.resolve([]),
