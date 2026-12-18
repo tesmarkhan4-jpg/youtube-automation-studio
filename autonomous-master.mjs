@@ -119,7 +119,7 @@ async function main() {
 
   if (args.status || args.dryRun) {
     const learning = await loadAutonomousLearning(rootDir);
-    console.log('=== Random stars 24/7 Autonomous Master Engine ===');
+    console.log('=== Quiet Heart Healing 24/7 Autonomous Master Engine ===');
     console.log(`Last Learning Run: ${learning.updatedAtUtc || 'never'}`);
     console.log(`Winning Signals: Short=${learning.winningSignals.bestShortDurationSec}s | Voice=${learning.winningSignals.bestVoice} | LongCluster=${learning.winningSignals.bestLongTopicCluster}`);
     console.log(`Diagnostics Count: ${learning.rankingDiagnostics.length} | Active Experiments: ${learning.experiments.length} | Journal Days: ${learning.dailyJournal.length}`);

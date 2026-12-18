@@ -1989,7 +1989,7 @@ if (isMainModule) {
   });
 
   server.listen(PORT, HOST, () => {
-    console.log(`Random stars YouTube Control Panel live at http://localhost:${PORT}`);
+    console.log(`Quiet Heart Healing YouTube Control Panel live at http://localhost:${PORT}`);
   });
 
   // Built-in background daily scheduler loop (fires once per day at configured local time while local server is up)

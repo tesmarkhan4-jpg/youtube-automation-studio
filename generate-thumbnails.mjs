@@ -335,7 +335,7 @@ function buildHtml({ spec, bgInfo }) {
       <div class="rule"></div>
       <div class="sub">${escapeHtml(spec.sub)}</div>
     </div>
-    <div class="brand">RANDOM STARS • 4K RELAXATION</div>
+    <div class="brand">QUIET HEART HEALING • CALM &amp; SLEEP</div>
   </div>
 </body>
 </html>`;
