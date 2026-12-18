@@ -132,6 +132,7 @@ async function main() {
   if (args.fromStage <= 2 && args.toStage >= 2) {
     console.log(`[PROGRESS] ${JSON.stringify({ pct: 14, stage: 'Stage 2', step: 'Generating AI SEO title, tags & chapters', etaSec: null, detail: args.format })}`);
     seoPlan = await runStage2SeoPlan({
+      rootDir,
       topic: effectiveTopic,
       format: args.format,
       durationSeconds: args.duration,

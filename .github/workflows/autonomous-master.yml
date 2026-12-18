@@ -2,7 +2,9 @@ name: 24/7 Autonomous YouTube Master
 
 on:
   schedule:
-    - cron: '0 13 * * *'
+    - cron: '0 14 * * *'
+    - cron: '0 19 * * *'
+    - cron: '0 2 * * *'
   workflow_dispatch:
     inputs:
       only:
@@ -66,6 +68,7 @@ jobs:
       - name: Run 24/7 Autonomous Master Engine
         env:
           EVENT_NAME: ${{ github.event_name }}
+          SCHEDULE_CRON: ${{ github.event.schedule }}
           IN_ONLY: ${{ github.event.inputs.only }}
           IN_PRIVACY: ${{ github.event.inputs.privacy }}
           IN_DUR_SHORT: ${{ github.event.inputs.duration_short }}
@@ -83,7 +86,10 @@ jobs:
               process.exit(0);
             }
 
-            const only = process.env.IN_ONLY || 'both';
+            let only = process.env.IN_ONLY || 'both';
+            if (process.env.EVENT_NAME === 'schedule') {
+              only = process.env.SCHEDULE_CRON === '0 19 * * *' ? 'long' : 'short';
+            }
             const privacy = process.env.IN_PRIVACY || cfg.privacy || 'public';
             const shortDur = process.env.IN_DUR_SHORT || String(cfg.shortDuration || 24);
             const longDur = process.env.IN_DUR_LONG || String(cfg.longDuration || 1800);
