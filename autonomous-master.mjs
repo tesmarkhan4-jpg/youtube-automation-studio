@@ -9,7 +9,7 @@ import { slugify } from './lib/sanitizer.mjs';
 import { runSelfHeal } from './lib/self-healer.mjs';
 import { appendActivity, saveSystemStatus } from './lib/activity-logger.mjs';
 import { collectChannelSnapshot } from './lib/analytics-engine.mjs';
-import { loadAutonomousLearning, runAutonomousLearningCycle } from './lib/strategy-learner.mjs';
+import { loadAutonomousLearning, recordPublishedTopic, runAutonomousLearningCycle } from './lib/strategy-learner.mjs';
 
 async function readJsonOptional(filePath) {
   try {
@@ -77,7 +77,8 @@ function getNextPeakPublishUtc(offsetHours = 0) {
 }
 
 function buildPipelineArgs({ rootDir, dateTag, format, topic, duration, clips, voiceMode, voiceName, args, publishAt }) {
-  const jobSlug = `master-${dateTag}-${slugify(topic).slice(0, 26)}-${format}`;
+  const hhmm = new Date().toISOString().slice(11, 16).replace(':', '');
+  const jobSlug = `master-${dateTag}-${hhmm}-${slugify(topic).slice(0, 22)}-${format}`;
   const cliArgs = [
     path.join(rootDir, 'pipeline.mjs'),
     '--topic',
@@ -190,6 +191,7 @@ async function main() {
       maxDailyAutoFixes: 2,
       shortDurationOverride: args.durationShort && !Number.isNaN(args.durationShort) ? args.durationShort : null,
       longDurationOverride: args.durationLong && !Number.isNaN(args.durationLong) ? args.durationLong : null,
+      recordDailyTopics: args.only !== 'learn-only',
     });
 
     const dateTag = new Date().toISOString().slice(0, 10);
@@ -242,6 +244,13 @@ async function main() {
       await runNodeStreaming(shortBuild.cliArgs, rootDir);
       const shortUp = await readJsonOptional(path.join(rootDir, 'jobs', shortBuild.jobSlug, '06-upload.json'));
       const shortSeo = await readJsonOptional(path.join(rootDir, 'jobs', shortBuild.jobSlug, '02-seo-plan.json'));
+      await recordPublishedTopic(rootDir, {
+        format: 'short',
+        topic: plannedPair.short.topic,
+        dayLabel: plannedPair.short.dayLabel,
+        videoId: shortUp?.videoId || null,
+        jobSlug: shortBuild.jobSlug,
+      }).catch(() => {});
       await appendActivity(rootDir, {
         type: shortUp?.videoId ? 'upload_short' : 'render_short',
         status: 'ok',
@@ -279,6 +288,13 @@ async function main() {
       await runNodeStreaming(longBuild.cliArgs, rootDir);
       const longUp = await readJsonOptional(path.join(rootDir, 'jobs', longBuild.jobSlug, '06-upload.json'));
       const longSeo = await readJsonOptional(path.join(rootDir, 'jobs', longBuild.jobSlug, '02-seo-plan.json'));
+      await recordPublishedTopic(rootDir, {
+        format: 'long',
+        topic: plannedPair.long.topic,
+        dayLabel: plannedPair.long.dayLabel,
+        videoId: longUp?.videoId || null,
+        jobSlug: longBuild.jobSlug,
+      }).catch(() => {});
       await appendActivity(rootDir, {
         type: longUp?.videoId ? 'upload_long' : 'render_long',
         status: 'ok',

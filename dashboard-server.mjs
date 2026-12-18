@@ -1710,6 +1710,19 @@ export async function handleRequest(req, res) {
     }
 
     if (req.method === 'POST' && pathname === '/api/autonomous/start-once') {
+      const runningTasks = isCloudEnv()
+        ? await fetchGitHubWorkflowRuns()
+        : [...activeTasks.values()].map(serializeTask);
+      const activeMaster = runningTasks.find(
+        (t) => t.status === 'running' && /master/i.test(`${t.label || ''} ${t.script || ''}`)
+      );
+      if (activeMaster) {
+        sendJson(res, 409, {
+          ok: false,
+          error: 'A 24/7 Autonomous Master cycle is already running right now. Wait for it to finish or click Stop System Now first.',
+        });
+        return;
+      }
       const body = await readBodyJson(req);
       const prev = await loadAutonomousMasterConfig();
       const nextCfg = {
