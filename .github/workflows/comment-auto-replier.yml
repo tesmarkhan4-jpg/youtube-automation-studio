@@ -1,0 +1,63 @@
+name: 24/7 Comment Auto-Replier
+
+on:
+  schedule:
+    - cron: '15 */4 * * *'
+  workflow_dispatch:
+    inputs:
+      max_replies:
+        description: Maximum unresponded comments to reply to in this run
+        required: false
+        default: '10'
+
+jobs:
+  reply-comments:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      YOUTUBE_CLIENT_SECRET_JSON: ${{ secrets.YOUTUBE_CLIENT_SECRET_JSON }}
+      YOUTUBE_TOKEN_JSON: ${{ secrets.YOUTUBE_TOKEN_JSON }}
+      STATE_GIST_ID: ${{ secrets.STATE_GIST_ID }}
+      GH_CLOUD_TOKEN: ${{ secrets.GH_CLOUD_TOKEN }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Pull shared cloud state
+        run: node scripts/cloud-state-sync.mjs pull
+
+      - name: Reply to unresponded YouTube comments
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          IN_MAX: ${{ github.event.inputs.max_replies }}
+        run: |
+          node --input-type=module -e "
+            import fs from 'node:fs';
+            import { spawnSync } from 'node:child_process';
+
+            let cfg = {};
+            try { cfg = JSON.parse(fs.readFileSync('assets/autonomous-master.json', 'utf8')); } catch {}
+
+            if (process.env.EVENT_NAME === 'schedule' && !cfg.enabled) {
+              console.log('24/7 Autonomous Master Engine is paused in dashboard config. Skipping scheduled comment reply pass.');
+              process.exit(0);
+            }
+
+            const maxReplies = process.env.IN_MAX || '10';
+            const r = spawnSync('node', ['reply-comments.mjs', '--max', maxReplies, '--soft-scope-warn'], { stdio: 'inherit' });
+            process.exit(r.status ?? 1);
+          "
+
+      - name: Push updated cloud state & comment reply logs
+        if: always()
+        run: node scripts/cloud-state-sync.mjs push

@@ -24,6 +24,7 @@ import { collectChannelSnapshot, fetchVideoDeepAnalytics, generateWeeklyReport }
 import { loadAppliedActions, recordResolvedImprovement, recordTitleAction } from './lib/action-tracker.mjs';
 import { runSelfHeal } from './lib/self-healer.mjs';
 import { runAutonomousLearningCycle } from './lib/strategy-learner.mjs';
+import { runAutoCommentReplies } from './lib/comment-replier.mjs';
 import { appendActivity, defaultSystemStatus, saveSystemStatus } from './lib/activity-logger.mjs';
 import { uploadRemainingThumbnails } from './upload-all-thumbnails.mjs';
 import { AUTO_VOICE_ROTATION, VOICE_SHORTS_TRACKS } from './lib/voice-shorts-catalog.mjs';
@@ -918,6 +919,7 @@ async function buildOverviewPayload() {
     voiceShortsState,
     autonomousMasterConfig,
     autonomousLearning,
+    commentRepliesState,
     systemStatus,
     dailyActivity,
     ytHealth,
@@ -939,6 +941,7 @@ async function buildOverviewPayload() {
     readOptionalJson('assets/voice-shorts-state.json', { nextSlotIndex: 0, runs: [] }),
     loadAutonomousMasterConfig(),
     readOptionalJson('assets/autonomous-learning.json', null),
+    readOptionalJson('assets/comment-replies.json', { totalReplied: 0, updatedAt: null, entries: [] }),
     loadCloudSystemStatus(),
     buildMergedDailyActivity(),
     probeYouTubeAuthHealth(),
@@ -985,6 +988,11 @@ async function buildOverviewPayload() {
     voiceShortsState,
     autonomousMasterConfig,
     autonomousLearning,
+    commentRepliesSummary: {
+      totalReplied: Number(commentRepliesState?.totalReplied || (commentRepliesState?.entries || []).length || 0),
+      updatedAt: commentRepliesState?.updatedAt || null,
+      recent: (commentRepliesState?.entries || []).slice(0, 5),
+    },
     systemStatus,
     liveSystemHealth,
     dailyActivity,
@@ -1881,6 +1889,26 @@ export async function handleRequest(req, res) {
         latestFailureDetail: null,
       });
       sendJson(res, 200, { ok: true, entries, systemStatus, liveSystemHealth });
+      return;
+    }
+
+    if (req.method === 'POST' && pathname === '/api/comments/reply-now') {
+      if (isCloudEnv()) await pullCloudStateToDir(DATA_ROOT).catch(() => {});
+      const result = await runAutoCommentReplies({
+        rootDir: DATA_ROOT,
+        maxReplies: 10,
+      });
+      if (isCloudEnv() && !result.needsReauthScope && result.repliedCount > 0) {
+        await pushCloudFilesFromDir(DATA_ROOT, [
+          'assets/comment-replies.json',
+          'assets/autonomous-activity.json',
+        ]).catch(() => {});
+      }
+      const overview = await buildOverviewPayload();
+      sendJson(res, result.needsReauthScope ? 403 : result.ok ? 200 : 500, {
+        ...result,
+        overview,
+      });
       return;
     }
 

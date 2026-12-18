@@ -244,6 +244,7 @@
               Start 24/7 Full Autonomous System (Click Once)
             </button>
             <button id="btnLearnNow" class="btn btn-violet" onclick="runAutonomousLearnNow()">Run Ranking Audit Now</button>
+            <button id="btnReplyComments" class="btn" onclick="triggerCommentRepliesNow()">Auto-Reply Comments Now</button>
             <button id="btnStopAutonomous" class="btn btn-danger" style="display:none;padding:12px 18px;" onclick="stopAutonomousMasterNow()">Stop System Now</button>
           </div>
         </div>
@@ -743,6 +744,7 @@
             <option value="seo_upgrade">Live SEO Upgrades</option>
             <option value="keyword_mining">Keyword Mining</option>
             <option value="self_heal">Self-Heal Passes</option>
+            <option value="comment_reply">Auto Comment Replies</option>
             <option value="thumbnail_upload">Thumbnail Uploads</option>
             <option value="system_start">System Starts</option>
             <option value="system_stop">System Stops</option>
@@ -1734,6 +1736,30 @@
           toast(`Ranking audit done (${(res.actionsTaken || []).length} learning steps updated)!`);
         } else {
           toast(`Audit failed: ${res.error}`);
+        }
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    async function triggerCommentRepliesNow() {
+      const btn = document.getElementById('btnReplyComments');
+      if (btn) btn.disabled = true;
+      toast('Checking unresponded comments and posting unique AI replies...');
+      try {
+        const r = await fetch('/api/comments/reply-now', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: '{}',
+        });
+        const res = await r.json();
+        if (res.overview) renderAll(res.overview);
+        if (res.needsReauthScope) {
+          toast('YouTube Comment permission needed once: run node youtube-auth.mjs; node sync-cloud-secrets.mjs');
+        } else if (res.ok) {
+          toast(`Checked ${res.checkedThreads || 0} threads: posted ${res.repliedCount || 0} unique AI reply(ies)!`);
+        } else {
+          toast(`Comment reply failed: ${res.error || 'Unknown error'}`);
         }
       } finally {
         if (btn) btn.disabled = false;

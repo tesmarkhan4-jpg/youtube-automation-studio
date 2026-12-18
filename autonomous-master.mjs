@@ -9,6 +9,7 @@ import { slugify } from './lib/sanitizer.mjs';
 import { runSelfHeal } from './lib/self-healer.mjs';
 import { appendActivity, saveSystemStatus } from './lib/activity-logger.mjs';
 import { collectChannelSnapshot } from './lib/analytics-engine.mjs';
+import { runAutoCommentReplies } from './lib/comment-replier.mjs';
 import { loadAutonomousLearning, recordPublishedTopic, runAutonomousLearningCycle } from './lib/strategy-learner.mjs';
 
 async function readJsonOptional(filePath) {
@@ -177,6 +178,23 @@ async function main() {
         healthScore: healRes.entry?.healthScore ?? healRes.weeklyReport?.channelHealthScore ?? null,
       },
     }).catch(() => {});
+
+    activeStep = 'Comment Auto-Replies';
+    await saveSystemStatus(rootDir, {
+      currentStep: activeStep,
+      stepDetail: 'Replying warmly to unresponded viewer comments',
+    });
+    console.log(`[PROGRESS] ${JSON.stringify({ pct: 11, stage: 'Comments', step: 'Replying to unresponded viewer comments', etaSec: null, detail: 'auto-reply' })}`);
+    try {
+      const commentRes = await runAutoCommentReplies({ rootDir, maxReplies: 10 });
+      if (commentRes.needsReauthScope) {
+        console.warn(`[Comment Replier] Skipped: ${commentRes.error}`);
+      } else {
+        console.log(`[Comment Replier] Checked ${commentRes.checkedThreads} threads, replied to ${commentRes.repliedCount}`);
+      }
+    } catch (e) {
+      console.warn(`[Comment Replier] Non-fatal skip: ${e.message}`);
+    }
 
     activeStep = 'Strategy Brain & Ranking Audit';
     await saveSystemStatus(rootDir, {
