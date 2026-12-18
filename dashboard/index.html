@@ -3,190 +3,311 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Quiet Heart Healing | YouTube Growth & Self-Healing Control Panel</title>
+  <title>Quiet Heart Healing | Growth &amp; Self-Healing Control Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #070b14;
-      --bg-elev: rgba(15, 23, 42, 0.78);
-      --card: rgba(18, 27, 48, 0.85);
-      --border: rgba(148, 163, 184, 0.16);
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --emerald: #10b981;
-      --cyan: #38bdf8;
-      --violet: #a78bfa;
-      --amber: #f59e0b;
-      --rose: #fb7185;
+      --bg: #f6f8fc;
+      --bg-accent-1: rgba(15, 118, 110, 0.06);
+      --bg-accent-2: rgba(29, 78, 216, 0.06);
+      --bg-accent-3: rgba(180, 83, 9, 0.05);
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --surface-hover: #f1f5f9;
+      --surface-track: #e9eef5;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-secondary: #334155;
+      --muted: #64748b;
+      --brand: #0f766e;
+      --brand-2: #1d4ed8;
+      --emerald: #059669;
+      --cyan: #0284c7;
+      --violet: #6d28d9;
+      --gold: #b45309;
+      --rose: #e11d48;
+      --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-sm: 0 4px 12px -2px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(15, 23, 42, 0.03);
+      --shadow-md: 0 12px 28px -6px rgba(15, 23, 42, 0.08), 0 4px 10px -2px rgba(15, 23, 42, 0.04);
+      --shadow-lg: 0 24px 48px -12px rgba(15, 23, 42, 0.16);
       --radius: 16px;
+      --radius-sm: 12px;
+      --radius-xs: 9px;
     }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
+
     body {
-      background: radial-gradient(circle at 12% 8%, rgba(56, 189, 248, 0.11), transparent 36%),
-                  radial-gradient(circle at 88% 12%, rgba(16, 185, 129, 0.10), transparent 34%),
-                  var(--bg);
+      background:
+        radial-gradient(900px 440px at 8% -4%, var(--bg-accent-1), transparent 65%),
+        radial-gradient(880px 420px at 92% 0%, var(--bg-accent-2), transparent 62%),
+        radial-gradient(700px 360px at 50% 6%, var(--bg-accent-3), transparent 70%),
+        var(--bg);
       color: var(--text);
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
       min-height: 100vh;
-      line-height: 1.45;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
     }
-    .shell { max-width: 1400px; margin: 0 auto; padding: 22px 24px 48px; }
+
+    h1, h2, h3, .kpi-val, .tab {
+      font-family: 'Plus Jakarta Sans', 'Inter', 'Segoe UI', system-ui, sans-serif;
+    }
+
+    .shell { max-width: 1420px; margin: 0 auto; padding: 22px 24px 56px; }
+
+    /* Top Header */
     .topbar {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-      gap: 16px; padding: 18px 22px; background: var(--bg-elev);
+      gap: 16px; padding: 16px 22px; background: var(--surface);
       border: 1px solid var(--border); border-radius: var(--radius);
-      backdrop-filter: blur(14px); margin-bottom: 18px;
+      box-shadow: var(--shadow-sm); margin-bottom: 18px;
     }
     .brand { display: flex; align-items: center; gap: 14px; }
     .brand-dot {
-      width: 44px; height: 44px; border-radius: 12px;
-      background: linear-gradient(135deg, var(--cyan), var(--emerald));
+      width: 48px; height: 48px; border-radius: 14px; overflow: hidden; flex-shrink: 0;
+      background: linear-gradient(135deg, #0f172a, #1e3a8a);
       display: flex; align-items: center; justify-content: center;
-      font-weight: 900; color: #05131f; font-size: 18px;
-      box-shadow: 0 8px 24px rgba(16, 185, 129, 0.25);
+      font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; color: #fde68a; font-size: 17px;
+      border: 2px solid rgba(217, 119, 6, 0.35);
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.14);
     }
-    .brand h1 { font-size: 20px; font-weight: 800; letter-spacing: -0.01em; }
-    .brand p { font-size: 13px; color: var(--muted); }
-    .top-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .brand-dot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .brand h1 { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; color: var(--text); }
+    .brand p { font-size: 13px; color: var(--muted); font-weight: 500; margin-top: 1px; }
+
+    .top-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    /* Status Pills */
     .pill {
       display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px;
       border-radius: 999px; font-size: 12px; font-weight: 600;
-      border: 1px solid var(--border); background: rgba(15, 23, 42, 0.9); color: var(--muted);
+      border: 1px solid var(--border); background: var(--surface-soft); color: var(--muted);
     }
-    .pill.ok { color: #6ee7b7; border-color: rgba(16, 185, 129, 0.35); background: rgba(16, 185, 129, 0.12); }
-    .pill.live { color: #6ee7b7; border-color: rgba(16, 185, 129, 0.55); background: rgba(16, 185, 129, 0.18); box-shadow: 0 0 18px rgba(16, 185, 129, 0.22); }
-    .pill.warn { color: #fcd34d; border-color: rgba(245, 158, 11, 0.45); background: rgba(245, 158, 11, 0.14); }
-    .pill.err { color: #fda4af; border-color: rgba(251, 113, 133, 0.55); background: rgba(251, 113, 133, 0.18); box-shadow: 0 0 18px rgba(251, 113, 133, 0.22); }
+    .pill.ok { color: #065f46; border-color: #a7f3d0; background: #ecfdf5; }
+    .pill.live {
+      color: #065f46; border-color: #34d399; background: #d1fae5;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.14);
+    }
+    .pill.warn { color: #92400e; border-color: #fde68a; background: #fffbeb; }
+    .pill.err {
+      color: #9f1239; border-color: #fecdd3; background: #fff1f2;
+      box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.10);
+    }
     .dot-pulse { width: 8px; height: 8px; border-radius: 50%; background: currentColor; display: inline-block; flex-shrink: 0; }
     .pill.live .dot-pulse { animation: pulseDot 1.3s ease-in-out infinite; }
-    @keyframes pulseDot { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.45); opacity: 0.45; } }
-    .btn-danger {
-      background: linear-gradient(135deg, #e11d48, #fb7185); color: #fff; border-color: transparent;
-    }
-    .evidence-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 7px 0; }
-    .ev-chip {
-      font-size: 11px; padding: 2px 8px; border-radius: 7px;
-      background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(148, 163, 184, 0.22); color: #cbd5e1;
-    }
-    .stop-reason-box {
-      margin-top: 10px; padding: 11px 14px; border-radius: 12px;
-      background: rgba(251, 113, 133, 0.13); border: 1px solid rgba(251, 113, 133, 0.45);
-      color: #ffe4e6; font-size: 12px; line-height: 1.5; display: none;
-    }
+    @keyframes pulseDot { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.45); opacity: 0.4; } }
+
+    /* Buttons */
     .btn {
-      border: 1px solid var(--border); background: rgba(30, 41, 59, 0.85); color: var(--text);
-      padding: 9px 15px; border-radius: 10px; font-size: 13px; font-weight: 700;
-      cursor: pointer; transition: 0.16s ease; display: inline-flex; align-items: center; gap: 7px;
+      border: 1px solid var(--border-strong); background: var(--surface); color: var(--text);
+      padding: 9px 15px; border-radius: 10px; font-size: 13px; font-weight: 600;
+      cursor: pointer; transition: all 0.16s ease; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      box-shadow: var(--shadow-xs); text-decoration: none;
     }
-    .btn:hover { transform: translateY(-1px); border-color: rgba(56, 189, 248, 0.5); }
+    .btn:hover { transform: translateY(-1px); background: var(--surface-hover); border-color: #94a3b8; box-shadow: var(--shadow-sm); }
     .btn:disabled { opacity: 0.55; cursor: wait; transform: none; }
     .btn-primary {
-      background: linear-gradient(135deg, #0ea5e9, #10b981); color: #04131c; border-color: transparent;
+      background: linear-gradient(135deg, #0f766e, #1d4ed8); color: #ffffff; border-color: transparent;
+      box-shadow: 0 6px 16px rgba(15, 118, 110, 0.22);
     }
+    .btn-primary:hover { background: linear-gradient(135deg, #0d6962, #1e40af); border-color: transparent; color: #ffffff; box-shadow: 0 8px 20px rgba(29, 78, 216, 0.26); }
     .btn-violet {
-      background: linear-gradient(135deg, #8b5cf6, #38bdf8); color: #060919; border-color: transparent;
+      background: linear-gradient(135deg, #6d28d9, #4f46e5); color: #ffffff; border-color: transparent;
+      box-shadow: 0 6px 16px rgba(109, 40, 217, 0.20);
     }
+    .btn-violet:hover { background: linear-gradient(135deg, #5b21b6, #4338ca); border-color: transparent; color: #ffffff; }
+    .btn-danger {
+      background: linear-gradient(135deg, #e11d48, #be123c); color: #ffffff; border-color: transparent;
+      box-shadow: 0 6px 16px rgba(225, 29, 72, 0.22);
+    }
+    .btn-danger:hover { background: linear-gradient(135deg, #be123c, #9f1239); border-color: transparent; color: #ffffff; }
+    .btn-warm {
+      background: #fffbeb; color: #92400e; border-color: #fcd34d;
+    }
+    .btn-warm:hover { background: #fef3c7; border-color: #f59e0b; color: #78350f; }
     .btn-sm { padding: 6px 11px; font-size: 12px; border-radius: 8px; }
+    .btn-chart.active {
+      background: #0f172a; color: #ffffff; border-color: #0f172a;
+    }
+
+    /* Navigation Tabs */
     .tabs {
-      display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px;
-      padding: 6px; background: rgba(15, 23, 42, 0.65); border-radius: 14px; border: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 20px;
+      padding: 6px; background: var(--surface-track); border-radius: 14px; border: 1px solid var(--border);
     }
     .tab {
-      padding: 10px 16px; border-radius: 10px; font-size: 13px; font-weight: 700;
-      color: var(--muted); background: transparent; border: none; cursor: pointer; transition: 0.15s;
+      padding: 9px 15px; border-radius: 10px; font-size: 13px; font-weight: 600;
+      color: var(--muted); background: transparent; border: 1px solid transparent; cursor: pointer; transition: 0.16s ease;
     }
+    .tab:hover { color: var(--text); background: rgba(255, 255, 255, 0.55); }
     .tab.active {
-      background: rgba(56, 189, 248, 0.16); color: #e0f2fe;
-      box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.35);
+      background: var(--surface); color: var(--text); font-weight: 700;
+      border-color: var(--border); box-shadow: var(--shadow-sm);
     }
+
     .panel { display: none; }
     .panel.active { display: block; animation: fadeIn 0.18s ease; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
-    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
+
+    /* Grids & Cards */
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 15px; margin-bottom: 18px; }
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 18px; }
     .grid-3-1 { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; margin-bottom: 18px; }
     @media (max-width: 1080px) { .grid-4, .grid-2, .grid-3-1 { grid-template-columns: 1fr; } }
+
     .card {
-      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 18px 20px; backdrop-filter: blur(12px);
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 20px 22px; box-shadow: var(--shadow-sm);
     }
+    .kpi-card { position: relative; overflow: hidden; padding-top: 22px; }
+    .kpi-card::before {
+      content: ''; position: absolute; left: 0; right: 0; top: 0; height: 3px;
+      background: linear-gradient(90deg, var(--brand), var(--brand-2));
+    }
+    .kpi-card.kpi-amber::before { background: linear-gradient(90deg, #d97706, #f59e0b); }
+    .kpi-card.kpi-violet::before { background: linear-gradient(90deg, #6d28d9, #3b82f6); }
+    .kpi-card.kpi-emerald::before { background: linear-gradient(90deg, #059669, #0d9488); }
+
+    /* Premium Hero Banners */
+    .hero-autonomous {
+      margin-bottom: 18px;
+      border-color: #99f6e4;
+      background: linear-gradient(135deg, #ffffff 0%, #f0fdfa 52%, #eff6ff 100%);
+      box-shadow: var(--shadow-md);
+    }
+    .hero-voice {
+      margin-bottom: 18px;
+      border-color: #fde68a;
+      background: linear-gradient(135deg, #ffffff 0%, #fffbeb 54%, #f5f3ff 100%);
+      box-shadow: var(--shadow-md);
+    }
+    .hero-autopilot {
+      margin-bottom: 18px;
+      border-color: #bae6fd;
+      background: linear-gradient(135deg, #ffffff 0%, #f0f9ff 54%, #ecfdf5 100%);
+      box-shadow: var(--shadow-md);
+    }
+
     .card-hd {
       display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px;
     }
-    .card-hd h2 { font-size: 15px; font-weight: 700; color: #e2e8f0; }
-    .kpi-label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); font-weight: 700; }
-    .kpi-val { font-size: 30px; font-weight: 800; margin: 6px 0 4px; letter-spacing: -0.02em; }
-    .kpi-sub { font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; align-items: center; }
+    .card-hd h2 { font-size: 15px; font-weight: 700; color: var(--text); letter-spacing: -0.01em; }
+    .kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 700; }
+    .kpi-val { font-size: 30px; font-weight: 800; margin: 7px 0 5px; letter-spacing: -0.025em; color: var(--text); font-variant-numeric: tabular-nums; }
+    .kpi-sub { font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; align-items: center; gap: 6px; font-weight: 500; }
+
     .progress-track {
-      height: 8px; width: 100%; border-radius: 999px; background: rgba(148, 163, 184, 0.14);
-      overflow: hidden; margin-top: 10px;
+      height: 8px; width: 100%; border-radius: 999px; background: var(--surface-track);
+      overflow: hidden; margin-top: 11px;
     }
-    .progress-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--cyan), var(--emerald)); }
+    .progress-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--brand), var(--brand-2)); transition: width 0.35s ease; }
+
+    /* Badges */
     .badge {
       display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px;
       font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+      border: 1px solid transparent;
     }
-    .badge-emerald { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; }
-    .badge-cyan { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; }
-    .badge-amber { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
-    .badge-rose { background: rgba(251, 113, 133, 0.18); color: #fda4af; }
-    .badge-violet { background: rgba(167, 139, 250, 0.18); color: #ddd6fe; }
+    .badge-emerald { background: #ecfdf5; color: #065f46; border-color: #a7f3d0; }
+    .badge-cyan { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+    .badge-amber { background: #fffbeb; color: #92400e; border-color: #fde68a; }
+    .badge-rose { background: #fff1f2; color: #be123c; border-color: #fecdd3; }
+    .badge-violet { background: #f5f3ff; color: #5b21b6; border-color: #ddd6fe; }
+
+    /* Semantic Text Utilities for Light Theme */
+    .text-accent { color: #0369a1; }
+    .text-success { color: #047857; }
+    .text-warning { color: #b45309; }
+    .text-danger { color: #be123c; }
+    .text-violet { color: #6d28d9; }
+    .text-body { color: var(--text-secondary); }
+
+    /* Tables */
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    thead tr { background: var(--surface-soft); }
     th {
       text-align: left; color: var(--muted); font-weight: 700; font-size: 11px;
-      text-transform: uppercase; letter-spacing: 0.06em; padding: 10px 10px;
+      text-transform: uppercase; letter-spacing: 0.06em; padding: 11px 12px;
       border-bottom: 1px solid var(--border);
     }
-    td { padding: 11px 10px; border-bottom: 1px solid rgba(148, 163, 184, 0.08); vertical-align: middle; }
-    tr:hover td { background: rgba(56, 189, 248, 0.04); }
+    td { padding: 12px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+    tr:hover td { background: var(--surface-soft); }
     .thumb-mini {
-      width: 84px; height: 47px; object-fit: cover; border-radius: 7px;
-      border: 1px solid var(--border); background: #0f172a; flex-shrink: 0;
+      width: 88px; height: 50px; object-fit: cover; border-radius: 8px;
+      border: 1px solid var(--border-strong); background: var(--surface-hover); flex-shrink: 0;
     }
-    .vid-cell { display: flex; align-items: center; gap: 11px; max-width: 380px; }
-    .vid-title { font-weight: 700; color: #f8fafc; font-size: 13px; line-height: 1.3; }
-    .vid-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .vid-cell { display: flex; align-items: center; gap: 12px; max-width: 400px; }
+    .vid-title { font-weight: 700; color: var(--text); font-size: 13px; line-height: 1.35; }
+    .vid-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    /* Inputs & Toolbars */
     .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
-    input[type="text"], input[type="number"], select {
-      background: rgba(10, 16, 30, 0.9); border: 1px solid var(--border); color: var(--text);
-      padding: 9px 12px; border-radius: 10px; font-size: 13px; outline: none;
+    input[type="text"], input[type="number"], input[type="password"], select {
+      background: var(--surface); border: 1px solid var(--border-strong); color: var(--text);
+      padding: 9px 12px; border-radius: 10px; font-size: 13px; outline: none; transition: border-color 0.15s, box-shadow 0.15s;
     }
-    input:focus, select:focus { border-color: var(--cyan); }
-    .bar-row { margin-bottom: 11px; }
-    .bar-row-top { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }
-    .bar-track { height: 7px; border-radius: 999px; background: rgba(148, 163, 184, 0.12); overflow: hidden; }
-    .bar-val { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #38bdf8, #a78bfa); }
+    input:focus, select:focus { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12); }
+
+    /* Bars */
+    .bar-row { margin-bottom: 12px; }
+    .bar-row-top { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 5px; color: var(--text); }
+    .bar-track { height: 8px; border-radius: 999px; background: var(--surface-track); overflow: hidden; }
+    .bar-val { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #0ea5e9, #6366f1); }
+
+    /* Callouts, List Items, Chips, Consoles */
     .note-box {
-      padding: 12px 15px; border-radius: 12px; font-size: 13px;
-      background: rgba(56, 189, 248, 0.09); border: 1px solid rgba(56, 189, 248, 0.28);
-      color: #bae6fd; margin-bottom: 16px;
+      padding: 13px 16px; border-radius: 12px; font-size: 13px;
+      background: #f0f9ff; border: 1px solid #bae6fd;
+      color: #0c4a6e; margin-bottom: 16px; line-height: 1.55;
+    }
+    .stop-reason-box {
+      margin-top: 10px; padding: 12px 15px; border-radius: 12px;
+      background: #fff1f2; border: 1px solid #fecdd3;
+      color: #9f1239; font-size: 12px; line-height: 1.55; display: none;
+    }
+    .evidence-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 7px 0; }
+    .ev-chip {
+      font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 7px;
+      background: var(--surface); border: 1px solid var(--border-strong); color: var(--text-secondary);
     }
     .list-item {
-      padding: 11px 13px; border-radius: 11px; background: rgba(15, 23, 42, 0.6);
-      border: 1px solid var(--border); margin-bottom: 9px; font-size: 13px;
+      padding: 12px 14px; border-radius: 12px; background: var(--surface-soft);
+      border: 1px solid var(--border); margin-bottom: 9px; font-size: 13px; color: var(--text-secondary);
+      transition: border-color 0.15s ease, background 0.15s ease;
     }
+    .list-item:hover { border-color: var(--border-strong); }
     .console {
-      background: #04070e; border: 1px solid var(--border); border-radius: 12px;
-      padding: 12px 14px; font-family: Consolas, monospace; font-size: 12px;
-      color: #cbd5e1; max-height: 260px; overflow-y: auto; white-space: pre-wrap;
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 10px;
+      padding: 11px 13px; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px;
+      color: #1e293b; max-height: 260px; overflow-y: auto; white-space: pre-wrap; line-height: 1.5;
     }
     .toast {
-      position: fixed; bottom: 20px; right: 20px; z-index: 9999;
-      background: #0f172a; border: 1px solid var(--cyan); color: #f8fafc;
+      position: fixed; bottom: 22px; right: 22px; z-index: 9999;
+      background: #0f172a; border: 1px solid #334155; color: #ffffff;
       padding: 12px 18px; border-radius: 12px; font-size: 13px; font-weight: 600;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6); display: none;
+      box-shadow: var(--shadow-lg); display: none;
     }
+
+    /* Modals */
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(3, 6, 15, 0.8); backdrop-filter: blur(6px);
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.42); backdrop-filter: blur(6px);
       z-index: 900; display: none; align-items: center; justify-content: center; padding: 20px;
     }
     .modal-backdrop.open { display: flex; }
     .modal {
       width: 100%; max-width: 920px; max-height: 90vh; overflow-y: auto;
-      background: #0f172a; border: 1px solid var(--border); border-radius: 18px; padding: 22px 24px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 24px 26px;
+      box-shadow: var(--shadow-lg);
     }
+
     canvas.chart { width: 100%; height: 240px; display: block; }
-    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-    .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
+    @media (max-width: 720px) { .form-grid { grid-template-columns: 1fr !important; } }
+    .field label { display: block; font-size: 12px; color: var(--text-secondary); margin-bottom: 5px; font-weight: 600; }
     .field input, .field select { width: 100%; }
   </style>
 </head>
@@ -194,10 +315,10 @@
   <div class="shell">
     <header class="topbar">
       <div class="brand">
-        <div class="brand-dot">QH</div>
+        <div id="brandLogoWrap" class="brand-dot">QH</div>
         <div>
-          <h1 id="channelName">Quiet Heart Healing Control Studio</h1>
-          <p id="channelSubtitle">Loading live YouTube Data & Analytics...</p>
+          <h1 id="channelName">Quiet Heart Healing | Growth Control Studio</h1>
+          <p id="channelSubtitle">Loading live YouTube Data &amp; Analytics...</p>
         </div>
       </div>
       <div class="top-actions">
@@ -213,66 +334,63 @@
     </header>
 
     <nav class="tabs">
-      <button class="tab active" data-tab="overview" onclick="switchTab('overview', this)">Overview & Monetization</button>
-      <button class="tab" data-tab="audience" onclick="switchTab('audience', this)">Audience & Geo/Devices</button>
-      <button class="tab" data-tab="videos" onclick="switchTab('videos', this)">Videos & Daily Deep-Dive</button>
+      <button class="tab active" data-tab="overview" onclick="switchTab('overview', this)">Overview &amp; Monetization</button>
+      <button class="tab" data-tab="audience" onclick="switchTab('audience', this)">Audience &amp; Geo/Devices</button>
+      <button class="tab" data-tab="videos" onclick="switchTab('videos', this)">Videos &amp; Daily Deep-Dive</button>
       <button class="tab" data-tab="weekly" onclick="switchTab('weekly', this)">Weekly AI Report</button>
       <button class="tab" data-tab="voice-shorts" onclick="switchTab('voice-shorts', this)">Voice Comfort Shorts</button>
-      <button class="tab" data-tab="studio" onclick="switchTab('studio', this)">Automation Studio & Self-Healer</button>
+      <button class="tab" data-tab="studio" onclick="switchTab('studio', this)">Automation Studio &amp; Self-Healer</button>
       <button class="tab" data-tab="activity" onclick="switchTab('activity', this)">Daily Activity Log</button>
     </nav>
 
     <!-- OVERVIEW TAB -->
     <section id="tab-overview" class="panel active">
-      <!-- 1-CLICK 24/7 AUTONOMOUS MASTER HERO CARD -->
-      <div class="card" id="autonomousHeroCard" style="margin-bottom:18px;border-color:rgba(16,185,129,0.45);background:linear-gradient(135deg, rgba(16,185,129,0.13), rgba(56,189,248,0.10) 55%, rgba(167,139,250,0.10));">
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px;">
-          <div style="flex:1;min-width:280px;">
-            <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;flex-wrap:wrap;">
-              <h2 style="font-size:19px;">24/7 Autonomous YouTube Growth System (1-Click Brain)</h2>
-              <span id="amStatusBadge" class="badge badge-amber">PAUSED</span>
-            </div>
-            <p id="amSummaryLine" style="font-size:13px;color:var(--text);line-height:1.5;">
-              Click once and let the system handle everything 24/7: mines live YouTube search keywords, proves exact ranking blockers with live Search + Analytics data, safely upgrades stalled SEO titles &amp; tags (A/B tested), publishes <strong>1 Voice Comfort Short + 1 Long Video every day</strong>, and evolves your ranking strategy every week.
-            </p>
-            <div id="amHealthMeta" style="font-size:12px;color:#7dd3fc;margin-top:6px;"></div>
-            <div id="amNextPairLine" style="font-size:12px;color:#fde68a;margin-top:4px;font-weight:600;"></div>
-            <div id="amStopReasonBox" class="stop-reason-box"></div>
+      <div class="card hero-autonomous" id="autonomousHeroCard">
+        <div>
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap;">
+            <h2 style="font-size:19px;font-weight:800;color:var(--text);">24/7 Autonomous YouTube Growth System (1-Click Brain)</h2>
+            <span id="amStatusBadge" class="badge badge-amber">PAUSED</span>
           </div>
-          <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
-            <button id="btnStartAutonomous" class="btn btn-primary" style="padding:14px 22px;font-size:14px;box-shadow:0 8px 24px rgba(16,185,129,0.28);" onclick="startAutonomousMasterOnce()">
-              Start 24/7 Full Autonomous System (Click Once)
-            </button>
-            <button id="btnLearnNow" class="btn btn-violet" onclick="runAutonomousLearnNow()">Run Ranking Audit Now</button>
-            <button id="btnReplyComments" class="btn" onclick="triggerCommentRepliesNow()">Auto-Reply Comments Now</button>
-            <button id="btnStopAutonomous" class="btn btn-danger" style="display:none;padding:12px 18px;" onclick="stopAutonomousMasterNow()">Stop System Now</button>
-          </div>
+          <p id="amSummaryLine" style="font-size:13.5px;color:var(--text-secondary);line-height:1.6;max-width:980px;">
+            Click once and let the system handle everything 24/7: mines live YouTube search keywords, proves exact ranking blockers with live Search + Analytics data, safely upgrades stalled SEO titles &amp; tags (A/B tested), publishes <strong>2 Voice Comfort Shorts + 1 Spoken-Intro Long Video every day</strong>, and evolves your ranking strategy every week.
+          </p>
+          <div id="amHealthMeta" style="font-size:12.5px;color:var(--text-secondary);margin-top:9px;"></div>
+          <div id="amNextPairLine" class="text-warning" style="font-size:12.5px;margin-top:5px;font-weight:600;"></div>
+          <div id="amStopReasonBox" class="stop-reason-box"></div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:15px;padding-top:14px;border-top:1px solid rgba(15,118,110,0.14);">
+          <button id="btnStartAutonomous" class="btn btn-primary" style="padding:12px 20px;font-size:14px;" onclick="startAutonomousMasterOnce()">
+            Start 24/7 Full Autonomous System (Click Once)
+          </button>
+          <button id="btnLearnNow" class="btn btn-violet" onclick="runAutonomousLearnNow()">Run Ranking Audit Now</button>
+          <button id="btnReplyComments" class="btn" onclick="triggerCommentRepliesNow()">Auto-Reply Comments Now</button>
+          <button id="btnStopAutonomous" class="btn btn-danger" style="display:none;padding:11px 18px;" onclick="stopAutonomousMasterNow()">Stop System Now</button>
         </div>
       </div>
 
       <div class="grid-4">
-        <div class="card">
+        <div class="card kpi-card">
           <div class="kpi-label">Subscribers (YPP Goal: 1,000)</div>
           <div class="kpi-val" id="kpiSubs">-</div>
-          <div class="kpi-sub"><span id="kpiSubsDelta">Last 7d: -</span><span id="kpiSubsPct">0%</span></div>
+          <div class="kpi-sub"><span id="kpiSubsDelta">Last 7d: -</span><span id="kpiSubsPct" class="text-success" style="font-weight:700;">0%</span></div>
           <div class="progress-track"><div id="barSubs" class="progress-fill" style="width:0%"></div></div>
         </div>
-        <div class="card">
+        <div class="card kpi-card kpi-violet">
           <div class="kpi-label">365-Day Watch Hours (Goal: 4,000)</div>
           <div class="kpi-val" id="kpiWatch365">-</div>
-          <div class="kpi-sub"><span id="kpiWatchLife">Lifetime: -</span><span id="kpiWatchPct">0%</span></div>
+          <div class="kpi-sub"><span id="kpiWatchLife">Lifetime: -</span><span id="kpiWatchPct" class="text-violet" style="font-weight:700;">0%</span></div>
           <div class="progress-track"><div id="barWatch" class="progress-fill" style="width:0%"></div></div>
         </div>
-        <div class="card">
-          <div class="kpi-label">30-Day Views & Engagement</div>
+        <div class="card kpi-card kpi-amber">
+          <div class="kpi-label">30-Day Views &amp; Engagement</div>
           <div class="kpi-val" id="kpiViews30">-</div>
           <div class="kpi-sub"><span id="kpiViews7">Last 7d: -</span><span id="kpiTotalViews">Life: -</span></div>
-          <div class="progress-track"><div id="barEngagement" class="progress-fill" style="width:45%"></div></div>
+          <div class="progress-track"><div id="barEngagement" class="progress-fill" style="width:35%"></div></div>
         </div>
-        <div class="card">
+        <div class="card kpi-card kpi-emerald">
           <div class="kpi-label">Self-Healing Channel Score</div>
           <div class="kpi-val" id="kpiHealth">-</div>
-          <div class="kpi-sub"><span id="kpiThumbsStatus">Thumbs: -</span><span id="kpiWinPillar">Top: -</span></div>
+          <div class="kpi-sub"><span id="kpiThumbsStatus">Thumbs: -</span><span id="kpiWinPillar" class="text-accent" style="font-weight:700;">Top: -</span></div>
           <div class="progress-track"><div id="barHealth" class="progress-fill" style="width:0%"></div></div>
         </div>
       </div>
@@ -280,14 +398,14 @@
       <div class="grid-3-1">
         <div class="card">
           <div class="card-hd">
-            <h2>Daily Views & Watch Minutes</h2>
+            <h2>Daily Views &amp; Watch Minutes</h2>
             <div style="display:flex;gap:6px;">
-              <button class="btn btn-sm" onclick="setChartDays(7)">7D</button>
-              <button class="btn btn-sm" onclick="setChartDays(30)">30D</button>
+              <button id="btnChart7d" class="btn btn-sm btn-chart" onclick="setChartDays(7)">7D</button>
+              <button id="btnChart30d" class="btn btn-sm btn-chart active" onclick="setChartDays(30)">30D</button>
             </div>
           </div>
           <canvas id="dailyChart" class="chart" width="840" height="240"></canvas>
-          <div id="dailySummaryLine" class="kpi-sub" style="margin-top:8px;">-</div>
+          <div id="dailySummaryLine" class="kpi-sub" style="margin-top:10px;">-</div>
         </div>
         <div class="card">
           <div class="card-hd">
@@ -306,14 +424,14 @@
         <div id="topWinnersList" class="grid-4" style="margin-bottom:0;"></div>
       </div>
 
-      <div class="grid-2" style="margin-top:16px;">
+      <div class="grid-2" style="margin-top:18px;">
         <div class="card" style="margin-bottom:0;">
           <div class="card-hd">
             <h2>Auto-Learned Strategy &amp; Why Videos Aren't Ranking</h2>
             <span id="amDiagCount" class="badge badge-cyan">0 Issues</span>
           </div>
           <div id="amWinningSignals" class="note-box" style="margin-bottom:12px;">Loading learned ranking signals...</div>
-          <div id="amDiagnosticsList" style="max-height:280px;overflow-y:auto;"></div>
+          <div id="amDiagnosticsList" style="max-height:300px;overflow-y:auto;"></div>
         </div>
         <div class="card" style="margin-bottom:0;">
           <div class="card-hd">
@@ -321,7 +439,7 @@
             <span id="amExpCount" class="badge badge-violet">0 Experiments</span>
           </div>
           <div id="amTasksMini" style="margin-bottom:12px;"></div>
-          <div id="amJournalList" style="max-height:260px;overflow-y:auto;"></div>
+          <div id="amJournalList" style="max-height:280px;overflow-y:auto;"></div>
         </div>
       </div>
     </section>
@@ -329,12 +447,12 @@
     <!-- AUDIENCE TAB -->
     <section id="tab-audience" class="panel">
       <div class="note-box" id="privacyNoteBox">
-        Loading audience privacy & telemetry capabilities...
+        Loading audience privacy &amp; telemetry capabilities...
       </div>
       <div class="grid-2">
         <div class="card">
           <div class="card-hd">
-            <h2>Viewer Countries & Watch Retention</h2>
+            <h2>Viewer Countries &amp; Watch Retention</h2>
             <span id="geoWindowBadge" class="badge badge-cyan">Window</span>
           </div>
           <table>
@@ -365,7 +483,7 @@
     <section id="tab-videos" class="panel">
       <div class="card">
         <div class="card-hd">
-          <h2>Per-Video Daily Analytics & SEO Health</h2>
+          <h2>Per-Video Daily Analytics &amp; SEO Health</h2>
           <button class="btn btn-sm" onclick="retryThumbnails()">Retry Queued Thumbnails</button>
         </div>
         <div class="toolbar">
@@ -409,12 +527,12 @@
       <div class="card" style="margin-bottom:16px;">
         <div class="card-hd">
           <div>
-            <h2 id="weeklyTitle">Weekly Channel Performance & Improvement Plan</h2>
+            <h2 id="weeklyTitle">Weekly Channel Performance &amp; Improvement Plan</h2>
             <p id="weeklyMeta" style="font-size:12px;color:var(--muted);margin-top:3px;"></p>
           </div>
           <button id="btnGenWeekly" class="btn btn-violet" onclick="generateWeeklyNow()">Regenerate AI Weekly Report</button>
         </div>
-        <p id="weeklySummary" style="font-size:15px;color:#e2e8f0;line-height:1.6;"></p>
+        <p id="weeklySummary" style="font-size:15px;color:var(--text-secondary);line-height:1.65;"></p>
       </div>
 
       <div class="grid-2">
@@ -455,17 +573,17 @@
 
     <!-- VOICE COMFORT SHORTS TAB -->
     <section id="tab-voice-shorts" class="panel">
-      <div class="card" id="voiceAutopilotCard" style="margin-bottom:16px;border-color:rgba(251,191,36,0.35);background:linear-gradient(135deg, rgba(251,191,36,0.09), rgba(167,139,250,0.08));">
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px;margin-bottom:12px;">
-          <div>
+      <div class="card hero-voice" id="voiceAutopilotCard">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px;margin-bottom:14px;">
+          <div style="flex:1;min-width:260px;">
             <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px;flex-wrap:wrap;">
-              <h2 style="font-size:18px;">1-Click Daily Voice Comfort Shorts (Auto-Generate &amp; Publish)</h2>
+              <h2 style="font-size:18px;font-weight:800;color:var(--text);">1-Click Daily Voice Comfort Shorts (Auto-Generate &amp; Publish)</h2>
               <span id="vsApStatusBadge" class="badge badge-amber">PAUSED</span>
             </div>
-            <p id="vsApSummaryLine" style="font-size:13px;color:var(--muted);">
+            <p id="vsApSummaryLine" style="font-size:13px;color:var(--text-secondary);">
               Generates a fresh human close-mic female voice Short every day with warm rain piano, full spoken transcript SEO, up to 22 YouTube tags, hashtags, pinned comment, and auto-publishing.
             </p>
-            <div id="vsNextSlotPreview" style="font-size:12px;color:#fde68a;margin-top:6px;font-weight:600;"></div>
+            <div id="vsNextSlotPreview" class="text-warning" style="font-size:12px;margin-top:6px;font-weight:600;"></div>
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:10px;">
             <button id="btnVsMasterStart" class="btn btn-primary" style="padding:12px 18px;font-size:14px;" onclick="startDailyVoiceAutopilot()">
@@ -511,8 +629,8 @@
       <div class="grid-2">
         <div class="card">
           <div class="card-hd"><h2>Generate Custom Voice Comfort Short</h2></div>
-          <div style="margin-bottom:12px;">
-            <div style="font-size:12px;color:var(--muted);font-weight:600;margin-bottom:6px;">Quick Pain-Point Topics (Click to Fill):</div>
+          <div style="margin-bottom:14px;">
+            <div style="font-size:12px;color:var(--muted);font-weight:600;margin-bottom:7px;">Quick Pain-Point Topics (Click to Fill):</div>
             <div style="display:flex;flex-wrap:wrap;gap:6px;">
               <button class="btn btn-sm" type="button" onclick="setVoicePreset('healing words for women hurt by husband betrayal and cheating')">Husband Betrayal Comfort</button>
               <button class="btn btn-sm" type="button" onclick="setVoicePreset('late night emotional comfort for a wife crying over husband infidelity')">Crying After Infidelity</button>
@@ -570,7 +688,7 @@
           </div>
           <div class="card" style="margin-bottom:0;">
             <div class="card-hd"><h2>Upcoming Daily Topics (14-Day Queue)</h2></div>
-            <div id="vsQueueList" style="max-height:260px;overflow-y:auto;"></div>
+            <div id="vsQueueList" style="max-height:280px;overflow-y:auto;"></div>
           </div>
         </div>
       </div>
@@ -586,21 +704,20 @@
 
     <!-- STUDIO & SELF-HEALER TAB -->
     <section id="tab-studio" class="panel">
-      <!-- 1-CLICK MASTER DAILY AUTOPILOT HERO CARD -->
-      <div class="card" id="masterAutopilotCard" style="margin-bottom:16px;border-color:rgba(16,185,129,0.35);background:linear-gradient(135deg, rgba(16,185,129,0.10), rgba(56,189,248,0.08));">
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px;margin-bottom:12px;">
-          <div>
-            <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px;">
-              <h2 style="font-size:18px;">1-Click Full YouTube Autopilot (Daily Hands-Free Growth)</h2>
+      <div class="card hero-autopilot" id="masterAutopilotCard">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px;margin-bottom:14px;">
+          <div style="flex:1;min-width:260px;">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px;flex-wrap:wrap;">
+              <h2 style="font-size:18px;font-weight:800;color:var(--text);">1-Click Full YouTube Autopilot (Daily Hands-Free Growth)</h2>
               <span id="apStatusBadge" class="badge badge-amber">PAUSED</span>
             </div>
-            <p id="apSummaryLine" style="font-size:13px;color:var(--muted);">
+            <p id="apSummaryLine" style="font-size:13px;color:var(--text-secondary);">
               Rotates all 7 wellness topics daily with unique 4K/1080p footage, unique free studio music, slow-motion + scene shuffle, AI SEO, YouTube auto-publish, and daily Self-Heal.
             </p>
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:10px;">
             <button id="btnMasterStart" class="btn btn-primary" style="padding:12px 20px;font-size:14px;" onclick="startMasterAutopilot()">
-              1-Click Full Autopilot: Make & Upload Daily
+              1-Click Full Autopilot: Make &amp; Upload Daily
             </button>
             <button class="btn" onclick="saveAutopilotConfig(true)">Save Daily Schedule</button>
             <button id="btnPauseAutopilot" class="btn" style="display:none;" onclick="saveAutopilotConfig(false)">Pause</button>
@@ -616,7 +733,7 @@
             <select id="masterOnly">
               <option value="both">Full Daily Pair (1 Long-Form + 1 Short)</option>
               <option value="long">Daily Long-Form Video Only (30-60 min)</option>
-              <option value="short">Daily Short Only (20-22 sec)</option>
+              <option value="short">Daily Short Only (20-24 sec)</option>
             </select>
           </div>
           <div class="field">
@@ -647,8 +764,8 @@
             </div>
             <div class="field">
               <label>Duration (seconds)</label>
-              <input type="number" id="stDuration" value="22" min="10" max="14400" oninput="updateTimeEstimate()" />
-              <div id="stEstimate" class="vid-meta" style="margin-top:4px;color:#7dd3fc;">Estimated build time: ~2-3 min</div>
+              <input type="number" id="stDuration" value="24" min="10" max="14400" oninput="updateTimeEstimate()" />
+              <div id="stEstimate" class="vid-meta text-accent" style="margin-top:4px;font-weight:600;">Estimated build time: ~2 to 3 minutes</div>
             </div>
             <div class="field">
               <label>Visual Editing Mode</label>
@@ -690,21 +807,21 @@
           </div>
           <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;">
             <button class="btn btn-primary" onclick="launchCustomPipeline()">Start Custom Video Build</button>
-            <button class="btn" type="button" onclick="loadHeartbreakPreset()" style="border-color:rgba(251,191,36,0.4);color:#fde68a;">Load Heartbreak Comfort Short Preset</button>
+            <button class="btn btn-warm" type="button" onclick="loadHeartbreakPreset()">Load Heartbreak Comfort Short Preset</button>
           </div>
         </div>
 
         <div class="card">
           <div class="card-hd">
-            <h2>Self-Learning Pillar Weights & Thumbnail Sync</h2>
+            <h2>Self-Learning Pillar Weights &amp; Thumbnail Sync</h2>
           </div>
           <div id="pillarWeightsList" style="margin-bottom:14px;"></div>
-          <div id="musicLibraryBox" class="note-box" style="margin-bottom:12px;">
+          <div id="musicLibraryBox" class="note-box" style="margin-bottom:14px;">
             Loading 100% Claim-Free Music Library status...
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:10px;">
-            <button class="btn" onclick="retryThumbnails()">Upload Queued Thumbnails (14 Pending)</button>
-            <a class="btn" href="https://studio.youtube.com/channel/UCPSD9bwe8V55OrLxt4K2LRw/music" target="_blank" style="text-decoration:none;">Open YouTube Audio Library</a>
+            <button id="btnStudioRetryThumbs" class="btn" onclick="retryThumbnails()">Upload Queued Thumbnails</button>
+            <a class="btn" href="https://studio.youtube.com/channel/UCPSD9bwe8V55OrLxt4K2LRw/music" target="_blank">Open YouTube Audio Library</a>
           </div>
         </div>
       </div>
@@ -712,7 +829,7 @@
       <div class="grid-2">
         <div class="card">
           <div class="card-hd">
-            <h2>Live Background Tasks, Progress & ETA</h2>
+            <h2>Live Background Tasks, Progress &amp; ETA</h2>
             <span id="tasksSummaryPill" class="pill">Idle</span>
           </div>
           <div id="tasksContainer" style="display:flex;flex-direction:column;gap:12px;">No active studio jobs yet.</div>
@@ -723,7 +840,6 @@
         </div>
       </div>
 
-      <!-- RENDERED VIDEOS READY TO PUBLISH -->
       <div class="card" style="margin-top:16px;">
         <div class="card-hd">
           <h2>Rendered Videos Ready to Publish on YouTube</h2>
@@ -780,12 +896,12 @@
       </div>
       <canvas id="modalChart" class="chart" width="820" height="210"></canvas>
       <div class="grid-3-1" style="margin-top:16px;margin-bottom:0;">
-        <div class="card">
+        <div class="card" style="box-shadow:none;background:var(--surface-soft);">
           <div class="card-hd"><h2>Top Countries (This Video)</h2></div>
           <div id="modalCountries">Loading...</div>
         </div>
-        <div class="card">
-          <div class="card-hd"><h2>Devices & Traffic</h2></div>
+        <div class="card" style="box-shadow:none;background:var(--surface-soft);">
+          <div class="card-hd"><h2>Devices &amp; Traffic</h2></div>
           <div id="modalDevices">Loading...</div>
         </div>
       </div>
@@ -800,12 +916,12 @@
           <p style="font-size:12px;color:var(--muted);margin-top:4px;">Protected 24/7 Cloud Dashboard</p>
         </div>
       </div>
-      <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">Enter your Dashboard Access Key to manage your YouTube channel, Voice Comfort Shorts, and APIs.</p>
+      <p style="font-size:13px;color:var(--text-secondary);margin-bottom:14px;">Enter your Dashboard Access Key to manage your YouTube channel, Voice Comfort Shorts, and APIs.</p>
       <div class="field" style="margin-bottom:12px;">
         <label>Dashboard Access Key</label>
         <input type="password" id="authKeyInput" placeholder="Enter access key..." onkeydown="if(event.key==='Enter') submitDashboardLogin()" />
       </div>
-      <div id="authErrMsg" style="font-size:12px;color:#fda4af;margin-bottom:10px;display:none;"></div>
+      <div id="authErrMsg" class="text-danger" style="font-size:12px;margin-bottom:10px;display:none;font-weight:600;"></div>
       <button class="btn btn-primary" style="width:100%;" onclick="submitDashboardLogin()">Unlock Dashboard</button>
     </div>
   </div>
@@ -833,7 +949,8 @@
     function switchTab(id, btn) {
       document.querySelectorAll('.panel').forEach((p) => p.classList.remove('active'));
       document.querySelectorAll('.tab').forEach((t) => t.classList.remove('active'));
-      document.getElementById('tab-' + id).classList.add('active');
+      const panel = document.getElementById('tab-' + id);
+      if (panel) panel.classList.add('active');
       if (btn) btn.classList.add('active');
       if (id === 'overview') drawDailyChart('dailyChart', (STATE?.snapshot?.dailySeries || []).slice(-CHART_DAYS));
       if (id === 'activity') renderActivityTab(STATE?.dailyActivity || []);
@@ -841,7 +958,7 @@
 
     function syncDurationPreset() {
       const fmt = document.getElementById('stFormat').value;
-      document.getElementById('stDuration').value = fmt === 'long' ? 1800 : 25;
+      document.getElementById('stDuration').value = fmt === 'long' ? 1800 : 24;
       document.getElementById('stClips').value = fmt === 'long' ? 6 : 3;
       const vm = document.getElementById('stVoiceMode');
       if (vm) vm.value = fmt === 'short' ? 'guided' : 'none';
@@ -864,6 +981,10 @@
 
     function setChartDays(days) {
       CHART_DAYS = days;
+      const b7 = document.getElementById('btnChart7d');
+      const b30 = document.getElementById('btnChart30d');
+      if (b7) b7.classList.toggle('active', days === 7);
+      if (b30) b30.classList.toggle('active', days === 30);
       drawDailyChart('dailyChart', (STATE?.snapshot?.dailySeries || []).slice(-CHART_DAYS));
     }
 
@@ -875,38 +996,42 @@
       ctx.clearRect(0, 0, W, H);
 
       if (!series || !series.length) {
-        ctx.fillStyle = '#94a3b8';
-        ctx.font = '14px Segoe UI';
+        ctx.fillStyle = '#64748b';
+        ctx.font = '600 14px Inter, Segoe UI, sans-serif';
         ctx.fillText('No daily data available for this window yet.', 24, H / 2);
         return;
       }
 
-      const padL = 44, padR = 20, padT = 18, padB = 30;
+      const padL = 46, padR = 20, padT = 18, padB = 30;
       const plotW = W - padL - padR;
       const plotH = H - padT - padB;
       const maxViews = Math.max(...series.map((d) => d.views), 1);
       const maxMin = Math.max(...series.map((d) => d.watchMinutes), 1);
 
-      ctx.strokeStyle = 'rgba(148,163,184,0.14)';
+      ctx.strokeStyle = '#e2e8f0';
       ctx.lineWidth = 1;
       for (let i = 0; i <= 4; i++) {
         const y = padT + (plotH * i) / 4;
         ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
         ctx.fillStyle = '#64748b';
-        ctx.font = '11px Segoe UI';
+        ctx.font = '500 11px Inter, Segoe UI, sans-serif';
         ctx.fillText(Math.round(maxViews * (1 - i / 4)), 6, y + 4);
       }
+
+      const barGrad = ctx.createLinearGradient(0, padT, 0, padT + plotH);
+      barGrad.addColorStop(0, 'rgba(29, 78, 216, 0.72)');
+      barGrad.addColorStop(1, 'rgba(14, 165, 233, 0.28)');
 
       const barW = Math.max(4, (plotW / series.length) * 0.56);
       series.forEach((d, idx) => {
         const x = padL + (plotW * (idx + 0.5)) / series.length - barW / 2;
         const bh = (d.views / maxViews) * plotH;
-        ctx.fillStyle = 'rgba(56, 189, 248, 0.42)';
+        ctx.fillStyle = barGrad;
         ctx.fillRect(x, padT + plotH - bh, barW, bh);
       });
 
-      ctx.strokeStyle = '#10b981';
-      ctx.lineWidth = 2.4;
+      ctx.strokeStyle = '#059669';
+      ctx.lineWidth = 2.6;
       ctx.beginPath();
       series.forEach((d, idx) => {
         const x = padL + (plotW * (idx + 0.5)) / series.length;
@@ -915,8 +1040,19 @@
       });
       ctx.stroke();
 
-      ctx.fillStyle = '#94a3b8';
-      ctx.font = '11px Segoe UI';
+      ctx.fillStyle = '#059669';
+      series.forEach((d, idx) => {
+        const x = padL + (plotW * (idx + 0.5)) / series.length;
+        const y = padT + plotH - (d.watchMinutes / maxMin) * plotH;
+        if (series.length <= 16 || idx % 3 === 0 || idx === series.length - 1) {
+          ctx.beginPath();
+          ctx.arc(x, y, 3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      });
+
+      ctx.fillStyle = '#64748b';
+      ctx.font = '500 11px Inter, Segoe UI, sans-serif';
       const step = Math.max(1, Math.floor(series.length / 6));
       series.forEach((d, idx) => {
         if (idx % step === 0 || idx === series.length - 1) {
@@ -937,7 +1073,7 @@
         const v = Number(it[valKey] || 0);
         const pct = Math.max(2, Math.round((v / maxVal) * 100));
         return `<div class="bar-row">
-          <div class="bar-row-top"><span><strong>${esc(it[labelKey])}</strong></span><span style="color:var(--muted)">${fmtNum(v)}${suffix} (${it.watchHours != null ? it.watchHours + ' hrs' : ''})</span></div>
+          <div class="bar-row-top"><span><strong>${esc(it[labelKey])}</strong></span><span style="color:var(--muted)">${fmtNum(v)}${suffix}${it.watchHours != null ? ' (' + it.watchHours + ' hrs)' : ''}</span></div>
           <div class="bar-track"><div class="bar-val" style="width:${pct}%"></div></div>
         </div>`;
       }).join('');
@@ -945,7 +1081,6 @@
 
     function renderAll(data) {
       STATE = data;
-      // Topbar & Hero Live System Health / Running / Stopped / Failure Indicator
       const health = data.liveSystemHealth || null;
       const acfg = data.autonomousMasterConfig || {};
       const topInd = document.getElementById('topSystemIndicator');
@@ -976,9 +1111,11 @@
           amBadge.className = `badge ${bCls}`;
         }
         if (healthMeta) {
-          const ytTxt = health.ytAuthOk ? '<span style="color:#6ee7b7;">YouTube Auth OK</span>' : '<span style="color:#fda4af;">YouTube Auth Failed</span>';
+          const ytTxt = health.ytAuthOk
+            ? '<span class="text-success" style="font-weight:700;">YouTube Auth OK</span>'
+            : '<span class="text-danger" style="font-weight:700;">YouTube Auth Failed</span>';
           const lastOkTxt = health.lastSuccessAt ? ` · Last Clean Run: ${esc(health.lastSuccessAt.slice(0, 16).replace('T', ' '))} UTC` : '';
-          healthMeta.innerHTML = `${ytTxt} · <strong>Status:</strong> ${esc(health.headline || '')}${health.detail ? ` — <span style="color:var(--muted);">${esc(health.detail)}</span>` : ''}${lastOkTxt}`;
+          healthMeta.innerHTML = `${ytTxt} · <strong>Status:</strong> ${esc(health.headline || '')}${health.detail ? ` | <span style="color:var(--muted);">${esc(health.detail)}</span>` : ''}${lastOkTxt}`;
         }
         if (stopBox) {
           if (health.indicatorState === 'error' || health.stopReason) {
@@ -987,7 +1124,7 @@
             stopBox.innerHTML = `<strong>${health.indicatorState === 'error' ? 'EXACT FAILURE / STOP REASON' : 'STOP REASON'}${esc(whenStr)}:</strong><br>` +
               `${health.failedStep ? `<span><strong>Failed Step:</strong> ${esc(health.failedStep)}</span> · ` : ''}` +
               `<span>${esc(health.stopReason || health.detail || 'Check logs')}</span>` +
-              `${health.runUrl ? ` · <a href="${esc(health.runUrl)}" target="_blank" style="color:#7dd3fc;font-weight:700;">Open Exact Run Logs</a>` : ''}`;
+              `${health.runUrl ? ` · <a href="${esc(health.runUrl)}" target="_blank" class="text-accent" style="font-weight:700;">Open Exact Run Logs</a>` : ''}`;
           } else {
             stopBox.style.display = 'none';
             stopBox.innerHTML = '';
@@ -1015,7 +1152,7 @@
         const sigEl = document.getElementById('amWinningSignals');
         if (sigEl) {
           const kws = (ws.topDiscoveredKeywords || []).slice(0, 6).map((k) => esc(k)).join(', ');
-          sigEl.innerHTML = `<strong>Winning Signals:</strong> Best Short Length <strong>${ws.bestShortDurationSec || 24}s</strong> · Top Voice <strong>${esc(ws.bestVoice || 'Sulafat')}</strong> · Top Long Cluster: <strong>${esc(ws.bestLongTopicCluster || 'Rain & Soft Piano')}</strong>${kws ? `<br><span style="color:#7dd3fc;">Live Ranking Keywords:</span> ${kws}` : ''}`;
+          sigEl.innerHTML = `<strong>Winning Signals:</strong> Best Short Length <strong>${ws.bestShortDurationSec || 24}s</strong> · Top Voice <strong>${esc(ws.bestVoice || 'Sulafat')}</strong> · Top Long Cluster: <strong>${esc(ws.bestLongTopicCluster || 'Rain & Soft Piano')}</strong>${kws ? `<br><span class="text-accent" style="font-weight:700;">Live Ranking Keywords:</span> ${kws}` : ''}`;
         }
         const diags = al.rankingDiagnostics || [];
         const diagBadge = document.getElementById('amDiagCount');
@@ -1028,26 +1165,26 @@
               ? (ev.liveSearchRank ? `Search Rank #${ev.liveSearchRank}/25` : `Not in Top 25 for "${ev.targetQuery}"`)
               : null;
             const chipsHtml = ev ? `<div class="evidence-row">
-              <span class="ev-chip" style="color:${ev.liveSearchRank ? '#6ee7b7' : '#fda4af'};">${esc(rankText)}</span>
+              <span class="ev-chip" style="color:${ev.liveSearchRank ? '#047857' : '#be123c'};border-color:${ev.liveSearchRank ? '#a7f3d0' : '#fecdd3'};background:${ev.liveSearchRank ? '#ecfdf5' : '#fff1f2'};">${esc(rankText)}</span>
               <span class="ev-chip">YT Suggest: ${ev.autocompleteMatchedCount || 0}/${ev.autocompleteCount || 0}</span>
               <span class="ev-chip">28d: ${fmtNum(ev.views28d)} views (${fmtNum(ev.ytSearchViews28d)} Search, ${fmtNum(ev.shortsViews28d)} Shorts)</span>
               <span class="ev-chip">Ret: ${ev.avgViewPercentage28d || 0}% (${ev.avgViewDurationSec28d || 0}s)</span>
               <span class="ev-chip">${ev.tagsCount || 0} tags · ${ev.hashtagsCount || 0} #tags</span>
               ${ev.competitorMedianViews != null ? `<span class="ev-chip">Top-5 Comp Median: ${fmtNum(ev.competitorMedianViews)} views / ${ev.competitorMedianTags} tags</span>` : ''}
-              ${ev.contentIdClaimed ? '<span class="ev-chip" style="color:#fda4af;border-color:rgba(251,113,133,0.45);">Content ID Claimed</span>' : ''}
-              ${ev.madeForKids ? '<span class="ev-chip" style="color:#fda4af;">Made for Kids</span>' : ''}
+              ${ev.contentIdClaimed ? '<span class="ev-chip text-danger" style="border-color:#fecdd3;background:#fff1f2;">Content ID Claimed</span>' : ''}
+              ${ev.madeForKids ? '<span class="ev-chip text-danger" style="border-color:#fecdd3;background:#fff1f2;">Made for Kids</span>' : ''}
             </div>` : '';
             const blockersList = Array.isArray(d.blockers) && d.blockers.length
-              ? `<ul style="margin:4px 0 6px 16px;font-size:12px;color:#cbd5e1;line-height:1.45;">${d.blockers.map((b) => `<li>${esc(b)}</li>`).join('')}</ul>`
+              ? `<ul style="margin:4px 0 6px 16px;font-size:12px;color:var(--text-secondary);line-height:1.45;">${d.blockers.map((b) => `<li>${esc(b)}</li>`).join('')}</ul>`
               : `<div style="font-size:12px;color:var(--muted);">Blocker: ${esc(d.whyNotRanking)}</div>`;
             return `<div class="list-item">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;">
-                <a href="https://youtu.be/${esc(d.videoId)}" target="_blank" style="font-size:12px;font-weight:700;color:#f8fafc;text-decoration:none;">${esc(d.title)}</a>
+                <a href="https://youtu.be/${esc(d.videoId)}" target="_blank" style="font-size:13px;font-weight:700;color:var(--text);text-decoration:none;">${esc(d.title)}</a>
                 <span class="badge ${d.autoFixed ? 'badge-emerald' : d.severity === 'high' ? 'badge-rose' : 'badge-amber'}">${d.autoFixed ? 'Auto-Upgraded SEO' : esc(d.severity)}</span>
               </div>
               ${chipsHtml}
               ${blockersList}
-              <div style="font-size:11px;color:#6ee7b7;margin-top:3px;"><strong>Exact Fix:</strong> ${esc(d.exactFix || d.recommendedFix)}</div>
+              <div class="text-success" style="font-size:12px;margin-top:4px;"><strong>Exact Fix:</strong> ${esc(d.exactFix || d.recommendedFix)}</div>
             </div>`;
           }).join('') || '<div class="vid-meta">No ranking bottlenecks flagged yet. Click "Run Ranking Audit Now".</div>';
         }
@@ -1059,18 +1196,18 @@
           const jHtml = (al.dailyJournal || []).slice(0, 6).map((j) => `
             <div class="list-item">
               <div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:4px;">
-                <strong style="color:#7dd3fc;">${esc(j.date)}</strong>
+                <strong class="text-accent">${esc(j.date)}</strong>
                 <span class="vid-meta">28d Views: ${fmtNum(j.views28d)} · Watch Hrs: ${j.watchHours365d}h</span>
               </div>
-              <div style="font-size:12px;">${(j.actionsTaken || []).slice(0, 3).map((a) => esc(a)).join(' | ')}</div>
+              <div style="font-size:12px;color:var(--text-secondary);">${(j.actionsTaken || []).slice(0, 3).map((a) => esc(a)).join(' | ')}</div>
             </div>`).join('');
           const wHtml = (al.weeklyEvolution || []).slice(0, 2).map((w) => `
-            <div class="list-item" style="border-color:rgba(167,139,250,0.35);">
+            <div class="list-item" style="border-color:#ddd6fe;background:#faf5ff;">
               <div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:4px;">
-                <strong style="color:#c4b5fd;">Weekly Upgrade (${esc(w.weekEnding)})</strong>
+                <strong class="text-violet">Weekly Upgrade (${esc(w.weekEnding)})</strong>
                 <span class="badge badge-violet">+${fmtNum(w.viewsDeltaVsPrevWeek)} views</span>
               </div>
-              <div style="font-size:12px;">Next Focus: ${esc(w.nextWeekFocus)}</div>
+              <div style="font-size:12px;color:var(--text-secondary);">Next Focus: ${esc(w.nextWeekFocus)}</div>
             </div>`).join('');
           journalBox.innerHTML = (wHtml + jHtml) || '<div class="vid-meta">No daily learning entries yet.</div>';
         }
@@ -1096,42 +1233,71 @@
 
       if (snap?.channel) {
         const ch = snap.channel;
+        document.title = `${ch.title} | Growth Control Studio`;
         document.getElementById('channelName').textContent = `${ch.title} | Growth Control Studio`;
         document.getElementById('channelSubtitle').textContent = `${ch.customUrl} · ${ch.publicVideoCount} public videos · Synced ${snap.fetchedAtUtc.slice(0, 16).replace('T', ' ')} UTC`;
+
+        const logoWrap = document.getElementById('brandLogoWrap');
+        if (logoWrap && ch.avatarUrl && logoWrap.dataset.loadedAvatar !== ch.avatarUrl) {
+          logoWrap.dataset.loadedAvatar = ch.avatarUrl;
+          const img = new Image();
+          img.referrerPolicy = 'no-referrer';
+          img.alt = '';
+          img.onload = () => {
+            logoWrap.innerHTML = '';
+            logoWrap.appendChild(img);
+          };
+          img.onerror = () => {
+            logoWrap.textContent = 'QH';
+          };
+          img.src = ch.avatarUrl;
+        }
 
         document.getElementById('kpiSubs').textContent = fmtNum(ch.subscribers);
         document.getElementById('kpiSubsDelta').textContent = `Last 7d net: ${ch.last7d.subsNet >= 0 ? '+' : ''}${ch.last7d.subsNet}`;
         document.getElementById('kpiSubsPct').textContent = `${ch.yppSubsPct}% of 1,000`;
-        document.getElementById('barSubs').style.width = `${Math.min(100, ch.yppSubsPct)}%`;
+        document.getElementById('barSubs').style.width = `${Math.max(2, Math.min(100, ch.yppSubsPct))}%`;
 
         document.getElementById('kpiWatch365').textContent = `${ch.watchHours365d} hrs`;
         document.getElementById('kpiWatchLife').textContent = `Lifetime: ${fmtNum(ch.watchHoursLife)} hrs`;
         document.getElementById('kpiWatchPct').textContent = `${ch.yppWatchHoursPct}% of 4,000`;
-        document.getElementById('barWatch').style.width = `${Math.max(1, Math.min(100, ch.yppWatchHoursPct))}%`;
+        document.getElementById('barWatch').style.width = `${Math.max(2, Math.min(100, ch.yppWatchHoursPct))}%`;
 
         document.getElementById('kpiViews30').textContent = `${fmtNum(ch.last30d.views)} views`;
         document.getElementById('kpiViews7').textContent = `Last 7d: ${fmtNum(ch.last7d.views)} views (${ch.last7d.watchHours}h)`;
         document.getElementById('kpiTotalViews').textContent = `Life: ${fmtNum(ch.totalViews)}`;
+        const engPct = ch.last30d.views > 0
+          ? Math.max(12, Math.min(100, Math.round((ch.last7d.views / ch.last30d.views) * 200)))
+          : 15;
+        document.getElementById('barEngagement').style.width = `${engPct}%`;
 
         const healthScore = weekly?.channelHealthScore ?? 78;
+        const pendingThumbs = Number(data.thumbReport?.pendingCount || 0);
+        const liveThumbs = Number(data.thumbReport?.uploadedCount || 0);
         document.getElementById('kpiHealth').textContent = `${healthScore} / 100`;
-        document.getElementById('kpiThumbsStatus').textContent = `Thumbs: ${data.thumbReport.uploadedCount} live / ${data.thumbReport.pendingCount} queued`;
+        document.getElementById('kpiThumbsStatus').textContent = `Thumbs: ${liveThumbs} live / ${pendingThumbs} queued`;
         document.getElementById('kpiWinPillar').textContent = `Winner: ${(data.pillarWeights?.topPillar || 'sleep').toUpperCase()}`;
         document.getElementById('barHealth').style.width = `${healthScore}%`;
 
+        const studioThumbBtn = document.getElementById('btnStudioRetryThumbs');
+        if (studioThumbBtn) {
+          studioThumbBtn.textContent = pendingThumbs > 0
+            ? `Upload Queued Thumbnails (${pendingThumbs} Pending)`
+            : 'All Custom Thumbnails Live (Check Now)';
+        }
+
         const series = (snap.dailySeries || []).slice(-CHART_DAYS);
         drawDailyChart('dailyChart', series);
-        document.getElementById('dailySummaryLine').textContent = `Blue bars = Daily Views | Green line = Daily Watch Minutes (last ${series.length} days shown)`;
+        document.getElementById('dailySummaryLine').textContent = `Blue bars = Daily Views | Emerald line = Daily Watch Minutes (last ${series.length} days shown)`;
 
         const top4 = [...snap.videos].filter((v) => v.privacyStatus === 'public').sort((a, b) => b.viewsTotal - a.viewsTotal).slice(0, 4);
         document.getElementById('topWinnersList').innerHTML = top4.map((v) => `
-          <div class="list-item" style="cursor:pointer" onclick="openVideoModal('${esc(v.id)}')">
-            <img src="${esc(v.thumbnailUrl)}" style="width:100%;height:110px;object-fit:cover;border-radius:8px;margin-bottom:8px;" />
+          <div class="list-item" style="cursor:pointer;margin-bottom:0;background:var(--surface);" onclick="openVideoModal('${esc(v.id)}')">
+            <img src="${esc(v.thumbnailUrl)}" style="width:100%;height:118px;object-fit:cover;border-radius:9px;margin-bottom:9px;border:1px solid var(--border);" />
             <div class="vid-title" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">${esc(v.title)}</div>
             <div class="vid-meta" style="margin-top:6px;">${fmtNum(v.viewsTotal)} views · ${v.watchHoursLife} hrs · ${v.avgViewPercentage}% ret</div>
           </div>`).join('');
 
-        // Audience
         document.getElementById('privacyNoteBox').textContent = snap.audience.privacyNote;
         document.getElementById('geoWindowBadge').textContent = snap.audience.geoWindow.replace(/_/g, ' ');
         document.getElementById('countriesTbody').innerHTML = (snap.audience.countries || []).map((c) => `
@@ -1148,7 +1314,6 @@
         renderVideosTable();
       }
 
-      // Latest Self-Heal summary
       const healEntries = data.selfHealLog || [];
       const latestHeal = healEntries[0];
       document.getElementById('latestHealList').innerHTML = latestHeal
@@ -1165,7 +1330,6 @@
           <div class="vid-meta">${h.actions.map((a) => esc(a)).join(' | ')}</div>
         </div>`).join('') || '<div class="vid-meta">No self-heal logs yet.</div>';
 
-      // Weekly Report
       if (weekly) {
         document.getElementById('weeklyTitle').textContent = `${weekly.weekLabel} | Health ${weekly.channelHealthScore}/100`;
         document.getElementById('weeklyMeta').textContent = `Generated by ${weekly.plannerMode} · Top Pillar: ${weekly.winningPillar}`;
@@ -1182,12 +1346,12 @@
               <span class="badge ${imp.priority === 'high' ? 'badge-rose' : 'badge-amber'}">${esc(imp.priority)}</span>
             </div>
             <div style="font-size:12px;color:var(--muted);">${esc(imp.issue)}</div>
-            <div style="font-size:12px;color:#6ee7b7;margin-top:4px;">Action: ${esc(imp.action)}</div>
+            <div class="text-success" style="font-size:12px;margin-top:4px;font-weight:600;">Action: ${esc(imp.action)}</div>
             <div style="display:flex;gap:8px;margin-top:8px;">
               ${imp.id === 'pending-thumbnails' ? `<button class="btn btn-sm btn-primary" onclick="retryThumbnails()">Retry Upload Now</button>` : ''}
               <button class="btn btn-sm" onclick='resolveImprovement(${JSON.stringify(imp.id || imp.area)}, this)'>Mark Done</button>
             </div>
-          </div>`).join('') || '<div class="list-item" style="color:#6ee7b7;border-color:rgba(16,185,129,0.35);">All actionable channel checks are clear right now.</div>';
+          </div>`).join('') || '<div class="list-item text-success" style="border-color:#a7f3d0;background:#ecfdf5;font-weight:600;">All actionable channel checks are clear right now.</div>';
         document.getElementById('weeklyTopics').innerHTML = (weekly.recommendedNextTopics || []).map((t) => `
           <div class="list-item" style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
             <span>${esc(t)}</span>
@@ -1200,7 +1364,7 @@
               <span class="vid-meta">Current: ${esc(f.currentTitle)}</span>
               <span class="badge badge-amber">Needs Fix</span>
             </div>
-            <div style="font-weight:700;color:#7dd3fc;margin:4px 0;">Suggested: ${esc(f.suggestedTitle)}</div>
+            <div class="text-accent" style="font-weight:700;margin:4px 0;">Suggested: ${esc(f.suggestedTitle)}</div>
             <div class="vid-meta">${esc(f.defectReason || f.reason)}</div>
             <div style="display:flex;gap:8px;margin-top:8px;">
               <button class="btn btn-sm btn-primary" onclick='applyTitleFix(${JSON.stringify(f.videoId)}, ${JSON.stringify(f.suggestedTitle)}, this)'>Apply Fix Live to YouTube</button>
@@ -1213,9 +1377,9 @@
           ? `<div style="margin-top:12px;">
               <div class="vid-meta" style="margin-bottom:6px;text-transform:uppercase;letter-spacing:0.05em;">Applied Title Fixes (14-Day YouTube Test Window)</div>
               ${monitoringRows.map((m) => `
-                <div class="list-item" style="border-color:rgba(16,185,129,0.28);">
+                <div class="list-item" style="border-color:#a7f3d0;background:#ecfdf5;">
                   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-                    <strong style="color:#6ee7b7;font-size:12px;">${esc(m.appliedTitle || m.videoId)}</strong>
+                    <strong class="text-success" style="font-size:12px;">${esc(m.appliedTitle || m.videoId)}</strong>
                     <span class="badge badge-emerald">Monitoring until ${esc((m.cooldownUntilUtc || '').slice(0, 10))}</span>
                   </div>
                 </div>`).join('')}
@@ -1223,7 +1387,7 @@
           : '';
 
         document.getElementById('weeklyFixes').innerHTML =
-          (activeFixesHtml || '<div class="list-item" style="color:#6ee7b7;border-color:rgba(16,185,129,0.35);">All eligible video titles are clean and optimized. No title changes needed right now.</div>') +
+          (activeFixesHtml || '<div class="list-item text-success" style="border-color:#a7f3d0;background:#ecfdf5;font-weight:600;">All eligible video titles are clean and optimized. No title changes needed right now.</div>') +
           monitoringHtml;
       }
 
@@ -1232,26 +1396,24 @@
         const polls = data.communityPolls || [];
         pollsEl.innerHTML = polls.length
           ? polls.map((p, idx) => `
-              <div class="list-item" style="margin-bottom:0;">
+              <div class="list-item" style="margin-bottom:0;background:var(--surface);">
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
-                  <strong style="font-size:13px;color:#7dd3fc;">${esc(p.title)}</strong>
+                  <strong class="text-accent" style="font-size:13px;">${esc(p.title)}</strong>
                   <button class="btn btn-sm btn-primary" onclick="copyPollText(${idx})">Copy Poll + Comment</button>
                 </div>
-                <div style="font-size:13px;font-weight:700;margin-bottom:6px;">${esc(p.question)}</div>
-                <ul style="margin:0 0 8px 18px;font-size:12px;color:#cbd5e1;line-height:1.5;">
+                <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:6px;">${esc(p.question)}</div>
+                <ul style="margin:0 0 8px 18px;font-size:12px;color:var(--text-secondary);line-height:1.5;">
                   ${(p.options || []).map((o) => `<li>${esc(o)}</li>`).join('')}
                 </ul>
-                <div class="vid-meta" style="color:#6ee7b7;"><strong>Pin First Comment:</strong> ${esc(p.firstCommentToPin)}</div>
+                <div class="vid-meta text-success"><strong>Pin First Comment:</strong> ${esc(p.firstCommentToPin)}</div>
               </div>`).join('')
           : '<div class="vid-meta">Sync analytics to generate tailored Community Polls.</div>';
       }
 
-      // Pillar weights
       if (data.pillarWeights?.pillars) {
         renderBars('pillarWeightsList', data.pillarWeights.pillars, 'pillar', 'score', ' pts');
       }
 
-      // 100% Claim-Free Music Library status
       if (data.musicLibrarySummary) {
         const m = data.musicLibrarySummary;
         const folderCounts = Object.entries(m.folders || {}).map(([k, v]) => `${k}: ${v}`).join(' · ');
@@ -1259,7 +1421,6 @@
           `<strong>100% Content-ID-Safe Audio Mode:</strong> ${m.totalTracks} verified local tracks loaded (${esc(folderCounts)}). Mixkit MP3 auto-download is <strong>OFF</strong> (uses YouTube Audio Library files or 100% original 7-pillar stereo audio).`;
       }
 
-      // Autopilot Master Card
       if (data.autopilotConfig) {
         const cfg = data.autopilotConfig;
         const badge = document.getElementById('apStatusBadge');
@@ -1274,7 +1435,6 @@
           : 'Paused: click "1-Click Full Autopilot: Make & Upload Daily" to start today\'s build & turn on daily automatic uploads across all 7 topics.';
       }
 
-      // Voice Comfort Shorts Tab (Autopilot + Queue + Rendered Voice Shorts Player & SEO)
       if (data.voiceAutopilotConfig) {
         const vcfg = data.voiceAutopilotConfig;
         const vsBadge = document.getElementById('vsApStatusBadge');
@@ -1300,7 +1460,7 @@
             const item = pool[(nextIdx + i) % pool.length];
             upcoming.push(`<div class="list-item" style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
               <div>
-                <div style="font-weight:700;font-size:13px;">${i === 0 ? 'Next Up: ' : 'Day +' + i + ': '}${esc(item.label)}</div>
+                <div style="font-weight:700;font-size:13px;color:var(--text);">${i === 0 ? 'Next Up: ' : 'Day +' + i + ': '}${esc(item.label)}</div>
                 <div class="vid-meta">${esc(item.topic)}</div>
               </div>
               <button class="btn btn-sm" onclick='setVoicePreset(${JSON.stringify(item.topic)})'>Load</button>
@@ -1326,8 +1486,8 @@
                   </div>`;
               const tagsHtml = (seo.hashtags || []).map((h) => `<span class="badge badge-cyan">${esc(h)}</span>`).join(' ');
               const linesHtml = (j.spokenLines || []).map((l) => `<li>${esc(l)}</li>`).join('');
-              return `<div class="list-item" style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;margin-bottom:0;">
-                <video controls preload="metadata" poster="${esc(j.thumbnailUrl)}" src="${esc(j.videoUrl)}" style="width:170px;height:302px;border-radius:12px;background:#020617;object-fit:cover;border:1px solid var(--border);"></video>
+              return `<div class="list-item" style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;margin-bottom:0;background:var(--surface);">
+                <video controls preload="metadata" poster="${esc(j.thumbnailUrl)}" src="${esc(j.videoUrl)}" style="width:170px;height:302px;border-radius:12px;background:#0f172a;object-fit:cover;border:1px solid var(--border-strong);"></video>
                 <div style="flex:1;min-width:260px;">
                   <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px;align-items:center;">
                     <span class="badge badge-violet">${esc(j.voiceName || 'Guided Voice')}</span>
@@ -1337,8 +1497,8 @@
                   <div class="vid-title" style="font-size:15px;">${esc(j.title)}</div>
                   <div class="vid-meta" style="margin:4px 0 8px;">${durLabel} · ${j.sizeMB} MB · ${j.clipCount} scene(s)${j.slowMotionFactor ? ' · ' + j.slowMotionFactor + 'x slow-mo' : ''}</div>
                   <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;">${tagsHtml}</div>
-                  <details style="margin:8px 0;font-size:12px;color:#cbd5e1;">
-                    <summary style="cursor:pointer;color:#7dd3fc;font-weight:600;">View Spoken Words, SEO Description &amp; Tags</summary>
+                  <details style="margin:8px 0;font-size:12px;color:var(--text-secondary);">
+                    <summary class="text-accent" style="cursor:pointer;font-weight:700;">View Spoken Words, SEO Description &amp; Tags</summary>
                     ${linesHtml ? `<ul style="margin:8px 0 8px 18px;line-height:1.5;">${linesHtml}</ul>` : ''}
                     ${seo.descriptionPreview ? `<div class="console" style="max-height:110px;margin-top:6px;">${esc(seo.descriptionPreview)}...</div>` : ''}
                     ${(seo.tags || []).length ? `<div class="vid-meta" style="margin-top:6px;"><strong>Top Tags:</strong> ${esc((seo.tags || []).join(', '))}</div>` : ''}
@@ -1351,7 +1511,6 @@
           : '<div class="vid-meta">No Voice Comfort Shorts rendered yet. Generate one above to listen &amp; publish.</div>';
       }
 
-      // Rendered Jobs Ready to Publish
       const jobsBox = document.getElementById('renderedJobsList');
       const jobs = data.renderedJobs || [];
       jobsBox.innerHTML = jobs.length
@@ -1364,7 +1523,7 @@
                   <button class="btn btn-sm btn-violet" onclick='publishJob(${JSON.stringify(j.jobSlug)}, "scheduled", this)'>Schedule Peak</button>
                   <button class="btn btn-sm" onclick='publishJob(${JSON.stringify(j.jobSlug)}, "unlisted", this)'>Upload Unlisted</button>
                 </div>`;
-            return `<div class="list-item" style="display:flex;gap:12px;align-items:center;margin-bottom:0;">
+            return `<div class="list-item" style="display:flex;gap:12px;align-items:center;margin-bottom:0;background:var(--surface);">
               ${j.thumbnailUrl ? `<img class="thumb-mini" src="${esc(j.thumbnailUrl)}" style="width:112px;height:63px;" />` : ''}
               <div style="flex:1;min-width:0;">
                 <div class="vid-title" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(j.title)}</div>
@@ -1398,12 +1557,12 @@
               <img class="thumb-mini" src="${esc(v.thumbnailUrl)}" alt="" />
               <div>
                 <div class="vid-title">${esc(v.title)}</div>
-                <div class="vid-meta">${esc(v.id)} · ${esc(v.publishedAt)} · ${esc(v.privacyStatus)} · ${v.thumbLive ? '<span style="color:#6ee7b7">Thumb Live</span>' : '<span style="color:#fcd34d">Thumb Queued</span>'}</div>
+                <div class="vid-meta">${esc(v.id)} · ${esc(v.publishedAt)} · ${esc(v.privacyStatus)} · ${v.thumbLive ? '<span class="text-success" style="font-weight:700;">Thumb Live</span>' : '<span class="text-warning" style="font-weight:700;">Thumb Queued</span>'}</div>
               </div>
             </div>
           </td>
           <td><span class="badge badge-violet">${esc(v.pillar)}</span></td>
-          <td><strong>${fmtNum(v.viewsTotal)}</strong> <span class="vid-meta">/ ${fmtNum(v.views28)} (28d)</span></td>
+          <td><strong style="color:var(--text);">${fmtNum(v.viewsTotal)}</strong> <span class="vid-meta">/ ${fmtNum(v.views28)} (28d)</span></td>
           <td>${v.watchHoursLife} hrs</td>
           <td>${v.avgViewPercentage}%</td>
           <td>${fmtNum(v.likesTotal)} / ${fmtNum(v.commentsTotal)}</td>
@@ -1445,17 +1604,17 @@
         const pct = Math.max(0, Math.min(100, Math.round(Number(p.pct || 0))));
         const statusCls = t.status === 'done' ? 'badge-emerald' : t.status === 'failed' || t.status === 'cancelled' ? 'badge-rose' : 'badge-cyan';
         const hbWarn = t.status === 'running' && t.heartbeatAgoSec > 90;
-        const hbColor = hbWarn ? '#fcd34d' : '#6ee7b7';
+        const hbColor = hbWarn ? '#b45309' : '#047857';
         const etaText = t.status === 'running'
           ? (p.etaSec != null ? `ETA ~${fmtSec(p.etaSec)}` : 'Calculating ETA...')
           : (t.status === 'done' ? 'Finished' : t.status);
 
-        return `<div class="list-item" style="margin-bottom:0;">
+        return `<div class="list-item" style="margin-bottom:0;background:var(--surface);">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px;">
-            <strong style="font-size:13px;">${esc(t.label)}</strong>
+            <strong style="font-size:13px;color:var(--text);">${esc(t.label)}</strong>
             <div style="display:flex;align-items:center;gap:8px;">
               <span class="badge ${statusCls}">${esc(t.status)} · ${pct}%</span>
-              ${t.runUrl ? `<a class="btn btn-sm" href="${esc(t.runUrl)}" target="_blank" style="text-decoration:none;">Cloud Logs</a>` : ''}
+              ${t.runUrl ? `<a class="btn btn-sm" href="${esc(t.runUrl)}" target="_blank">Cloud Logs</a>` : ''}
               ${t.status === 'running' ? `<button class="btn btn-sm" onclick="cancelTask('${esc(t.id)}')">Cancel</button>` : ''}
             </div>
           </div>
@@ -1463,8 +1622,8 @@
             <div class="progress-fill" style="width:${pct}%;transition:width 0.35s ease;"></div>
           </div>
           <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-size:12px;margin-bottom:8px;">
-            <span><strong>${esc(p.stage || 'Running')}:</strong> ${esc(p.step || '')} ${p.detail ? `<span style="color:#7dd3fc">(${esc(p.detail)})</span>` : ''}</span>
-            <span style="color:var(--muted)">Elapsed ${fmtSec(t.elapsedSec)} · ${esc(etaText)} · <span style="color:${hbColor}">Heartbeat ${t.heartbeatAgoSec}s ago${hbWarn ? ' (slow step)' : ''}</span></span>
+            <span><strong>${esc(p.stage || 'Running')}:</strong> ${esc(p.step || '')} ${p.detail ? `<span class="text-accent">(${esc(p.detail)})</span>` : ''}</span>
+            <span style="color:var(--muted)">Elapsed ${fmtSec(t.elapsedSec)} · ${esc(etaText)} · <span style="color:${hbColor};font-weight:600;">Heartbeat ${t.heartbeatAgoSec}s ago${hbWarn ? ' (slow step)' : ''}</span></span>
           </div>
           <div class="console" style="max-height:140px;font-size:11px;">${esc((t.logs || []).slice(-10).join('\n') || 'Starting...')}</div>
         </div>`;
@@ -1476,7 +1635,7 @@
       if (miniBox) {
         const activeOrLatest = tasks.filter((t) => t.status === 'running').slice(0, 1);
         miniBox.innerHTML = activeOrLatest.length
-          ? `<div class="list-item" style="border-color:rgba(56,189,248,0.45);background:rgba(56,189,248,0.08);"><strong>Live Cloud Task:</strong> ${esc(activeOrLatest[0].label)} · ${esc(activeOrLatest[0].progress?.step || 'Running')}</div>`
+          ? `<div class="list-item" style="border-color:#bae6fd;background:#f0f9ff;"><strong>Live Cloud Task:</strong> ${esc(activeOrLatest[0].label)} · ${esc(activeOrLatest[0].progress?.step || 'Running')}</div>`
           : '';
       }
 
@@ -1521,19 +1680,19 @@
           : (e.type === 'upload_short' || e.type === 'upload_long' || e.type === 'seo_upgrade') ? 'badge-emerald'
           : 'badge-cyan';
         const tsText = String(e.timestamp || '').slice(0, 19).replace('T', ' ');
-        return `<div class="list-item">
+        return `<div class="list-item" style="background:var(--surface);">
           <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:5px;">
             <div style="display:flex;flex-wrap:wrap;align-items:center;gap:7px;">
               <span class="badge ${stCls}">${esc(e.type.replace(/_/g, ' '))}</span>
-              <strong style="font-size:13px;">${esc(e.title)}</strong>
+              <strong style="font-size:13px;color:var(--text);">${esc(e.title)}</strong>
             </div>
             <span class="vid-meta">${esc(tsText)} UTC${e.durationSec != null ? ` · ${fmtSec(e.durationSec)}` : ''}</span>
           </div>
-          ${e.summary ? `<div style="font-size:12px;color:#cbd5e1;margin-bottom:6px;">${esc(e.summary)}</div>` : ''}
-          ${e.error ? `<div style="font-size:12px;color:#fda4af;background:rgba(251,113,133,0.12);padding:6px 9px;border-radius:8px;margin-bottom:6px;"><strong>Error:</strong> ${esc(e.error)}</div>` : ''}
+          ${e.summary ? `<div style="font-size:12px;color:var(--text-secondary);margin-bottom:6px;">${esc(e.summary)}</div>` : ''}
+          ${e.error ? `<div class="text-danger" style="font-size:12px;background:#fff1f2;border:1px solid #fecdd3;padding:7px 10px;border-radius:8px;margin-bottom:6px;"><strong>Error:</strong> ${esc(e.error)}</div>` : ''}
           <div style="display:flex;flex-wrap:wrap;gap:8px;">
-            ${e.videoUrl ? `<a class="btn btn-sm" href="${esc(e.videoUrl)}" target="_blank" style="text-decoration:none;color:#6ee7b7;">Open YouTube Video</a>` : ''}
-            ${e.runUrl ? `<a class="btn btn-sm" href="${esc(e.runUrl)}" target="_blank" style="text-decoration:none;">View Cloud Logs</a>` : ''}
+            ${e.videoUrl ? `<a class="btn btn-sm" href="${esc(e.videoUrl)}" target="_blank" style="color:#047857;border-color:#a7f3d0;background:#ecfdf5;">Open YouTube Video</a>` : ''}
+            ${e.runUrl ? `<a class="btn btn-sm" href="${esc(e.runUrl)}" target="_blank">View Cloud Logs</a>` : ''}
           </div>
         </div>`;
       }).join('');
@@ -1545,22 +1704,36 @@
       const qs = new URLSearchParams();
       if (dateFilter) qs.set('date', dateFilter);
       if (typeFilter && typeFilter !== 'all') qs.set('type', typeFilter);
-      const r = await fetch(`/api/activity?${qs.toString()}`);
-      const d = await r.json();
-      if (d.ok) {
-        if (STATE) {
-          STATE.liveSystemHealth = d.liveSystemHealth;
-          STATE.systemStatus = d.systemStatus;
-          if (!dateFilter && typeFilter === 'all') STATE.dailyActivity = d.entries;
+      try {
+        const r = await fetch(`/api/activity?${qs.toString()}`);
+        const d = await r.json();
+        if (r.ok && d.ok) {
+          if (STATE) {
+            STATE.liveSystemHealth = d.liveSystemHealth;
+            STATE.systemStatus = d.systemStatus;
+            if (!dateFilter && typeFilter === 'all') STATE.dailyActivity = d.entries;
+          }
+          renderActivityTab(d.entries || []);
+        } else {
+          toast(`Activity log error: ${d.error || r.status}`);
         }
-        renderActivityTab(d.entries || []);
+      } catch (err) {
+        toast(`Failed to load activity log: ${err.message}`);
       }
     }
 
     async function cancelTask(taskId) {
       toast('Cancelling task...');
-      await fetch(`/api/tasks/${encodeURIComponent(taskId)}/cancel`, { method: 'POST' });
-      await pollTasks();
+      try {
+        const r = await fetch(`/api/tasks/${encodeURIComponent(taskId)}/cancel`, { method: 'POST' });
+        if (!r.ok) {
+          const d = await r.json().catch(() => ({}));
+          toast(`Cancel failed: ${d.error || r.status}`);
+        }
+        await pollTasks();
+      } catch (err) {
+        toast(`Cancel error: ${err.message}`);
+      }
     }
 
     async function loadOverview() {
@@ -1570,6 +1743,10 @@
         return;
       }
       const data = await r.json();
+      if (!r.ok) {
+        toast(`Overview load failed: ${data.error || r.status}`);
+        return;
+      }
       renderAll(data);
     }
 
@@ -1595,6 +1772,7 @@
 
     async function pollTasks() {
       const r = await fetch('/api/tasks');
+      if (!r.ok) return;
       const d = await r.json();
       renderTasks(d.tasks || []);
       if (!(d.tasks || []).some((t) => t.status === 'running')) loadOverview();
@@ -1605,9 +1783,16 @@
       btn.disabled = true;
       toast('Syncing live YouTube Data + Analytics...');
       try {
-        await fetch('/api/refresh', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+        const r = await fetch('/api/refresh', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok || d.ok === false) {
+          toast(`Sync failed: ${d.error || r.status}`);
+          return;
+        }
         await loadOverview();
         toast('Live analytics refreshed!');
+      } catch (err) {
+        toast(`Sync error: ${err.message}`);
       } finally { btn.disabled = false; }
     }
 
@@ -1616,9 +1801,16 @@
       btn.disabled = true;
       toast('Running Self-Healing audit, thumbnails & pillar weights...');
       try {
-        await fetch('/api/self-heal', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ retryThumbnails: true }) });
+        const r = await fetch('/api/self-heal', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ retryThumbnails: true }) });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok || d.ok === false) {
+          toast(`Self-Heal failed: ${d.error || r.status}`);
+          return;
+        }
         await loadOverview();
         toast('Self-Heal complete!');
+      } catch (err) {
+        toast(`Self-Heal error: ${err.message}`);
       } finally { btn.disabled = false; }
     }
 
@@ -1627,18 +1819,33 @@
       btn.disabled = true;
       toast('Generating fresh Gemini AI Weekly Report...');
       try {
-        await fetch('/api/weekly-report', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+        const r = await fetch('/api/weekly-report', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok || d.ok === false) {
+          toast(`Weekly Report failed: ${d.error || r.status}`);
+          return;
+        }
         await loadOverview();
         toast('Weekly AI Report updated!');
+      } catch (err) {
+        toast(`Weekly Report error: ${err.message}`);
       } finally { btn.disabled = false; }
     }
 
     async function retryThumbnails() {
       toast('Checking YouTube thumbnail upload window...');
-      const r = await fetch('/api/thumbnails/retry', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
-      const res = await r.json();
-      await loadOverview();
-      toast(`Thumbnails: ${res.uploadedNow || 0} uploaded now, ${res.remainingCount || 0} pending.`);
+      try {
+        const r = await fetch('/api/thumbnails/retry', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+        const res = await r.json().catch(() => ({}));
+        if (!r.ok || res.ok === false) {
+          toast(`Thumbnail check failed: ${res.error || r.status}`);
+          return;
+        }
+        await loadOverview();
+        toast(`Thumbnails: ${res.uploadedNow || 0} uploaded now, ${res.remainingCount || 0} pending.`);
+      } catch (err) {
+        toast(`Thumbnail check error: ${err.message}`);
+      }
     }
 
     async function applyTitleFix(videoId, newTitle, btnEl) {
@@ -1652,14 +1859,14 @@
           body: JSON.stringify({ videoId, newTitle }),
         });
         const res = await r.json();
-        if (res.ok) {
+        if (r.ok && res.ok) {
           if (card) card.remove();
           if (res.overview) renderAll(res.overview);
           else await loadOverview();
           toast('Title updated live on YouTube and locked for 14 days!');
         } else {
           if (btnEl) btnEl.disabled = false;
-          toast(`Failed: ${res.error}`);
+          toast(`Failed: ${res.error || r.status}`);
         }
       } catch (err) {
         if (btnEl) btnEl.disabled = false;
@@ -1725,12 +1932,12 @@
         body: JSON.stringify({ privacy: 'public' }),
       });
       const res = await r.json();
-      if (res.ok) {
+      if (r.ok && res.ok) {
         if (res.overview) renderAll(res.overview);
         pollTasks();
-        toast('24/7 Autonomous System is LIVE! Running keyword research, self-heal, Short + Long builds.');
+        toast('24/7 Autonomous System is LIVE! Running keyword research, self-heal & daily upload.');
       } else {
-        toast(`Failed: ${res.error}`);
+        toast(`Failed: ${res.error || r.status}`);
       }
     }
 
@@ -1745,12 +1952,12 @@
           body: JSON.stringify({ reason: 'Stopped manually by user from dashboard' }),
         });
         const res = await r.json();
-        if (res.ok) {
+        if (r.ok && res.ok) {
           if (res.overview) renderAll(res.overview);
           pollTasks();
           toast(`24/7 Autonomous System stopped (${res.cancelledCount || 0} active job(s) cancelled).`);
         } else {
-          toast(`Stop failed: ${res.error}`);
+          toast(`Stop failed: ${res.error || r.status}`);
         }
       } finally {
         if (btn) btn.disabled = false;
@@ -1779,11 +1986,11 @@
           body: '{}',
         });
         const res = await r.json();
-        if (res.ok && res.overview) {
+        if (r.ok && res.ok && res.overview) {
           renderAll(res.overview);
           toast(`Ranking audit done (${(res.actionsTaken || []).length} learning steps updated)!`);
         } else {
-          toast(`Audit failed: ${res.error}`);
+          toast(`Audit failed: ${res.error || r.status}`);
         }
       } finally {
         if (btn) btn.disabled = false;
@@ -1804,7 +2011,7 @@
         if (res.overview) renderAll(res.overview);
         if (res.needsReauthScope) {
           toast('YouTube Comment permission needed once: run node youtube-auth.mjs; node sync-cloud-secrets.mjs');
-        } else if (res.ok) {
+        } else if (r.ok && res.ok) {
           toast(`Checked ${res.checkedThreads || 0} threads: posted ${res.repliedCount || 0} unique AI reply(ies)!`);
         } else {
           toast(`Comment reply failed: ${res.error || 'Unknown error'}`);
@@ -1835,11 +2042,11 @@
         body: JSON.stringify(payload),
       });
       const res = await r.json();
-      if (res.ok) {
+      if (r.ok && res.ok) {
         toast('Voice Comfort Short started! Track live progress on the right.');
         pollTasks();
       } else {
-        toast(`Error: ${res.error}`);
+        toast(`Error: ${res.error || r.status}`);
       }
     }
 
@@ -1879,22 +2086,23 @@
         body: JSON.stringify(payload),
       });
       const res = await r.json();
-      if (res.ok) {
+      if (r.ok && res.ok) {
         if (res.overview) renderAll(res.overview);
         pollTasks();
       } else {
-        toast(`Failed: ${res.error}`);
+        toast(`Failed: ${res.error || r.status}`);
       }
     }
 
     function loadHeartbreakPreset() {
       document.getElementById('stTopic').value = 'healing words for women hurt by husband betrayal and cheating';
       document.getElementById('stFormat').value = 'short';
-      document.getElementById('stDuration').value = '30';
+      document.getElementById('stDuration').value = '24';
       document.getElementById('stVisualMode').value = 'multi';
       document.getElementById('stClips').value = '3';
       document.getElementById('stVoiceMode').value = 'guided';
       document.getElementById('stVoiceName').value = 'Sulafat';
+      updateTimeEstimate();
       toast('Loaded Heartbreak Comfort Short preset (Sulafat warm close-mic voice)');
     }
 
@@ -1913,11 +2121,11 @@
       };
       const r = await fetch('/api/pipeline/run', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
       const res = await r.json();
-      if (res.ok) {
+      if (r.ok && res.ok) {
         toast('Video pipeline started! Track live progress below.');
         pollTasks();
       } else {
-        toast(`Error: ${res.error}`);
+        toast(`Error: ${res.error || r.status}`);
       }
     }
 
@@ -1943,11 +2151,11 @@
       toast('Activating Daily Autopilot and starting today\'s video build & upload...');
       const r = await fetch('/api/autopilot/master-start', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
       const res = await r.json();
-      if (res.ok) {
+      if (r.ok && res.ok) {
         if (res.overview) renderAll(res.overview);
         pollTasks();
       } else {
-        toast(`Failed: ${res.error}`);
+        toast(`Failed: ${res.error || r.status}`);
       }
     }
 
@@ -1960,11 +2168,11 @@
         body: JSON.stringify({ privacy }),
       });
       const res = await r.json();
-      if (res.ok) {
+      if (r.ok && res.ok) {
         pollTasks();
       } else {
         if (btnEl) btnEl.disabled = false;
-        toast(`Upload failed: ${res.error}`);
+        toast(`Upload failed: ${res.error || r.status}`);
       }
     }
 
@@ -1972,14 +2180,24 @@
       const v = (STATE?.snapshot?.videos || []).find((x) => x.id === videoId);
       document.getElementById('modalTitle').textContent = v ? v.title : videoId;
       document.getElementById('modalSub').textContent = `${videoId} · Loading live daily analytics...`;
+      document.getElementById('modalCountries').innerHTML = 'Loading...';
+      document.getElementById('modalDevices').innerHTML = 'Loading...';
       document.getElementById('videoModal').classList.add('open');
-      const r = await fetch(`/api/video/${encodeURIComponent(videoId)}/analytics`);
-      const res = await r.json();
-      const a = res.analytics;
-      document.getElementById('modalSub').textContent = `${videoId} · Last 30 days daily views + lifetime geo/device breakdown`;
-      drawDailyChart('modalChart', a.daily30d || []);
-      renderBars('modalCountries', a.countries, 'country', 'views', ' views');
-      renderBars('modalDevices', [...(a.devices || []).map((d) => ({ k: d.deviceType, views: d.views, watchHours: d.watchHours })), ...(a.trafficSources || []).slice(0, 4).map((t) => ({ k: t.source, views: t.views, watchHours: t.watchHours }))], 'k', 'views', ' views');
+      try {
+        const r = await fetch(`/api/video/${encodeURIComponent(videoId)}/analytics`);
+        const res = await r.json();
+        if (!r.ok || !res.analytics) {
+          document.getElementById('modalSub').textContent = `Could not load detailed analytics (${res.error || r.status})`;
+          return;
+        }
+        const a = res.analytics;
+        document.getElementById('modalSub').textContent = `${videoId} · Last 30 days daily views + lifetime geo/device breakdown`;
+        drawDailyChart('modalChart', a.daily30d || []);
+        renderBars('modalCountries', a.countries, 'country', 'views', ' views');
+        renderBars('modalDevices', [...(a.devices || []).map((d) => ({ k: d.deviceType, views: d.views, watchHours: d.watchHours })), ...(a.trafficSources || []).slice(0, 4).map((t) => ({ k: t.source, views: t.views, watchHours: t.watchHours }))], 'k', 'views', ' views');
+      } catch (err) {
+        document.getElementById('modalSub').textContent = `Analytics error: ${err.message}`;
+      }
     }
 
     function closeModal() { document.getElementById('videoModal').classList.remove('open'); }
