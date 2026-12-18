@@ -25,6 +25,7 @@ import { loadAppliedActions, recordResolvedImprovement, recordTitleAction } from
 import { runSelfHeal } from './lib/self-healer.mjs';
 import { runAutonomousLearningCycle } from './lib/strategy-learner.mjs';
 import { runAutoCommentReplies } from './lib/comment-replier.mjs';
+import { getWeeklyCommunityPolls } from './lib/community-polls.mjs';
 import { appendActivity, defaultSystemStatus, saveSystemStatus } from './lib/activity-logger.mjs';
 import { uploadRemainingThumbnails } from './upload-all-thumbnails.mjs';
 import { AUTO_VOICE_ROTATION, VOICE_SHORTS_TRACKS } from './lib/voice-shorts-catalog.mjs';
@@ -981,6 +982,7 @@ async function buildOverviewPayload() {
     },
     snapshot,
     weeklyReport,
+    communityPolls: getWeeklyCommunityPolls(snapshot),
     appliedActions,
     renderedJobs,
     autopilotConfig,

@@ -297,8 +297,8 @@ async function main() {
         topic: plannedPair.long.topic,
         duration: plannedPair.long.duration,
         clips: plannedPair.long.clips || 5,
-        voiceMode: 'none',
-        voiceName: 'Sulafat',
+        voiceMode: 'intro',
+        voiceName: plannedPair.short?.voiceName || 'Sulafat',
         args,
         publishAt: getNextPeakPublishUtc(2),
       });

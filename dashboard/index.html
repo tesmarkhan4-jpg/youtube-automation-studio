@@ -440,6 +440,17 @@
           <div id="weeklyFixes"></div>
         </div>
       </div>
+
+      <div class="card" style="margin-top:16px;">
+        <div class="card-hd">
+          <div>
+            <h2>Ready-to-Post Community Polls (Boost Reach 5x-10x)</h2>
+            <p style="font-size:12px;color:var(--muted);margin-top:3px;">Copy and paste one poll every 2 days in YouTube Studio &rarr; Community to wake up inactive subscribers and funnel votes to your Long-Form sleep mixes.</p>
+          </div>
+          <span class="badge badge-cyan">4 Weekly Polls</span>
+        </div>
+        <div id="weeklyPollsList" class="grid-2" style="margin-bottom:0;"></div>
+      </div>
     </section>
 
     <!-- VOICE COMFORT SHORTS TAB -->
@@ -1216,6 +1227,25 @@
           monitoringHtml;
       }
 
+      const pollsEl = document.getElementById('weeklyPollsList');
+      if (pollsEl) {
+        const polls = data.communityPolls || [];
+        pollsEl.innerHTML = polls.length
+          ? polls.map((p, idx) => `
+              <div class="list-item" style="margin-bottom:0;">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+                  <strong style="font-size:13px;color:#7dd3fc;">${esc(p.title)}</strong>
+                  <button class="btn btn-sm btn-primary" onclick="copyPollText(${idx})">Copy Poll + Comment</button>
+                </div>
+                <div style="font-size:13px;font-weight:700;margin-bottom:6px;">${esc(p.question)}</div>
+                <ul style="margin:0 0 8px 18px;font-size:12px;color:#cbd5e1;line-height:1.5;">
+                  ${(p.options || []).map((o) => `<li>${esc(o)}</li>`).join('')}
+                </ul>
+                <div class="vid-meta" style="color:#6ee7b7;"><strong>Pin First Comment:</strong> ${esc(p.firstCommentToPin)}</div>
+              </div>`).join('')
+          : '<div class="vid-meta">Sync analytics to generate tailored Community Polls.</div>';
+      }
+
       // Pillar weights
       if (data.pillarWeights?.pillars) {
         renderBars('pillarWeightsList', data.pillarWeights.pillars, 'pillar', 'score', ' pts');
@@ -1667,6 +1697,24 @@
       document.getElementById('stTopic').value = topic;
       switchTab('studio', document.querySelector('[data-tab=studio]'));
       toast('Loaded topic into Video Studio!');
+    }
+
+    async function copyPollText(idx) {
+      const p = (STATE?.communityPolls || [])[idx];
+      if (!p) return;
+      const text = [
+        p.question,
+        '',
+        ...(p.options || []).map((o, i) => `${i + 1}) ${o}`),
+        '',
+        `First comment to pin: ${p.firstCommentToPin}`,
+      ].join('\n');
+      try {
+        await navigator.clipboard.writeText(text);
+        toast('Copied Community Poll + Pinned Link! Paste into YouTube -> Create Post.');
+      } catch {
+        toast('Copy failed: please highlight and copy manually.');
+      }
     }
 
     async function startAutonomousMasterOnce() {

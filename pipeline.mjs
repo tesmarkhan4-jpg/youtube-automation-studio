@@ -162,7 +162,7 @@ async function main() {
 
   let audio = null;
   if (args.fromStage <= 4 && args.toStage >= 4) {
-    console.log(`[PROGRESS] ${JSON.stringify({ pct: 34, stage: 'Stage 4', step: args.voiceMode === 'guided' ? 'Generating guided human voice + music bed' : 'Mixing & mastering claim-free music', etaSec: null, detail: `${args.duration}s` })}`);
+    console.log(`[PROGRESS] ${JSON.stringify({ pct: 34, stage: 'Stage 4', step: args.voiceMode === 'guided' ? 'Generating guided human voice + music bed' : args.voiceMode === 'intro' ? 'Generating soothing spoken intro + sleep music' : 'Mixing & mastering claim-free music', etaSec: null, detail: `${args.duration}s` })}`);
     audio = await runStage4Audio({
       rootDir,
       jobDir,
