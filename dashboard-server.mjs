@@ -24,6 +24,7 @@ import { collectChannelSnapshot, fetchVideoDeepAnalytics, generateWeeklyReport }
 import { loadAppliedActions, recordResolvedImprovement, recordTitleAction } from './lib/action-tracker.mjs';
 import { runSelfHeal } from './lib/self-healer.mjs';
 import { runAutonomousLearningCycle } from './lib/strategy-learner.mjs';
+import { appendActivity, loadActivityLog, loadSystemStatus, saveSystemStatus } from './lib/activity-logger.mjs';
 import { uploadRemainingThumbnails } from './upload-all-thumbnails.mjs';
 import { AUTO_VOICE_ROTATION, VOICE_SHORTS_TRACKS } from './lib/voice-shorts-catalog.mjs';
 
@@ -42,6 +43,7 @@ const GITHUB_REPO = process.env.GITHUB_REPO || 'tesmarkhan4-jpg/youtube-automati
 const AUTH_COOKIE_NAME = 'rs_session';
 const activeTasks = new Map();
 const activeChildren = new Map();
+const probeCache = { ytHealth: { ts: 0, value: null }, ghFailure: { ts: 0, runId: null, value: null } };
 let taskSeq = 1;
 
 function sha256Hex(val) {
@@ -222,6 +224,316 @@ async function cancelGitHubWorkflowRun(runId) {
 
 async function readOptionalJson(relPath, fallback = null) {
   return readCloudJson(DATA_ROOT, relPath, fallback, { fallbackReadRoot: ROOT_DIR });
+}
+
+async function probeYouTubeAuthHealth() {
+  const now = Date.now();
+  if (probeCache.ytHealth.value && now - probeCache.ytHealth.ts < 30_000) {
+    return probeCache.ytHealth.value;
+  }
+  const hasCreds = await hasYouTubeCredentials().catch(() => false);
+  if (!hasCreds) {
+    const val = {
+      ok: false,
+      checkedAt: new Date().toISOString(),
+      reason: 'YouTube OAuth credentials missing (YOUTUBE_CLIENT_JSON / YOUTUBE_TOKEN_JSON not loaded)',
+    };
+    probeCache.ytHealth = { ts: now, value: val };
+    return val;
+  }
+  try {
+    await getAuthorizedAccessToken();
+    const val = { ok: true, checkedAt: new Date().toISOString(), reason: null };
+    probeCache.ytHealth = { ts: now, value: val };
+    return val;
+  } catch (err) {
+    const rawMsg = err?.message || 'YouTube OAuth token refresh failed';
+    const val = {
+      ok: false,
+      checkedAt: new Date().toISOString(),
+      reason: `YouTube Auth Failure: ${rawMsg} (run node youtube-auth.mjs && node sync-cloud-secrets.mjs)`,
+    };
+    probeCache.ytHealth = { ts: now, value: val };
+    return val;
+  }
+}
+
+async function fetchGitHubRunFailureDetail(runId) {
+  const cleanId = String(runId || '').replace(/^gh-/, '');
+  if (!/^\d+$/.test(cleanId)) return null;
+  const now = Date.now();
+  if (probeCache.ghFailure.runId === cleanId && probeCache.ghFailure.value && now - probeCache.ghFailure.ts < 45_000) {
+    return probeCache.ghFailure.value;
+  }
+  const token = getGitHubToken();
+  if (!token) return null;
+  try {
+    const res = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/actions/runs/${encodeURIComponent(cleanId)}/jobs`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+        Accept: 'application/vnd.github+json',
+        'User-Agent': 'youtube-automation-studio',
+      },
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!res.ok) return null;
+    const data = await res.json().catch(() => null);
+    const jobs = Array.isArray(data?.jobs) ? data.jobs : [];
+    const failedJob = jobs.find((j) => j.conclusion && !['success', 'skipped'].includes(j.conclusion)) || jobs[0];
+    if (!failedJob) return null;
+    const failedStep = (failedJob.steps || []).find((s) => s.conclusion && !['success', 'skipped'].includes(s.conclusion));
+    const detail = {
+      runId: cleanId,
+      failedJob: failedJob.name || 'Cloud Job',
+      failedStep: failedStep?.name || failedJob.name || 'Workflow Step',
+      conclusion: failedStep?.conclusion || failedJob.conclusion || 'failure',
+      htmlUrl: failedJob.html_url || `https://github.com/${GITHUB_REPO}/actions/runs/${cleanId}`,
+      completedAt: failedJob.completed_at || failedJob.started_at || null,
+    };
+    probeCache.ghFailure = { ts: now, runId: cleanId, value: detail };
+    return detail;
+  } catch {
+    return null;
+  }
+}
+
+function computeLiveSystemHealth({ autonomousMasterConfig, systemStatus, tasks, ytHealth, latestFailureDetail }) {
+  const runningTasks = (tasks || []).filter((t) => t.status === 'running');
+  const statusAgeMs = systemStatus?.updatedAt ? Date.now() - Date.parse(systemStatus.updatedAt) : Infinity;
+  const isStaleRunning = systemStatus?.state === 'running' && runningTasks.length === 0 && statusAgeMs > 100 * 60 * 1000;
+  const isActivelyRunning = runningTasks.length > 0 || (systemStatus?.state === 'running' && statusAgeMs <= 100 * 60 * 1000);
+
+  const lastSuccessMs = Date.parse(systemStatus?.lastSuccessAt || 0) || 0;
+  const lastFailedMs = Date.parse(systemStatus?.lastFailedAt || 0) || 0;
+  const latestTask = (tasks || [])[0] || null;
+  const latestTaskMs = latestTask ? Date.parse(latestTask.finishedAtUtc || latestTask.startedAtUtc || 0) || 0 : 0;
+
+  if (isActivelyRunning) {
+    const active = runningTasks[0];
+    return {
+      indicatorState: 'running',
+      badgeText: 'RUNNING LIVE',
+      headline: active ? `${active.label}` : `${systemStatus?.currentStep || 'Autonomous Master Running'}`,
+      detail: active?.progress?.step || systemStatus?.stepDetail || 'Working live now...',
+      stopReason: ytHealth && !ytHealth.ok ? ytHealth.reason : null,
+      failedStep: null,
+      failedAt: null,
+      runId: systemStatus?.runId || (active?.id?.startsWith('gh-') ? active.id.slice(3) : null),
+      runUrl: active?.runUrl || systemStatus?.runUrl || null,
+      ytAuthOk: Boolean(ytHealth?.ok),
+      ytAuthError: ytHealth?.ok ? null : ytHealth?.reason || null,
+      runningTaskCount: runningTasks.length,
+      lastSuccessAt: systemStatus?.lastSuccessAt || null,
+    };
+  }
+
+  if (ytHealth && !ytHealth.ok) {
+    return {
+      indicatorState: 'error',
+      badgeText: 'AUTH ERROR',
+      headline: 'YouTube connection failed - autonomous uploads blocked',
+      detail: 'Reconnect YouTube OAuth token so uploads & analytics can resume.',
+      stopReason: ytHealth.reason,
+      failedStep: 'YouTube OAuth Verification',
+      failedAt: ytHealth.checkedAt,
+      runId: systemStatus?.runId || null,
+      runUrl: systemStatus?.runUrl || null,
+      ytAuthOk: false,
+      ytAuthError: ytHealth.reason,
+      runningTaskCount: 0,
+      lastSuccessAt: systemStatus?.lastSuccessAt || null,
+    };
+  }
+
+  if (isStaleRunning) {
+    return {
+      indicatorState: 'error',
+      badgeText: 'STOPPED / TIMED OUT',
+      headline: `Run interrupted unexpectedly at "${systemStatus?.currentStep || 'unknown step'}"`,
+      detail: `No heartbeat for ${Math.round(statusAgeMs / 60000)}m (worker process crashed or runner timed out).`,
+      stopReason: `Stalled at step "${systemStatus?.currentStep || 'unknown'}" after ${systemStatus?.startedAt || 'start'}`,
+      failedStep: systemStatus?.currentStep || 'Worker Execution',
+      failedAt: systemStatus?.updatedAt || null,
+      runId: systemStatus?.runId || null,
+      runUrl: systemStatus?.runUrl || null,
+      ytAuthOk: true,
+      ytAuthError: null,
+      runningTaskCount: 0,
+      lastSuccessAt: systemStatus?.lastSuccessAt || null,
+    };
+  }
+
+  const hasNewerRecordedFailure =
+    systemStatus?.state === 'failed' && lastFailedMs > 0 && lastFailedMs >= lastSuccessMs;
+  const hasNewerTaskFailure =
+    latestTask && latestTask.status === 'failed' && latestTaskMs > lastSuccessMs;
+
+  if (hasNewerRecordedFailure || hasNewerTaskFailure) {
+    const exactStep =
+      systemStatus?.failedStep ||
+      latestFailureDetail?.failedStep ||
+      latestTask?.label ||
+      'Autonomous Workflow';
+    const exactReason =
+      systemStatus?.stopReason ||
+      (latestFailureDetail
+        ? `GitHub step "${latestFailureDetail.failedStep}" ended with ${latestFailureDetail.conclusion}`
+        : `Task "${latestTask?.label || 'worker'}" exited with error (exitCode=${latestTask?.exitCode ?? 'non-zero'})`);
+    return {
+      indicatorState: 'error',
+      badgeText: 'STOPPED / ERROR',
+      headline: `Last cycle failed at: ${exactStep}`,
+      detail: exactReason,
+      stopReason: exactReason,
+      failedStep: exactStep,
+      failedAt: systemStatus?.lastFailedAt || latestTask?.finishedAtUtc || null,
+      runId: systemStatus?.runId || latestFailureDetail?.runId || null,
+      runUrl: systemStatus?.runUrl || latestFailureDetail?.htmlUrl || latestTask?.runUrl || null,
+      ytAuthOk: true,
+      ytAuthError: null,
+      runningTaskCount: 0,
+      lastSuccessAt: systemStatus?.lastSuccessAt || null,
+    };
+  }
+
+  if (systemStatus?.state === 'stopped' && !autonomousMasterConfig?.enabled) {
+    return {
+      indicatorState: 'paused',
+      badgeText: 'STOPPED BY USER',
+      headline: '24/7 Autonomous System is currently stopped',
+      detail: systemStatus?.stopReason || 'Paused cleanly by user. Click Start to resume 24/7 automation.',
+      stopReason: systemStatus?.stopReason || 'Manually stopped by user',
+      failedStep: null,
+      failedAt: systemStatus?.finishedAt || null,
+      runId: null,
+      runUrl: null,
+      ytAuthOk: true,
+      ytAuthError: null,
+      runningTaskCount: 0,
+      lastSuccessAt: systemStatus?.lastSuccessAt || null,
+    };
+  }
+
+  if (autonomousMasterConfig?.enabled) {
+    return {
+      indicatorState: 'active',
+      badgeText: '24/7 ACTIVE',
+      headline: `Scheduled daily at ${autonomousMasterConfig.dailyTimeLocal} local + Cloud 18:00 UTC`,
+      detail: systemStatus?.lastSuccessAt
+        ? `Last completed cycle: ${systemStatus.lastSuccessAt.slice(0, 16).replace('T', ' ')} UTC`
+        : 'Ready for next automatic daily run',
+      stopReason: null,
+      failedStep: null,
+      failedAt: null,
+      runId: systemStatus?.runId || null,
+      runUrl: systemStatus?.runUrl || null,
+      ytAuthOk: true,
+      ytAuthError: null,
+      runningTaskCount: 0,
+      lastSuccessAt: systemStatus?.lastSuccessAt || null,
+    };
+  }
+
+  return {
+    indicatorState: 'paused',
+    badgeText: 'PAUSED',
+    headline: '24/7 Autonomous System is paused',
+    detail: systemStatus?.lastSuccessAt
+      ? `Last completed: ${systemStatus.lastSuccessAt.slice(0, 16).replace('T', ' ')} UTC`
+      : 'Click Start 24/7 Full Autonomous System to activate daily runs',
+    stopReason: null,
+    failedStep: null,
+    failedAt: null,
+    runId: null,
+    runUrl: null,
+    ytAuthOk: true,
+    ytAuthError: null,
+    runningTaskCount: 0,
+    lastSuccessAt: systemStatus?.lastSuccessAt || null,
+  };
+}
+
+async function buildMergedDailyActivity() {
+  const [actLog, learning, selfHealLog, cloudJobs] = await Promise.all([
+    loadActivityLog(DATA_ROOT),
+    readOptionalJson('assets/autonomous-learning.json', null),
+    readOptionalJson('assets/self-heal-log.json', []),
+    readOptionalJson('assets/recent-cloud-jobs.json', []),
+  ]);
+
+  const entries = [...(actLog.entries || [])];
+  const existingKeys = new Set(
+    entries.map((e) => `${e.date}|${e.type}|${e.videoId || ''}|${e.title}`)
+  );
+
+  const pushUnique = (item) => {
+    const key = `${item.date}|${item.type}|${item.videoId || ''}|${item.title}`;
+    if (existingKeys.has(key)) return;
+    existingKeys.add(key);
+    entries.push(item);
+  };
+
+  for (const exp of learning?.experiments || []) {
+    const ts = exp.appliedAtUtc || new Date().toISOString();
+    pushUnique({
+      id: `exp_${exp.videoId}_${ts.slice(0, 10)}`,
+      timestamp: ts,
+      date: ts.slice(0, 10),
+      type: 'seo_upgrade',
+      status: 'ok',
+      title: `SEO Upgrade: ${exp.newTitle || exp.videoId}`,
+      summary: `Tags updated (${exp.tagsCount || 0}) | Status: ${exp.status || 'monitoring'}`,
+      videoId: exp.videoId || null,
+      videoUrl: exp.videoId ? `https://youtu.be/${exp.videoId}` : null,
+      runId: null,
+      runUrl: null,
+      durationSec: null,
+      error: null,
+    });
+  }
+
+  for (const job of Array.isArray(cloudJobs) ? cloudJobs : []) {
+    const ts = job.renderedAtUtc || new Date().toISOString();
+    const vidIdMatch = String(job.youtubeUrl || '').match(/(?:youtu\.be\/|v=)([a-zA-Z0-9_-]{5,20})/);
+    const vidId = vidIdMatch ? vidIdMatch[1] : null;
+    pushUnique({
+      id: `job_${job.jobSlug}`,
+      timestamp: ts,
+      date: ts.slice(0, 10),
+      type: job.format === 'short' ? 'upload_short' : 'upload_long',
+      status: 'ok',
+      title: `${job.uploaded ? 'Published' : 'Rendered'} ${job.format === 'short' ? 'Short' : 'Long'}: ${job.title || job.jobSlug}`,
+      summary: `${Math.round(Number(job.durationSeconds || 0))}s | ${job.sizeMB || 0} MB | ${job.clipCount || 1} visual(s)`,
+      videoId: vidId,
+      videoUrl: job.youtubeUrl || null,
+      runId: null,
+      runUrl: null,
+      durationSec: null,
+      error: null,
+    });
+  }
+
+  for (const sh of (Array.isArray(selfHealLog) ? selfHealLog : []).slice(-15)) {
+    const ts = sh.ranAtUtc || sh.timestamp || new Date().toISOString();
+    pushUnique({
+      id: `heal_${ts}`,
+      timestamp: ts,
+      date: ts.slice(0, 10),
+      type: 'self_heal',
+      status: 'ok',
+      title: `Self-Heal Health ${sh.healthScore ?? '-'} / 100`,
+      summary: Array.isArray(sh.actions) ? sh.actions.slice(0, 3).join(' | ') : String(sh.summary || 'Self-heal pass'),
+      videoId: null,
+      videoUrl: null,
+      runId: null,
+      runUrl: null,
+      durationSec: null,
+      error: null,
+    });
+  }
+
+  entries.sort((a, b) => Date.parse(b.timestamp || 0) - Date.parse(a.timestamp || 0));
+  return entries.slice(0, 250);
 }
 
 function getNextPeakPublishUtc() {
@@ -554,6 +866,15 @@ function spawnTrackedTask(label, scriptName, cliArgs) {
       task.progress.stage = 'Complete';
       task.progress.step = 'Finished cleanly';
       task.progress.etaSec = 0;
+    } else if (scriptRelPath === 'autonomous-master.mjs') {
+      const lastLine = task.logs.slice(-3).join(' ').trim() || `Exited with code ${code}`;
+      saveSystemStatus(DATA_ROOT, {
+        state: 'failed',
+        currentStep: task.progress?.stage || 'Autonomous Master',
+        stopReason: lastLine,
+        finishedAt: task.finishedAtUtc,
+        lastFailedAt: task.finishedAtUtc,
+      }).catch(() => {});
     }
   });
   child.on('error', (err) => {
@@ -588,6 +909,9 @@ async function buildOverviewPayload() {
     voiceShortsState,
     autonomousMasterConfig,
     autonomousLearning,
+    systemStatus,
+    dailyActivity,
+    ytHealth,
     ytCreds,
     cloudTasks,
   ] = await Promise.all([
@@ -606,9 +930,27 @@ async function buildOverviewPayload() {
     readOptionalJson('assets/voice-shorts-state.json', { nextSlotIndex: 0, runs: [] }),
     loadAutonomousMasterConfig(),
     readOptionalJson('assets/autonomous-learning.json', null),
+    loadSystemStatus(DATA_ROOT),
+    buildMergedDailyActivity(),
+    probeYouTubeAuthHealth(),
     hasYouTubeCredentials(),
     isCloudEnv() ? fetchGitHubWorkflowRuns() : Promise.resolve([]),
   ]);
+
+  const tasksList = isCloudEnv() ? cloudTasks : [...activeTasks.values()].reverse().map(serializeTask);
+  const latestFailedCloudTask = isCloudEnv()
+    ? tasksList.find((t) => t.status === 'failed')
+    : null;
+  const latestFailureDetail = latestFailedCloudTask
+    ? await fetchGitHubRunFailureDetail(latestFailedCloudTask.id).catch(() => null)
+    : null;
+  const liveSystemHealth = computeLiveSystemHealth({
+    autonomousMasterConfig,
+    systemStatus,
+    tasks: tasksList,
+    ytHealth,
+    latestFailureDetail,
+  });
 
   return {
     generatedAtUtc: new Date().toISOString(),
@@ -634,6 +976,9 @@ async function buildOverviewPayload() {
     voiceShortsState,
     autonomousMasterConfig,
     autonomousLearning,
+    systemStatus,
+    liveSystemHealth,
+    dailyActivity,
     voiceShortsCatalog: { tracks: VOICE_SHORTS_TRACKS, autoVoices: AUTO_VOICE_ROTATION },
     musicLibrarySummary,
     selfHealLog,
@@ -648,7 +993,7 @@ async function buildOverviewPayload() {
       usedVideos: (assetHistory?.videos || []).length,
       usedMusic: (assetHistory?.music || []).length,
     },
-    tasks: isCloudEnv() ? cloudTasks : [...activeTasks.values()].reverse().map(serializeTask),
+    tasks: tasksList,
   };
 }
 
@@ -916,6 +1261,12 @@ export async function handleRequest(req, res) {
         retryThumbnails: body?.retryThumbnails !== false,
         forceReport: true,
       });
+      await appendActivity(DATA_ROOT, {
+        type: 'self_heal',
+        status: 'ok',
+        title: 'Manual Self-Heal Audit Run',
+        summary: (result.entry?.actions || []).slice(0, 4).join(' | ') || 'Self-heal pass completed',
+      }).catch(() => {});
       if (isCloudEnv()) {
         await pushCloudFilesFromDir(DATA_ROOT).catch(() => {});
       }
@@ -928,9 +1279,19 @@ export async function handleRequest(req, res) {
       const outcome = await uploadRemainingThumbnails(DATA_ROOT);
       if (outcome.uploadedNow > 0) {
         await collectChannelSnapshot(DATA_ROOT);
+        await appendActivity(DATA_ROOT, {
+          type: 'thumbnail_upload',
+          status: 'ok',
+          title: `Uploaded ${outcome.uploadedNow} queued custom thumbnail(s)`,
+          summary: `${outcome.remainingCount || 0} remaining in queue`,
+        }).catch(() => {});
       }
       if (isCloudEnv()) {
-        await pushCloudFilesFromDir(DATA_ROOT, ['thumbnail-upload-report.json', 'assets/dashboard-snapshot.json']).catch(() => {});
+        await pushCloudFilesFromDir(DATA_ROOT, [
+          'thumbnail-upload-report.json',
+          'assets/dashboard-snapshot.json',
+          'assets/autonomous-activity.json',
+        ]).catch(() => {});
       }
       sendJson(res, 200, { ok: true, ...outcome });
       return;
@@ -946,12 +1307,20 @@ export async function handleRequest(req, res) {
         status: 'applied',
         cooldownDays: 14,
       });
+      await appendActivity(DATA_ROOT, {
+        type: 'seo_upgrade',
+        status: 'ok',
+        title: `Live Title Updated on YouTube`,
+        summary: updated.title,
+        videoId: updated.videoId,
+      }).catch(() => {});
       await collectChannelSnapshot(DATA_ROOT);
       if (isCloudEnv()) {
         await pushCloudFilesFromDir(DATA_ROOT, [
           'assets/applied-actions.json',
           'assets/reports/weekly-latest.json',
           'assets/dashboard-snapshot.json',
+          'assets/autonomous-activity.json',
         ]).catch(() => {});
       }
       const overview = await buildOverviewPayload();
@@ -1370,8 +1739,126 @@ export async function handleRequest(req, res) {
             '--duration-long',
             String(nextCfg.longDuration),
           ]);
+      await saveSystemStatus(DATA_ROOT, {
+        state: 'running',
+        source: isCloudEnv() ? 'github-actions' : 'local',
+        cycleMode: 'both',
+        currentStep: isCloudEnv() ? 'Dispatched to GitHub Actions Runner' : 'Starting Local Autonomous Cycle',
+        stepDetail: `1 Short (${nextCfg.shortDuration}s) + 1 Long (${Math.round(nextCfg.longDuration / 60)}m), ${nextCfg.privacy}`,
+        startedAt: new Date().toISOString(),
+        finishedAt: null,
+        failedStep: null,
+        stopReason: null,
+        errorStack: null,
+        runId: null,
+        runUrl: task.runUrl || null,
+      });
+      await appendActivity(DATA_ROOT, {
+        type: 'system_start',
+        status: 'ok',
+        title: 'Started 24/7 Full Autonomous System',
+        summary: `Mode=both | Short=${nextCfg.shortDuration}s | Long=${Math.round(nextCfg.longDuration / 60)}m | Privacy=${nextCfg.privacy}`,
+        runUrl: task.runUrl || null,
+      }).catch(() => {});
+      if (isCloudEnv()) {
+        await pushCloudFilesFromDir(DATA_ROOT, [
+          'assets/autonomous-status.json',
+          'assets/autonomous-activity.json',
+        ]).catch(() => {});
+      }
       const overview = await buildOverviewPayload();
       sendJson(res, 202, { ok: true, task, autonomousMasterConfig: nextCfg, overview });
+      return;
+    }
+
+    if (req.method === 'POST' && pathname === '/api/autonomous/stop') {
+      const body = await readBodyJson(req).catch(() => ({}));
+      const reason = sanitizeText(String(body?.reason || 'Stopped manually by user from dashboard')).trim();
+      let cancelledCount = 0;
+
+      if (isCloudEnv()) {
+        await pullCloudStateToDir(DATA_ROOT).catch(() => {});
+        const runs = await fetchGitHubWorkflowRuns();
+        for (const r of runs) {
+          if (r.status === 'running' && r.id.startsWith('gh-')) {
+            const ok = await cancelGitHubWorkflowRun(r.id.slice(3)).catch(() => false);
+            if (ok) cancelledCount += 1;
+          }
+        }
+      } else {
+        for (const [tid, task] of activeTasks.entries()) {
+          if (task.status === 'running') {
+            const child = activeChildren.get(tid);
+            if (child) {
+              child.kill('SIGTERM');
+              activeChildren.delete(tid);
+            }
+            task.status = 'cancelled';
+            task.finishedAtUtc = new Date().toISOString();
+            task.progress.step = 'Stopped by user';
+            task.progress.etaSec = 0;
+            task.logs.push('[Stopped by user]');
+            cancelledCount += 1;
+          }
+        }
+      }
+
+      const prev = await loadAutonomousMasterConfig();
+      const nextCfg = { ...prev, enabled: false };
+      await disableLegacySchedules();
+      nextCfg.windowsTaskSynced = await syncAutonomousMasterWindowsTask(nextCfg);
+      await saveAutonomousMasterConfig(nextCfg);
+
+      const nowIso = new Date().toISOString();
+      await saveSystemStatus(DATA_ROOT, {
+        state: 'stopped',
+        currentStep: 'Stopped by user',
+        stepDetail: reason,
+        finishedAt: nowIso,
+        failedStep: null,
+        stopReason: reason,
+        errorStack: null,
+      });
+      await appendActivity(DATA_ROOT, {
+        type: 'system_stop',
+        status: 'stopped',
+        title: 'Stopped 24/7 Autonomous System',
+        summary: `${reason}${cancelledCount ? ` (cancelled ${cancelledCount} active job${cancelledCount > 1 ? 's' : ''})` : ''}`,
+      }).catch(() => {});
+      if (isCloudEnv()) {
+        await pushCloudFilesFromDir(DATA_ROOT, [
+          'assets/autonomous-master.json',
+          'assets/autonomous-status.json',
+          'assets/autonomous-activity.json',
+        ]).catch(() => {});
+      }
+      const overview = await buildOverviewPayload();
+      sendJson(res, 200, { ok: true, cancelledCount, autonomousMasterConfig: nextCfg, overview });
+      return;
+    }
+
+    if (req.method === 'GET' && pathname === '/api/activity') {
+      if (isCloudEnv()) await pullCloudStateToDir(DATA_ROOT).catch(() => {});
+      const dateFilter = (reqUrl.searchParams.get('date') || '').trim();
+      const typeFilter = (reqUrl.searchParams.get('type') || '').trim();
+      let entries = await buildMergedDailyActivity();
+      if (dateFilter) entries = entries.filter((e) => e.date === dateFilter);
+      if (typeFilter && typeFilter !== 'all') entries = entries.filter((e) => e.type === typeFilter);
+      const [systemStatus, autonomousMasterConfig, ytHealth, cloudTasks] = await Promise.all([
+        loadSystemStatus(DATA_ROOT),
+        loadAutonomousMasterConfig(),
+        probeYouTubeAuthHealth(),
+        isCloudEnv() ? fetchGitHubWorkflowRuns() : Promise.resolve([]),
+      ]);
+      const tasksList = isCloudEnv() ? cloudTasks : [...activeTasks.values()].reverse().map(serializeTask);
+      const liveSystemHealth = computeLiveSystemHealth({
+        autonomousMasterConfig,
+        systemStatus,
+        tasks: tasksList,
+        ytHealth,
+        latestFailureDetail: null,
+      });
+      sendJson(res, 200, { ok: true, entries, systemStatus, liveSystemHealth });
       return;
     }
 
@@ -1390,6 +1877,8 @@ export async function handleRequest(req, res) {
           'assets/autonomous-learning.json',
           'assets/applied-actions.json',
           'assets/reports/weekly-latest.json',
+          'assets/autonomous-activity.json',
+          'assets/autonomous-status.json',
         ]).catch(() => {});
       }
       const overview = await buildOverviewPayload();

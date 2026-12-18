@@ -53,6 +53,25 @@
       border: 1px solid var(--border); background: rgba(15, 23, 42, 0.9); color: var(--muted);
     }
     .pill.ok { color: #6ee7b7; border-color: rgba(16, 185, 129, 0.35); background: rgba(16, 185, 129, 0.12); }
+    .pill.live { color: #6ee7b7; border-color: rgba(16, 185, 129, 0.55); background: rgba(16, 185, 129, 0.18); box-shadow: 0 0 18px rgba(16, 185, 129, 0.22); }
+    .pill.warn { color: #fcd34d; border-color: rgba(245, 158, 11, 0.45); background: rgba(245, 158, 11, 0.14); }
+    .pill.err { color: #fda4af; border-color: rgba(251, 113, 133, 0.55); background: rgba(251, 113, 133, 0.18); box-shadow: 0 0 18px rgba(251, 113, 133, 0.22); }
+    .dot-pulse { width: 8px; height: 8px; border-radius: 50%; background: currentColor; display: inline-block; flex-shrink: 0; }
+    .pill.live .dot-pulse { animation: pulseDot 1.3s ease-in-out infinite; }
+    @keyframes pulseDot { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.45); opacity: 0.45; } }
+    .btn-danger {
+      background: linear-gradient(135deg, #e11d48, #fb7185); color: #fff; border-color: transparent;
+    }
+    .evidence-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 7px 0; }
+    .ev-chip {
+      font-size: 11px; padding: 2px 8px; border-radius: 7px;
+      background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(148, 163, 184, 0.22); color: #cbd5e1;
+    }
+    .stop-reason-box {
+      margin-top: 10px; padding: 11px 14px; border-radius: 12px;
+      background: rgba(251, 113, 133, 0.13); border: 1px solid rgba(251, 113, 133, 0.45);
+      color: #ffe4e6; font-size: 12px; line-height: 1.5; display: none;
+    }
     .btn {
       border: 1px solid var(--border); background: rgba(30, 41, 59, 0.85); color: var(--text);
       padding: 9px 15px; border-radius: 10px; font-size: 13px; font-weight: 700;
@@ -182,6 +201,7 @@
         </div>
       </div>
       <div class="top-actions">
+        <span id="topSystemIndicator" class="pill warn"><span class="dot-pulse"></span><span>CHECKING...</span></span>
         <span id="pillCloudMode" class="pill" style="display:none;">24/7 Cloud Mode</span>
         <span id="pillYoutube" class="pill">YouTube API</span>
         <span id="pillGemini" class="pill">Gemini AI</span>
@@ -199,6 +219,7 @@
       <button class="tab" data-tab="weekly" onclick="switchTab('weekly', this)">Weekly AI Report</button>
       <button class="tab" data-tab="voice-shorts" onclick="switchTab('voice-shorts', this)">Voice Comfort Shorts</button>
       <button class="tab" data-tab="studio" onclick="switchTab('studio', this)">Automation Studio & Self-Healer</button>
+      <button class="tab" data-tab="activity" onclick="switchTab('activity', this)">Daily Activity Log</button>
     </nav>
 
     <!-- OVERVIEW TAB -->
@@ -212,16 +233,18 @@
               <span id="amStatusBadge" class="badge badge-amber">PAUSED</span>
             </div>
             <p id="amSummaryLine" style="font-size:13px;color:var(--text);line-height:1.5;">
-              Click once and let the system handle everything 24/7: mines live YouTube search keywords, diagnoses why videos aren't ranking, safely upgrades stalled SEO titles &amp; tags (A/B tested), publishes <strong>1 Voice Comfort Short + 1 Long Video every day</strong>, and evolves your ranking strategy every week.
+              Click once and let the system handle everything 24/7: mines live YouTube search keywords, proves exact ranking blockers with live Search + Analytics data, safely upgrades stalled SEO titles &amp; tags (A/B tested), publishes <strong>1 Voice Comfort Short + 1 Long Video every day</strong>, and evolves your ranking strategy every week.
             </p>
-            <div id="amNextPairLine" style="font-size:12px;color:#fde68a;margin-top:6px;font-weight:600;"></div>
+            <div id="amHealthMeta" style="font-size:12px;color:#7dd3fc;margin-top:6px;"></div>
+            <div id="amNextPairLine" style="font-size:12px;color:#fde68a;margin-top:4px;font-weight:600;"></div>
+            <div id="amStopReasonBox" class="stop-reason-box"></div>
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
             <button id="btnStartAutonomous" class="btn btn-primary" style="padding:14px 22px;font-size:14px;box-shadow:0 8px 24px rgba(16,185,129,0.28);" onclick="startAutonomousMasterOnce()">
               Start 24/7 Full Autonomous System (Click Once)
             </button>
             <button id="btnLearnNow" class="btn btn-violet" onclick="runAutonomousLearnNow()">Run Ranking Audit Now</button>
-            <button id="btnPauseAutonomous" class="btn" style="display:none;" onclick="saveAutonomousConfig(false)">Pause</button>
+            <button id="btnStopAutonomous" class="btn btn-danger" style="display:none;padding:12px 18px;" onclick="stopAutonomousMasterNow()">Stop System Now</button>
           </div>
         </div>
       </div>
@@ -697,6 +720,39 @@
         <div id="renderedJobsList" class="grid-2" style="margin-bottom:0;"></div>
       </div>
     </section>
+
+    <!-- DAILY ACTIVITY LOG TAB -->
+    <section id="tab-activity" class="panel">
+      <div class="card">
+        <div class="card-hd">
+          <div>
+            <h2>Daily Autonomous Activity Log (100% Real Executed Actions)</h2>
+            <p style="font-size:12px;color:var(--muted);margin-top:3px;">Every video upload, live YouTube Search ranking audit, SEO title/tag upgrade, keyword scan, self-heal fix, and system start/stop/error recorded with timestamps.</p>
+          </div>
+          <span id="actCountBadge" class="badge badge-cyan">0 Recorded Events</span>
+        </div>
+        <div class="toolbar">
+          <select id="actDateFilter" onchange="loadActivityTab()">
+            <option value="">All Dates</option>
+          </select>
+          <select id="actTypeFilter" onchange="loadActivityTab()">
+            <option value="all">All Event Types</option>
+            <option value="upload_short">Published Shorts</option>
+            <option value="upload_long">Published Long Videos</option>
+            <option value="ranking_audit">Ranking Audits</option>
+            <option value="seo_upgrade">Live SEO Upgrades</option>
+            <option value="keyword_mining">Keyword Mining</option>
+            <option value="self_heal">Self-Heal Passes</option>
+            <option value="thumbnail_upload">Thumbnail Uploads</option>
+            <option value="system_start">System Starts</option>
+            <option value="system_stop">System Stops</option>
+            <option value="error">Failures / Errors</option>
+          </select>
+          <button class="btn btn-sm" onclick="loadActivityTab()">Refresh Log</button>
+        </div>
+        <div id="activityTimelineList">Loading real executed activities...</div>
+      </div>
+    </section>
   </div>
 
   <!-- DEEP DIVE MODAL -->
@@ -747,6 +803,7 @@
     let STATE = null;
     let CHART_DAYS = 30;
     let POLL_TIMER = null;
+    let LAST_OVERVIEW_SYNC_MS = 0;
 
     function esc(s) {
       return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -766,6 +823,7 @@
       document.getElementById('tab-' + id).classList.add('active');
       if (btn) btn.classList.add('active');
       if (id === 'overview') drawDailyChart('dailyChart', (STATE?.snapshot?.dailySeries || []).slice(-CHART_DAYS));
+      if (id === 'activity') renderActivityTab(STATE?.dailyActivity || []);
     }
 
     function syncDurationPreset() {
@@ -874,20 +932,62 @@
 
     function renderAll(data) {
       STATE = data;
-      // 24/7 Autonomous Master Hero & Learning Brain
-      if (data.autonomousMasterConfig) {
-        const acfg = data.autonomousMasterConfig;
-        const amBadge = document.getElementById('amStatusBadge');
-        if (amBadge) {
-          amBadge.textContent = acfg.enabled ? '24/7 AUTONOMOUS BRAIN: ACTIVE' : 'PAUSED';
-          amBadge.className = `badge ${acfg.enabled ? 'badge-emerald' : 'badge-amber'}`;
+      // Topbar & Hero Live System Health / Running / Stopped / Failure Indicator
+      const health = data.liveSystemHealth || null;
+      const acfg = data.autonomousMasterConfig || {};
+      const topInd = document.getElementById('topSystemIndicator');
+      const amBadge = document.getElementById('amStatusBadge');
+      const stopBox = document.getElementById('amStopReasonBox');
+      const healthMeta = document.getElementById('amHealthMeta');
+      const stopBtn = document.getElementById('btnStopAutonomous');
+      const startBtn = document.getElementById('btnStartAutonomous');
+
+      if (health) {
+        if (topInd) {
+          const pillCls =
+            health.indicatorState === 'running' ? 'live'
+            : health.indicatorState === 'error' ? 'err'
+            : health.indicatorState === 'active' ? 'ok'
+            : 'warn';
+          topInd.className = `pill ${pillCls}`;
+          topInd.innerHTML = `<span class="dot-pulse"></span><span>${esc(health.badgeText)}</span>`;
+          topInd.title = health.stopReason || health.headline || '';
         }
-        const pauseBtn = document.getElementById('btnPauseAutonomous');
-        if (pauseBtn) pauseBtn.style.display = acfg.enabled ? 'inline-flex' : 'none';
-        const startBtn = document.getElementById('btnStartAutonomous');
+        if (amBadge) {
+          const bCls =
+            health.indicatorState === 'running' ? 'badge-cyan'
+            : health.indicatorState === 'error' ? 'badge-rose'
+            : health.indicatorState === 'active' ? 'badge-emerald'
+            : 'badge-amber';
+          amBadge.textContent = health.badgeText;
+          amBadge.className = `badge ${bCls}`;
+        }
+        if (healthMeta) {
+          const ytTxt = health.ytAuthOk ? '<span style="color:#6ee7b7;">YouTube Auth OK</span>' : '<span style="color:#fda4af;">YouTube Auth Failed</span>';
+          const lastOkTxt = health.lastSuccessAt ? ` · Last Clean Run: ${esc(health.lastSuccessAt.slice(0, 16).replace('T', ' '))} UTC` : '';
+          healthMeta.innerHTML = `${ytTxt} · <strong>Status:</strong> ${esc(health.headline || '')}${health.detail ? ` — <span style="color:var(--muted);">${esc(health.detail)}</span>` : ''}${lastOkTxt}`;
+        }
+        if (stopBox) {
+          if (health.indicatorState === 'error' || health.stopReason) {
+            stopBox.style.display = 'block';
+            const whenStr = health.failedAt ? ` (${health.failedAt.slice(0, 19).replace('T', ' ')} UTC)` : '';
+            stopBox.innerHTML = `<strong>${health.indicatorState === 'error' ? 'EXACT FAILURE / STOP REASON' : 'STOP REASON'}${esc(whenStr)}:</strong><br>` +
+              `${health.failedStep ? `<span><strong>Failed Step:</strong> ${esc(health.failedStep)}</span> · ` : ''}` +
+              `<span>${esc(health.stopReason || health.detail || 'Check logs')}</span>` +
+              `${health.runUrl ? ` · <a href="${esc(health.runUrl)}" target="_blank" style="color:#7dd3fc;font-weight:700;">Open Exact Run Logs</a>` : ''}`;
+          } else {
+            stopBox.style.display = 'none';
+            stopBox.innerHTML = '';
+          }
+        }
+        if (stopBtn) {
+          stopBtn.style.display = (acfg.enabled || health.indicatorState === 'running') ? 'inline-flex' : 'none';
+        }
         if (startBtn) {
-          startBtn.textContent = acfg.enabled
-            ? '24/7 System Active (Click to Run Extra Cycle Now)'
+          startBtn.textContent = health.indicatorState === 'running'
+            ? 'System Running Live (Queue Extra Cycle)'
+            : acfg.enabled
+            ? '24/7 System Active (Run Extra Cycle Now)'
             : 'Start 24/7 Full Autonomous System (Click Once)';
         }
       }
@@ -906,18 +1006,37 @@
         }
         const diags = al.rankingDiagnostics || [];
         const diagBadge = document.getElementById('amDiagCount');
-        if (diagBadge) diagBadge.textContent = `${diags.length} Checked`;
+        if (diagBadge) diagBadge.textContent = `${diags.length} Audited`;
         const diagBox = document.getElementById('amDiagnosticsList');
         if (diagBox) {
-          diagBox.innerHTML = diags.slice(0, 8).map((d) => `
-            <div class="list-item">
+          diagBox.innerHTML = diags.slice(0, 8).map((d) => {
+            const ev = d.evidence || null;
+            const rankText = ev
+              ? (ev.liveSearchRank ? `Search Rank #${ev.liveSearchRank}/25` : `Not in Top 25 for "${ev.targetQuery}"`)
+              : null;
+            const chipsHtml = ev ? `<div class="evidence-row">
+              <span class="ev-chip" style="color:${ev.liveSearchRank ? '#6ee7b7' : '#fda4af'};">${esc(rankText)}</span>
+              <span class="ev-chip">YT Suggest: ${ev.autocompleteMatchedCount || 0}/${ev.autocompleteCount || 0}</span>
+              <span class="ev-chip">28d: ${fmtNum(ev.views28d)} views (${fmtNum(ev.ytSearchViews28d)} Search, ${fmtNum(ev.shortsViews28d)} Shorts)</span>
+              <span class="ev-chip">Ret: ${ev.avgViewPercentage28d || 0}% (${ev.avgViewDurationSec28d || 0}s)</span>
+              <span class="ev-chip">${ev.tagsCount || 0} tags · ${ev.hashtagsCount || 0} #tags</span>
+              ${ev.competitorMedianViews != null ? `<span class="ev-chip">Top-5 Comp Median: ${fmtNum(ev.competitorMedianViews)} views / ${ev.competitorMedianTags} tags</span>` : ''}
+              ${ev.contentIdClaimed ? '<span class="ev-chip" style="color:#fda4af;border-color:rgba(251,113,133,0.45);">Content ID Claimed</span>' : ''}
+              ${ev.madeForKids ? '<span class="ev-chip" style="color:#fda4af;">Made for Kids</span>' : ''}
+            </div>` : '';
+            const blockersList = Array.isArray(d.blockers) && d.blockers.length
+              ? `<ul style="margin:4px 0 6px 16px;font-size:12px;color:#cbd5e1;line-height:1.45;">${d.blockers.map((b) => `<li>${esc(b)}</li>`).join('')}</ul>`
+              : `<div style="font-size:12px;color:var(--muted);">Blocker: ${esc(d.whyNotRanking)}</div>`;
+            return `<div class="list-item">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;">
-                <strong style="font-size:12px;">${esc(d.title)}</strong>
+                <a href="https://youtu.be/${esc(d.videoId)}" target="_blank" style="font-size:12px;font-weight:700;color:#f8fafc;text-decoration:none;">${esc(d.title)}</a>
                 <span class="badge ${d.autoFixed ? 'badge-emerald' : d.severity === 'high' ? 'badge-rose' : 'badge-amber'}">${d.autoFixed ? 'Auto-Upgraded SEO' : esc(d.severity)}</span>
               </div>
-              <div style="font-size:12px;color:var(--muted);">Why not ranking: ${esc(d.whyNotRanking)}</div>
-              <div style="font-size:11px;color:#6ee7b7;margin-top:3px;">Action: ${esc(d.recommendedFix)}</div>
-            </div>`).join('') || '<div class="vid-meta">No ranking bottlenecks flagged yet. Click "Run Ranking Audit Now".</div>';
+              ${chipsHtml}
+              ${blockersList}
+              <div style="font-size:11px;color:#6ee7b7;margin-top:3px;"><strong>Exact Fix:</strong> ${esc(d.exactFix || d.recommendedFix)}</div>
+            </div>`;
+          }).join('') || '<div class="vid-meta">No ranking bottlenecks flagged yet. Click "Run Ranking Audit Now".</div>';
         }
         const exps = al.experiments || [];
         const expBadge = document.getElementById('amExpCount');
@@ -1225,6 +1344,8 @@
         : '<div class="vid-meta">No rendered jobs found yet.</div>';
 
       renderTasks(data.tasks || []);
+      populateActivityDates(data.dailyActivity || []);
+      renderActivityTab(data.dailyActivity || []);
     }
 
     function renderVideosTable() {
@@ -1328,10 +1449,79 @@
       }
 
       if (runningCount > 0) {
-        if (!POLL_TIMER) POLL_TIMER = setInterval(pollTasks, 1500);
+        if (!POLL_TIMER) POLL_TIMER = setInterval(pollTasks, 2500);
+        if (Date.now() - LAST_OVERVIEW_SYNC_MS > 15000) {
+          LAST_OVERVIEW_SYNC_MS = Date.now();
+          loadOverview();
+        }
       } else if (POLL_TIMER) {
         clearInterval(POLL_TIMER);
         POLL_TIMER = null;
+      }
+    }
+
+    function populateActivityDates(entries) {
+      const sel = document.getElementById('actDateFilter');
+      if (!sel) return;
+      const cur = sel.value;
+      const dates = [...new Set((entries || []).map((e) => e.date).filter(Boolean))].sort().reverse();
+      sel.innerHTML = '<option value="">All Dates</option>' + dates.map((d) => `<option value="${esc(d)}">${esc(d)}</option>`).join('');
+      if (cur && dates.includes(cur)) sel.value = cur;
+    }
+
+    function renderActivityTab(entries) {
+      const box = document.getElementById('activityTimelineList');
+      const badge = document.getElementById('actCountBadge');
+      const dateFilter = document.getElementById('actDateFilter')?.value || '';
+      const typeFilter = document.getElementById('actTypeFilter')?.value || 'all';
+      const filtered = (entries || []).filter((e) =>
+        (!dateFilter || e.date === dateFilter) && (typeFilter === 'all' || e.type === typeFilter)
+      );
+      if (badge) badge.textContent = `${filtered.length} Real Event${filtered.length === 1 ? '' : 's'}`;
+      if (!box) return;
+      if (!filtered.length) {
+        box.innerHTML = '<div class="vid-meta">No real recorded activity matches this filter yet. Run a cycle or ranking audit to record live activity.</div>';
+        return;
+      }
+      box.innerHTML = filtered.map((e) => {
+        const stCls = e.status === 'failed' || e.type === 'error' ? 'badge-rose'
+          : e.status === 'stopped' || e.type === 'system_stop' ? 'badge-amber'
+          : (e.type === 'upload_short' || e.type === 'upload_long' || e.type === 'seo_upgrade') ? 'badge-emerald'
+          : 'badge-cyan';
+        const tsText = String(e.timestamp || '').slice(0, 19).replace('T', ' ');
+        return `<div class="list-item">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:5px;">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:7px;">
+              <span class="badge ${stCls}">${esc(e.type.replace(/_/g, ' '))}</span>
+              <strong style="font-size:13px;">${esc(e.title)}</strong>
+            </div>
+            <span class="vid-meta">${esc(tsText)} UTC${e.durationSec != null ? ` · ${fmtSec(e.durationSec)}` : ''}</span>
+          </div>
+          ${e.summary ? `<div style="font-size:12px;color:#cbd5e1;margin-bottom:6px;">${esc(e.summary)}</div>` : ''}
+          ${e.error ? `<div style="font-size:12px;color:#fda4af;background:rgba(251,113,133,0.12);padding:6px 9px;border-radius:8px;margin-bottom:6px;"><strong>Error:</strong> ${esc(e.error)}</div>` : ''}
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            ${e.videoUrl ? `<a class="btn btn-sm" href="${esc(e.videoUrl)}" target="_blank" style="text-decoration:none;color:#6ee7b7;">Open YouTube Video</a>` : ''}
+            ${e.runUrl ? `<a class="btn btn-sm" href="${esc(e.runUrl)}" target="_blank" style="text-decoration:none;">View Cloud Logs</a>` : ''}
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    async function loadActivityTab() {
+      const dateFilter = document.getElementById('actDateFilter')?.value || '';
+      const typeFilter = document.getElementById('actTypeFilter')?.value || 'all';
+      const qs = new URLSearchParams();
+      if (dateFilter) qs.set('date', dateFilter);
+      if (typeFilter && typeFilter !== 'all') qs.set('type', typeFilter);
+      const r = await fetch(`/api/activity?${qs.toString()}`);
+      const d = await r.json();
+      if (d.ok) {
+        if (STATE) {
+          STATE.liveSystemHealth = d.liveSystemHealth;
+          STATE.systemStatus = d.systemStatus;
+          if (!dateFilter && typeFilter === 'all') STATE.dailyActivity = d.entries;
+        }
+        renderActivityTab(d.entries || []);
       }
     }
 
@@ -1491,6 +1681,29 @@
         toast('24/7 Autonomous System is LIVE! Running keyword research, self-heal, Short + Long builds.');
       } else {
         toast(`Failed: ${res.error}`);
+      }
+    }
+
+    async function stopAutonomousMasterNow() {
+      const btn = document.getElementById('btnStopAutonomous');
+      if (btn) btn.disabled = true;
+      toast('Stopping active runs and disabling 24/7 schedule...');
+      try {
+        const r = await fetch('/api/autonomous/stop', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ reason: 'Stopped manually by user from dashboard' }),
+        });
+        const res = await r.json();
+        if (res.ok) {
+          if (res.overview) renderAll(res.overview);
+          pollTasks();
+          toast(`24/7 Autonomous System stopped (${res.cancelledCount || 0} active job(s) cancelled).`);
+        } else {
+          toast(`Stop failed: ${res.error}`);
+        }
+      } finally {
+        if (btn) btn.disabled = false;
       }
     }
 
@@ -1697,7 +1910,7 @@
 
     function closeModal() { document.getElementById('videoModal').classList.remove('open'); }
 
-    if (location.hash && /^#(overview|audience|videos|weekly|voice-shorts|studio)$/.test(location.hash)) {
+    if (location.hash && /^#(overview|audience|videos|weekly|voice-shorts|studio|activity)$/.test(location.hash)) {
       const tabId = location.hash.slice(1);
       switchTab(tabId, document.querySelector(`[data-tab="${tabId}"]`));
     }
