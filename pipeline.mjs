@@ -27,6 +27,7 @@ function parseArgs(argv) {
     clips: null,
     voiceMode: 'none',
     voiceName: 'Vindemiatrix',
+    platform: 'youtube',
     job: null,
     fromStage: 1,
     toStage: 5,
@@ -47,6 +48,7 @@ function parseArgs(argv) {
     else if (a === '--clips') args.clips = Number(argv[++i]);
     else if (a === '--voice-mode') args.voiceMode = (argv[++i] || 'none').toLowerCase();
     else if (a === '--voice-name') args.voiceName = argv[++i] || 'Vindemiatrix';
+    else if (a === '--platform') args.platform = (argv[++i] || 'youtube').toLowerCase();
     else if (a === '--job') args.job = argv[++i];
     else if (a === '--from-stage') args.fromStage = Number(argv[++i]);
     else if (a === '--to-stage') args.toStage = Number(argv[++i]);
@@ -140,6 +142,7 @@ async function main() {
       voiceMode: args.voiceMode,
       research,
       jobDir,
+      platform: args.platform,
     });
   } else {
     seoPlan = await readJson(path.join(jobDir, '02-seo-plan.json'), 'Stage 2 SEO plan');
@@ -185,7 +188,7 @@ async function main() {
   let renderInfo = null;
   if (args.fromStage <= 5 && args.toStage >= 5) {
     console.log(`[PROGRESS] ${JSON.stringify({ pct: 42, stage: 'Stage 5', step: 'Starting FFmpeg video editor & thumbnail', etaSec: null, detail: `${args.duration}s` })}`);
-    renderInfo = await runStage5Editor({ rootDir, jobDir, seoPlan, visuals, audio, allowReuse: args.allowReuse });
+    renderInfo = await runStage5Editor({ rootDir, jobDir, seoPlan, visuals, audio, allowReuse: args.allowReuse, platform: args.platform });
   } else if (args.toStage >= 6) {
     renderInfo = await readJson(path.join(jobDir, '05-render.json'), 'Stage 5 render');
   }

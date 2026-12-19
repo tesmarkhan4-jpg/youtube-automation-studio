@@ -139,6 +139,8 @@ async function main() {
     FREESOUND_API_KEY: process.env.FREESOUND_API_KEY || '',
     ELEVENLABS_API_KEY: process.env.ELEVENLABS_API_KEY || '',
     ELEVENLABS_VOICE_ID: process.env.ELEVENLABS_VOICE_ID || '',
+    FB_PAGE_ID: process.env.FB_PAGE_ID || '',
+    FB_PAGE_ACCESS_TOKEN: process.env.FB_PAGE_ACCESS_TOKEN || '',
     YOUTUBE_CLIENT_SECRET_JSON: clientSecretJson.trim(),
     YOUTUBE_TOKEN_JSON: tokenJson.trim(),
     STATE_GIST_ID: stateGistId,

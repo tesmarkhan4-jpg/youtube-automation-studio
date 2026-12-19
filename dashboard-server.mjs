@@ -29,6 +29,17 @@ import { getWeeklyCommunityPolls } from './lib/community-polls.mjs';
 import { appendActivity, defaultSystemStatus, saveSystemStatus } from './lib/activity-logger.mjs';
 import { uploadRemainingThumbnails } from './upload-all-thumbnails.mjs';
 import { AUTO_VOICE_ROTATION, VOICE_SHORTS_TRACKS } from './lib/voice-shorts-catalog.mjs';
+import {
+  fetchFacebookPageSnapshot,
+  getFacebookPageSeoBlueprint,
+  hasFacebookCredentials,
+  loadFbConfig,
+  loadFbState,
+  optimizeFacebookPageSeo,
+  runFacebookCommentReplies,
+  saveFbConfig,
+  saveFbState,
+} from './lib/facebook-client.mjs';
 
 dns.setDefaultResultOrder('ipv4first');
 if (typeof net.setDefaultAutoSelectFamily === 'function') {
@@ -1079,6 +1090,8 @@ async function buildOverviewPayload() {
     ytHealth,
     ytCreds,
     cloudTasks,
+    facebookConfig,
+    facebookState,
   ] = await Promise.all([
     readOptionalJson('assets/dashboard-snapshot.json', null),
     readOptionalJson('assets/reports/weekly-latest.json', null),
@@ -1101,6 +1114,8 @@ async function buildOverviewPayload() {
     probeYouTubeAuthHealth(),
     hasYouTubeCredentials(),
     isCloudEnv() ? fetchGitHubWorkflowRuns() : Promise.resolve([]),
+    loadFbConfig(DATA_ROOT),
+    loadFbState(DATA_ROOT),
   ]);
 
   const tasksList = isCloudEnv() ? cloudTasks : [...activeTasks.values()].reverse().map(serializeTask);
@@ -1135,11 +1150,15 @@ async function buildOverviewPayload() {
     },
     apis: {
       youtubeOAuth: ytCreds,
+      facebook: hasFacebookCredentials(),
       gemini: Boolean(process.env.GEMINI_API_KEY),
       pexels: Boolean(process.env.PEXELS_API_KEY),
       pixabay: Boolean(process.env.PIXABAY_API_KEY),
       freesound: Boolean(process.env.FREESOUND_API_KEY),
     },
+    facebookConfig,
+    facebookState,
+    facebookSeoBlueprint: getFacebookPageSeoBlueprint(),
     snapshot,
     weeklyReport,
     communityPolls: getWeeklyCommunityPolls(snapshot),
@@ -2072,6 +2091,111 @@ export async function handleRequest(req, res) {
         ...result,
         overview,
       });
+      return;
+    }
+
+    if (req.method === 'POST' && pathname === '/api/facebook/config') {
+      const body = await readBodyJson(req).catch(() => ({}));
+      if (isCloudEnv()) await pullCloudStateToDir(DATA_ROOT).catch(() => {});
+      const patch = {};
+      if (typeof body.enabled === 'boolean') patch.enabled = body.enabled;
+      if (body.voiceName) patch.voiceName = String(body.voiceName);
+      if (body.duration != null) patch.duration = Math.max(20, Math.min(58, Number(body.duration) || 48));
+      if (body.clips != null) patch.clips = Math.max(1, Math.min(6, Number(body.clips) || 5));
+      if (typeof body.autoReplyComments === 'boolean') patch.autoReplyComments = body.autoReplyComments;
+      const facebookConfig = await saveFbConfig(DATA_ROOT, patch);
+      if (isCloudEnv()) {
+        await pushCloudFilesFromDir(DATA_ROOT, ['assets/fb-config.json']).catch(() => {});
+      }
+      const overview = await buildOverviewPayload();
+      sendJson(res, 200, { ok: true, facebookConfig, overview });
+      return;
+    }
+
+    if (req.method === 'POST' && pathname === '/api/facebook/optimize-page') {
+      if (!hasFacebookCredentials()) {
+        sendJson(res, 400, {
+          ok: false,
+          needsCredentials: true,
+          error: 'Add FB_PAGE_ID and FB_PAGE_ACCESS_TOKEN first to optimize your Facebook Page via API.',
+        });
+        return;
+      }
+      if (isCloudEnv()) await pullCloudStateToDir(DATA_ROOT).catch(() => {});
+      const result = await optimizeFacebookPageSeo({ rootDir: DATA_ROOT });
+      if (isCloudEnv()) {
+        await pushCloudFilesFromDir(DATA_ROOT, [
+          'assets/fb-state.json',
+          'assets/autonomous-activity.json',
+        ]).catch(() => {});
+      }
+      const overview = await buildOverviewPayload();
+      sendJson(res, 200, { ...result, overview });
+      return;
+    }
+
+    if (req.method === 'POST' && pathname === '/api/facebook/run-now') {
+      const body = await readBodyJson(req).catch(() => ({}));
+      const topic = sanitizeText(String(body.topic || '')).trim();
+      const duration = Math.max(20, Math.min(58, Number(body.duration) || 48));
+      const voice = String(body.voice || 'auto');
+      if (isCloudEnv()) {
+        if (!hasFacebookCredentials()) {
+          sendJson(res, 400, {
+            ok: false,
+            needsCredentials: true,
+            error: 'Add FB_PAGE_ID and FB_PAGE_ACCESS_TOKEN secrets first to auto-publish Facebook Reels.',
+          });
+          return;
+        }
+        const task = await dispatchGitHubWorkflow(
+          'facebook-reels-daily.yml',
+          { action: 'publish-reel', topic, duration: String(duration), voice },
+          `FB Reel (US/UK): ${topic || 'Daily English Healing Reel'}`
+        );
+        sendJson(res, 200, { ok: true, task: serializeTask(task) });
+        return;
+      }
+      const args = ['--run-now', '--duration', String(duration), '--voice', voice];
+      if (topic) args.push('--topic', topic);
+      const task = startScriptTask('fb-reels-autopilot.mjs', args, `FB Reel (US/UK): ${topic || 'Daily English Healing Reel'}`);
+      sendJson(res, 200, { ok: true, task: serializeTask(task) });
+      return;
+    }
+
+    if (req.method === 'POST' && pathname === '/api/facebook/reply-comments') {
+      if (!hasFacebookCredentials()) {
+        sendJson(res, 400, {
+          ok: false,
+          needsCredentials: true,
+          error: 'Add FB_PAGE_ID and FB_PAGE_ACCESS_TOKEN first to auto-reply to Facebook Reel comments.',
+        });
+        return;
+      }
+      if (isCloudEnv()) await pullCloudStateToDir(DATA_ROOT).catch(() => {});
+      const result = await runFacebookCommentReplies({ rootDir: DATA_ROOT, maxReplies: 10 });
+      if (isCloudEnv() && result.repliedCount > 0) {
+        await pushCloudFilesFromDir(DATA_ROOT, [
+          'assets/fb-state.json',
+          'assets/autonomous-activity.json',
+        ]).catch(() => {});
+      }
+      const overview = await buildOverviewPayload();
+      sendJson(res, result.ok ? 200 : 500, { ...result, overview });
+      return;
+    }
+
+    if (req.method === 'POST' && pathname === '/api/facebook/refresh') {
+      if (!hasFacebookCredentials()) {
+        sendJson(res, 200, { ok: true, connected: false, overview: await buildOverviewPayload() });
+        return;
+      }
+      const snap = await fetchFacebookPageSnapshot();
+      const state = await loadFbState(DATA_ROOT);
+      state.pageSnapshot = snap;
+      await saveFbState(DATA_ROOT, state);
+      if (isCloudEnv()) await pushCloudFilesFromDir(DATA_ROOT, ['assets/fb-state.json']).catch(() => {});
+      sendJson(res, 200, { ok: true, connected: snap.connected, overview: await buildOverviewPayload() });
       return;
     }
 
