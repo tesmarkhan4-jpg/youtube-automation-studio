@@ -903,6 +903,159 @@ function spawnTrackedTask(label, scriptName, cliArgs) {
   return task;
 }
 
+function extractVideoId(urlOrId) {
+  const s = String(urlOrId || '').trim();
+  if (!s) return null;
+  if (/^[A-Za-z0-9_-]{11}$/.test(s)) return s;
+  const m = s.match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/video\/)([A-Za-z0-9_-]{11})/);
+  return m ? m[1] : null;
+}
+
+function buildDailyPostedVideos({ snapshot, renderedJobs, dailyActivity, autonomousLearning }) {
+  const liveVideos = Array.isArray(snapshot?.videos) ? snapshot.videos : [];
+  const liveMap = new Map(liveVideos.map((v) => [v.id, v]));
+  const byId = new Map();
+
+  const ensureEntry = (vid) => {
+    if (!byId.has(vid)) {
+      byId.set(vid, {
+        videoId: vid,
+        title: vid,
+        format: 'short',
+        durationSeconds: 0,
+        postedAtUtc: null,
+        date: '',
+        thumbnailUrl: `https://i.ytimg.com/vi/${vid}/hqdefault.jpg`,
+        youtubeUrl: `https://youtu.be/${vid}`,
+        studioEditUrl: `https://studio.youtube.com/video/${vid}/edit`,
+        privacyStatus: 'public',
+        sourceOrigin: 'System Posted',
+        voiceName: null,
+        scriptStyle: null,
+        clipCount: null,
+        slowMotionFactor: null,
+        spokenLines: [],
+        seo: null,
+        topic: null,
+        dayLabel: null,
+        summary: null,
+        runUrl: null,
+        viewsTotal: 0,
+        views28: 0,
+        likesTotal: 0,
+        commentsTotal: 0,
+        watchHoursLife: 0,
+        avgViewPercentage: 0,
+        seoScore: null,
+        pillar: null,
+        inLiveSnapshot: false,
+      });
+    }
+    return byId.get(vid);
+  };
+
+  for (const job of Array.isArray(renderedJobs) ? renderedJobs : []) {
+    if (!job?.uploaded) continue;
+    const vid = extractVideoId(job.youtubeUrl || job.videoUrl);
+    if (!vid) continue;
+    const e = ensureEntry(vid);
+    e.title = job.title || e.title;
+    e.format = job.format === 'long' ? 'long' : 'short';
+    e.durationSeconds = Number(job.durationSeconds || e.durationSeconds || 0);
+    if (job.renderedAtUtc) e.postedAtUtc = job.renderedAtUtc;
+    e.thumbnailUrl = `https://i.ytimg.com/vi/${vid}/hqdefault.jpg`;
+    e.privacyStatus = job.privacyStatus || e.privacyStatus;
+    e.sourceOrigin = job.sourceOrigin === 'cloud' ? '24/7 Cloud' : 'Local Studio';
+    if (job.voiceName) e.voiceName = job.voiceName;
+    if (job.scriptStyle) e.scriptStyle = job.scriptStyle;
+    if (job.clipCount) e.clipCount = Number(job.clipCount);
+    if (job.slowMotionFactor) e.slowMotionFactor = job.slowMotionFactor;
+    if (Array.isArray(job.spokenLines) && job.spokenLines.length) e.spokenLines = job.spokenLines;
+    if (job.seo) e.seo = job.seo;
+  }
+
+  for (const act of Array.isArray(dailyActivity) ? dailyActivity : []) {
+    if (act?.type !== 'upload_short' && act?.type !== 'upload_long') continue;
+    const vid = extractVideoId(act.videoId || act.videoUrl);
+    if (!vid) continue;
+    const e = ensureEntry(vid);
+    if (act.title && (!e.title || e.title === vid)) e.title = act.title;
+    if (!e.format || e.format === 'short') {
+      e.format = act.type === 'upload_long' ? 'long' : 'short';
+    }
+    if (act.timestamp && (!e.postedAtUtc || Date.parse(act.timestamp) > Date.parse(e.postedAtUtc))) {
+      e.postedAtUtc = act.timestamp;
+    }
+    if (act.summary) e.summary = act.summary;
+    if (act.runUrl) e.runUrl = act.runUrl;
+    if (e.sourceOrigin === 'System Posted') {
+      e.sourceOrigin = act.runUrl ? '24/7 Cloud' : 'System Posted';
+    }
+  }
+
+  for (const h of Array.isArray(autonomousLearning?.publishedTopicHistory) ? autonomousLearning.publishedTopicHistory : []) {
+    const vid = extractVideoId(h?.videoId);
+    if (!vid) continue;
+    const e = ensureEntry(vid);
+    if (h.format === 'long' || h.format === 'short') e.format = h.format;
+    if (h.topic) e.topic = h.topic;
+    if (h.dayLabel) e.dayLabel = h.dayLabel;
+    if (h.publishedAtUtc && !e.postedAtUtc) e.postedAtUtc = h.publishedAtUtc;
+  }
+
+  for (const v of liveVideos) {
+    if (!v?.id || v.privacyStatus !== 'public') continue;
+    const pubDate = String(v.publishedAt || '').slice(0, 10);
+    if (pubDate < '2026-12-08' && !byId.has(v.id)) continue;
+    const e = ensureEntry(v.id);
+    if (!e.postedAtUtc) {
+      e.postedAtUtc = v.publishedAt && String(v.publishedAt).includes('T')
+        ? v.publishedAt
+        : `${pubDate}T12:00:00.000Z`;
+    }
+    if (e.sourceOrigin === 'System Posted') e.sourceOrigin = 'YouTube Channel';
+  }
+
+  const nowMs = Date.now();
+  const out = [];
+  for (const e of byId.values()) {
+    const live = liveMap.get(e.videoId);
+    const tsMs = Date.parse(e.postedAtUtc || '') || 0;
+    // Skip videos removed from YouTube (e.g. old deleted duplicates) while keeping brand-new uploads (<2h)
+    if (liveMap.size > 0 && !live && tsMs > 0 && nowMs - tsMs > 2 * 3600 * 1000) {
+      continue;
+    }
+
+    if (live) {
+      e.inLiveSnapshot = true;
+      e.title = live.title || e.title;
+      e.durationSeconds = Number(live.durationSeconds || e.durationSeconds || 0);
+      e.format = e.durationSeconds > 0 ? (e.durationSeconds <= 180 ? 'short' : 'long') : e.format;
+      e.thumbnailUrl = live.thumbnailUrl || e.thumbnailUrl;
+      e.privacyStatus = live.privacyStatus || e.privacyStatus;
+      e.viewsTotal = Number(live.viewsTotal || 0);
+      e.views28 = Number(live.views28 || 0);
+      e.likesTotal = Number(live.likesTotal || 0);
+      e.commentsTotal = Number(live.commentsTotal || 0);
+      e.watchHoursLife = Number(live.watchHoursLife || 0);
+      e.avgViewPercentage = Number(live.avgViewPercentage || 0);
+      e.seoScore = live.seoScore != null ? Number(live.seoScore) : null;
+      e.pillar = live.pillar || null;
+      if (!e.postedAtUtc && live.publishedAt) {
+        e.postedAtUtc = String(live.publishedAt).includes('T')
+          ? live.publishedAt
+          : `${String(live.publishedAt).slice(0, 10)}T12:00:00.000Z`;
+      }
+    }
+
+    e.date = e.postedAtUtc ? String(e.postedAtUtc).slice(0, 10) : '';
+    out.push(e);
+  }
+
+  out.sort((a, b) => (Date.parse(b.postedAtUtc || '') || 0) - (Date.parse(a.postedAtUtc || '') || 0));
+  return out;
+}
+
 async function buildOverviewPayload() {
   const [
     snapshot,
@@ -965,6 +1118,13 @@ async function buildOverviewPayload() {
     latestFailureDetail,
   });
 
+  const dailyPostedVideos = buildDailyPostedVideos({
+    snapshot,
+    renderedJobs,
+    dailyActivity,
+    autonomousLearning,
+  });
+
   return {
     generatedAtUtc: new Date().toISOString(),
     runtimeMode: isCloudEnv() ? 'vercel-cloud' : 'local',
@@ -985,6 +1145,7 @@ async function buildOverviewPayload() {
     communityPolls: getWeeklyCommunityPolls(snapshot),
     appliedActions,
     renderedJobs,
+    dailyPostedVideos,
     autopilotConfig,
     voiceAutopilotConfig,
     voiceShortsState,

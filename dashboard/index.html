@@ -335,6 +335,7 @@
 
     <nav class="tabs">
       <button class="tab active" data-tab="overview" onclick="switchTab('overview', this)">Overview &amp; Monetization</button>
+      <button class="tab" data-tab="posted" onclick="switchTab('posted', this)">Daily Posted Videos</button>
       <button class="tab" data-tab="audience" onclick="switchTab('audience', this)">Audience &amp; Geo/Devices</button>
       <button class="tab" data-tab="videos" onclick="switchTab('videos', this)">Videos &amp; Daily Deep-Dive</button>
       <button class="tab" data-tab="weekly" onclick="switchTab('weekly', this)">Weekly AI Report</button>
@@ -441,6 +442,54 @@
           <div id="amTasksMini" style="margin-bottom:12px;"></div>
           <div id="amJournalList" style="max-height:280px;overflow-y:auto;"></div>
         </div>
+      </div>
+    </section>
+
+    <!-- DAILY POSTED VIDEOS TAB -->
+    <section id="tab-posted" class="panel">
+      <div class="grid-4">
+        <div class="card kpi-card kpi-emerald">
+          <div class="kpi-label">Total Auto-Posted Live</div>
+          <div class="kpi-val" id="dpTotalCount">0</div>
+          <div class="kpi-sub"><span id="dpFormatSplit">0 Shorts · 0 Long</span><span class="text-success" style="font-weight:700;">Live on YouTube</span></div>
+        </div>
+        <div class="card kpi-card">
+          <div class="kpi-label">Posted Today</div>
+          <div class="kpi-val" id="dpTodayCount">0</div>
+          <div class="kpi-sub"><span id="dpTodayDate">-</span><span class="text-accent" style="font-weight:700;">Daily Target: 3</span></div>
+        </div>
+        <div class="card kpi-card kpi-violet">
+          <div class="kpi-label">Views on System Videos</div>
+          <div class="kpi-val" id="dpTotalViews">0</div>
+          <div class="kpi-sub"><span id="dpViews28">Last 28d: 0</span><span class="text-violet" style="font-weight:700;">Auto-Tracked</span></div>
+        </div>
+        <div class="card kpi-card kpi-amber">
+          <div class="kpi-label">Likes &amp; Comments</div>
+          <div class="kpi-val" id="dpTotalEngagement">0</div>
+          <div class="kpi-sub"><span id="dpAvgRetention">Avg Retention: 0%</span><span class="text-warning" style="font-weight:700;">Engagement</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd">
+          <div>
+            <h2>Daily Generated &amp; Published Videos (By Date)</h2>
+            <p style="font-size:12px;color:var(--muted);margin-top:3px;">Every Short and Long-Form video generated and published by your automation system, grouped newest-first with live YouTube views, retention, spoken script, and 1-click Studio links.</p>
+          </div>
+          <button class="btn btn-sm" onclick="triggerRefresh()">Sync Live Analytics</button>
+        </div>
+        <div class="toolbar">
+          <input type="text" id="dpSearch" placeholder="Search title, topic, voice, or video ID..." oninput="renderDailyPostedTab()" style="min-width:250px;flex:1;" />
+          <select id="dpDateFilter" onchange="renderDailyPostedTab()">
+            <option value="">All Dates</option>
+          </select>
+          <select id="dpFormatFilter" onchange="renderDailyPostedTab()">
+            <option value="all">All Formats</option>
+            <option value="short">Shorts Only</option>
+            <option value="long">Long-Form Only</option>
+          </select>
+        </div>
+        <div id="dailyPostedFeed">Loading daily posted videos...</div>
       </div>
     </section>
 
@@ -954,6 +1003,7 @@
       if (panel) panel.classList.add('active');
       if (btn) btn.classList.add('active');
       if (id === 'overview') drawDailyChart('dailyChart', (STATE?.snapshot?.dailySeries || []).slice(-CHART_DAYS));
+      if (id === 'posted') renderDailyPostedTab();
       if (id === 'activity') renderActivityTab(STATE?.dailyActivity || []);
     }
 
@@ -1536,8 +1586,153 @@
         : '<div class="vid-meta">No rendered jobs found yet.</div>';
 
       renderTasks(data.tasks || []);
+      populatePostedDates(data.dailyPostedVideos || []);
+      renderDailyPostedTab();
       populateActivityDates(data.dailyActivity || []);
       renderActivityTab(data.dailyActivity || []);
+    }
+
+    function populatePostedDates(items) {
+      const sel = document.getElementById('dpDateFilter');
+      if (!sel) return;
+      const cur = sel.value;
+      const dates = [...new Set((items || []).map((x) => x.date).filter(Boolean))].sort().reverse();
+      sel.innerHTML = '<option value="">All Dates</option>' + dates.map((d) => `<option value="${esc(d)}">${esc(d)}</option>`).join('');
+      if (cur && dates.includes(cur)) sel.value = cur;
+    }
+
+    function fmtDurBadge(sec) {
+      const s = Math.max(0, Math.round(Number(sec || 0)));
+      if (s >= 3600) {
+        const hrs = (s / 3600).toFixed(s % 3600 === 0 ? 0 : 1);
+        return `${hrs}h`;
+      }
+      if (s >= 60) return `${Math.round(s / 60)}m`;
+      return `${s}s`;
+    }
+
+    function renderDailyPostedTab() {
+      const all = STATE?.dailyPostedVideos || [];
+      const todayKey = new Date().toISOString().slice(0, 10);
+
+      const shortsAll = all.filter((v) => v.format === 'short').length;
+      const longsAll = all.filter((v) => v.format === 'long').length;
+      const todayCount = all.filter((v) => v.date === todayKey).length;
+      const totalViews = all.reduce((s, v) => s + Number(v.viewsTotal || 0), 0);
+      const totalViews28 = all.reduce((s, v) => s + Number(v.views28 || 0), 0);
+      const totalLikes = all.reduce((s, v) => s + Number(v.likesTotal || 0), 0);
+      const totalComments = all.reduce((s, v) => s + Number(v.commentsTotal || 0), 0);
+      const retRows = all.filter((v) => Number(v.avgViewPercentage || 0) > 0);
+      const avgRet = retRows.length
+        ? (retRows.reduce((s, v) => s + Number(v.avgViewPercentage || 0), 0) / retRows.length).toFixed(1)
+        : '0';
+
+      const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+      setTxt('dpTotalCount', fmtNum(all.length));
+      setTxt('dpFormatSplit', `${shortsAll} Short${shortsAll === 1 ? '' : 's'} · ${longsAll} Long`);
+      setTxt('dpTodayCount', fmtNum(todayCount));
+      setTxt('dpTodayDate', todayKey);
+      setTxt('dpTotalViews', fmtNum(totalViews));
+      setTxt('dpViews28', `Last 28d: ${fmtNum(totalViews28)}`);
+      setTxt('dpTotalEngagement', `${fmtNum(totalLikes)} / ${fmtNum(totalComments)}`);
+      setTxt('dpAvgRetention', `Avg Retention: ${avgRet}%`);
+
+      const feed = document.getElementById('dailyPostedFeed');
+      if (!feed) return;
+
+      const q = (document.getElementById('dpSearch')?.value || '').trim().toLowerCase();
+      const dateFlt = document.getElementById('dpDateFilter')?.value || '';
+      const fmtFlt = document.getElementById('dpFormatFilter')?.value || 'all';
+
+      const filtered = all.filter((v) => {
+        if (dateFlt && v.date !== dateFlt) return false;
+        if (fmtFlt !== 'all' && v.format !== fmtFlt) return false;
+        if (q) {
+          const hay = `${v.title || ''} ${v.videoId || ''} ${v.topic || ''} ${v.dayLabel || ''} ${v.voiceName || ''} ${v.pillar || ''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (!filtered.length) {
+        feed.innerHTML = '<div class="vid-meta">No posted videos match this filter yet.</div>';
+        return;
+      }
+
+      const groups = new Map();
+      for (const v of filtered) {
+        const key = v.date || 'Unknown Date';
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key).push(v);
+      }
+
+      feed.innerHTML = [...groups.entries()].map(([date, vids]) => {
+        const sCnt = vids.filter((x) => x.format === 'short').length;
+        const lCnt = vids.filter((x) => x.format === 'long').length;
+        const dateLabel = date === todayKey ? `Today (${date})` : date;
+        const cards = vids.map((v) => {
+          const isLong = v.format === 'long';
+          const durTxt = v.durationSeconds ? fmtDurBadge(v.durationSeconds) : '';
+          const timeTxt = v.postedAtUtc ? String(v.postedAtUtc).slice(11, 16) + ' UTC' : '';
+          const lines = Array.isArray(v.spokenLines) ? v.spokenLines : [];
+          const tags = Array.isArray(v.seo?.tags) ? v.seo.tags : [];
+          const hasDetails = lines.length > 0 || tags.length > 0 || Boolean(v.summary);
+          const detailsHtml = hasDetails
+            ? `<details style="margin:8px 0 10px;font-size:12px;color:var(--text-secondary);">
+                <summary class="text-accent" style="cursor:pointer;font-weight:700;">View Script, Summary &amp; SEO Tags</summary>
+                ${v.summary ? `<div class="vid-meta" style="margin-top:6px;">${esc(v.summary)}</div>` : ''}
+                ${lines.length ? `<ul style="margin:8px 0 8px 18px;line-height:1.5;">${lines.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>` : ''}
+                ${tags.length ? `<div class="vid-meta" style="margin-top:6px;"><strong>Tags:</strong> ${esc(tags.join(', '))}</div>` : ''}
+              </details>`
+            : '';
+
+          return `<div class="list-item" style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;background:var(--surface);margin-bottom:10px;">
+            <a href="${esc(v.youtubeUrl)}" target="_blank" style="flex-shrink:0;">
+              <img src="${esc(v.thumbnailUrl)}" alt="" style="width:168px;height:95px;object-fit:cover;border-radius:10px;border:1px solid var(--border-strong);display:block;background:var(--surface-hover);" />
+            </a>
+            <div style="flex:1;min-width:260px;">
+              <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:6px;">
+                <span class="badge ${isLong ? 'badge-violet' : 'badge-cyan'}">${isLong ? 'LONG-FORM' : 'SHORT'}${durTxt ? ' · ' + esc(durTxt) : ''}</span>
+                ${v.voiceName ? `<span class="badge badge-amber">${esc(v.voiceName)}</span>` : ''}
+                <span class="badge badge-emerald">${esc(v.sourceOrigin || 'System Posted')}</span>
+                <span class="badge ${v.privacyStatus === 'public' ? 'badge-emerald' : 'badge-amber'}">${esc(v.privacyStatus || 'public')}</span>
+                ${timeTxt ? `<span class="vid-meta">${esc(timeTxt)}</span>` : ''}
+              </div>
+              <a href="${esc(v.youtubeUrl)}" target="_blank" style="text-decoration:none;">
+                <div class="vid-title" style="font-size:15px;margin-bottom:6px;">${esc(v.title)}</div>
+              </a>
+              <div class="evidence-row" style="margin-bottom:8px;">
+                <span class="ev-chip"><strong>${fmtNum(v.viewsTotal)}</strong> views</span>
+                <span class="ev-chip"><strong>${fmtNum(v.likesTotal)}</strong> likes</span>
+                <span class="ev-chip"><strong>${fmtNum(v.commentsTotal)}</strong> comments</span>
+                ${v.watchHoursLife ? `<span class="ev-chip"><strong>${v.watchHoursLife}</strong> hrs</span>` : ''}
+                ${v.avgViewPercentage ? `<span class="ev-chip"><strong>${v.avgViewPercentage}%</strong> ret</span>` : ''}
+                ${v.seoScore != null ? `<span class="ev-chip">SEO <strong>${v.seoScore}/100</strong></span>` : ''}
+                ${v.clipCount ? `<span class="ev-chip">${v.clipCount} scene(s)</span>` : ''}
+              </div>
+              ${detailsHtml}
+              <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;">
+                <a class="btn btn-sm btn-primary" href="${esc(v.youtubeUrl)}" target="_blank">Watch on YouTube</a>
+                <a class="btn btn-sm" href="${esc(v.studioEditUrl)}" target="_blank">Edit in Studio</a>
+                <button class="btn btn-sm" onclick="openVideoModal('${esc(v.videoId)}')">Daily Deep Dive</button>
+                ${v.runUrl ? `<a class="btn btn-sm" href="${esc(v.runUrl)}" target="_blank">Cloud Logs</a>` : ''}
+              </div>
+            </div>
+          </div>`;
+        }).join('');
+
+        return `<div style="margin-bottom:18px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;background:var(--surface-soft);border:1px solid var(--border);border-radius:10px;margin-bottom:10px;">
+            <strong style="font-size:13px;color:var(--text);">${esc(dateLabel)}</strong>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              ${sCnt ? `<span class="badge badge-cyan">${sCnt} Short${sCnt === 1 ? '' : 's'}</span>` : ''}
+              ${lCnt ? `<span class="badge badge-violet">${lCnt} Long-Form</span>` : ''}
+              <span class="badge badge-emerald">${vids.length} Total</span>
+            </div>
+          </div>
+          ${cards}
+        </div>`;
+      }).join('');
     }
 
     function renderVideosTable() {
@@ -2203,7 +2398,7 @@
 
     function closeModal() { document.getElementById('videoModal').classList.remove('open'); }
 
-    if (location.hash && /^#(overview|audience|videos|weekly|voice-shorts|studio|activity)$/.test(location.hash)) {
+    if (location.hash && /^#(overview|posted|audience|videos|weekly|voice-shorts|studio|activity)$/.test(location.hash)) {
       const tabId = location.hash.slice(1);
       switchTab(tabId, document.querySelector(`[data-tab="${tabId}"]`));
     }
