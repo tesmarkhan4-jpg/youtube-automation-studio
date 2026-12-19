@@ -18,11 +18,11 @@ on:
       duration_short:
         description: Daily Short duration seconds
         required: false
-        default: '24'
+        default: '48'
       duration_long:
         description: Daily Long-Form duration seconds
         required: false
-        default: '1800'
+        default: '3600'
 
 jobs:
   autonomous-growth-cycle:
@@ -91,8 +91,8 @@ jobs:
               only = process.env.SCHEDULE_CRON === '0 19 * * *' ? 'long' : 'short';
             }
             const privacy = process.env.IN_PRIVACY || cfg.privacy || 'public';
-            const shortDur = process.env.IN_DUR_SHORT || String(cfg.shortDuration || 24);
-            const longDur = process.env.IN_DUR_LONG || String(cfg.longDuration || 1800);
+            const shortDur = process.env.IN_DUR_SHORT || String(cfg.shortDuration || 48);
+            const longDur = process.env.IN_DUR_LONG || String(cfg.longDuration || 3600);
 
             const args = [
               'autonomous-master.mjs',
