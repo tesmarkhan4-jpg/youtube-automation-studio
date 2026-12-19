@@ -325,7 +325,6 @@
         <span id="topSystemIndicator" class="pill warn"><span class="dot-pulse"></span><span>CHECKING...</span></span>
         <span id="pillCloudMode" class="pill" style="display:none;">24/7 Cloud Mode</span>
         <span id="pillYoutube" class="pill">YouTube API</span>
-        <span id="pillFacebook" class="pill">Facebook API</span>
         <span id="pillGemini" class="pill">Gemini AI</span>
         <span id="pillPexels" class="pill">Pexels 4K</span>
         <span id="pillPixabay" class="pill">Pixabay</span>
@@ -337,7 +336,7 @@
     <nav class="tabs">
       <button class="tab active" data-tab="overview" onclick="switchTab('overview', this)">Overview &amp; Monetization</button>
       <button class="tab" data-tab="posted" onclick="switchTab('posted', this)">Daily Posted Videos</button>
-      <button class="tab" data-tab="facebook" onclick="switchTab('facebook', this)">Facebook Reels (US/UK)</button>
+      <button class="tab" data-tab="community" onclick="switchTab('community', this)">Community Posts Hub</button>
       <button class="tab" data-tab="audience" onclick="switchTab('audience', this)">Audience &amp; Geo/Devices</button>
       <button class="tab" data-tab="videos" onclick="switchTab('videos', this)">Videos &amp; Daily Deep-Dive</button>
       <button class="tab" data-tab="weekly" onclick="switchTab('weekly', this)">Weekly AI Report</button>
@@ -901,102 +900,69 @@
       </div>
     </section>
 
-    <!-- FACEBOOK REELS (US/UK ENGLISH) TAB -->
-    <section id="tab-facebook" class="panel">
-      <div class="card hero-autopilot" id="fbHeroCard">
+    <!-- YOUTUBE COMMUNITY POSTS HUB TAB -->
+    <section id="tab-community" class="panel">
+      <div class="card hero-voice" id="communityHeroCard">
         <div>
           <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;flex-wrap:wrap;">
-            <h2 style="font-size:19px;font-weight:800;color:var(--text);">24/7 Facebook Reels Engine (English Tier-1: US, UK, CA &amp; AU)</h2>
-            <span id="fbStatusBadge" class="badge badge-amber">SETUP NEEDED</span>
+            <h2 style="font-size:19px;font-weight:800;color:var(--text);">YouTube Community Posts Hub (7-Day Polls &amp; 1080x1080 Quote Cards)</h2>
+            <span class="badge badge-emerald">100% YPP-Safe</span>
           </div>
-          <p id="fbHeroSummary" style="font-size:13.5px;color:var(--text-secondary);line-height:1.55;max-width:980px;">
-            Automatically renders and publishes <strong>2 original 48-second English healing Reels every day</strong> at Tier-1 US &amp; UK peak hours (<strong>18:30 UTC</strong> = 6:30 PM UK / 1:30 PM US East &amp; <strong>01:30 UTC</strong> = 8:30 PM US East / 5:30 PM US West) using native Facebook <strong>Follow</strong> hooks, zero YouTube watermarks, and Meta Graph API.
+          <p style="font-size:13.5px;color:var(--text-secondary);line-height:1.55;max-width:980px;">
+            YouTube's API does not allow bot posting to Community Posts, so our AI prepares your entire <strong>7-day calendar automatically</strong> (Polls, Video Companions with live links, and downloadable <strong>1080x1080 Quiet Heart Healing Quote Cards</strong>). Spend <strong>2 minutes once a week</strong> clicking Copy &rarr; Schedule inside YouTube Studio to reach thousands of non-subscribers on their Home Feed.
           </p>
+          <div id="cmMetaLine" class="vid-meta" style="margin-top:8px;"></div>
         </div>
-        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px;padding-top:14px;border-top:1px solid rgba(2,132,199,0.16);">
-          <button id="btnFbToggle" class="btn btn-primary" style="padding:11px 18px;" onclick="toggleFacebookAutopilot(true)">Enable 2 English Reels/Day</button>
-          <button class="btn btn-violet" onclick="runFacebookReelNow()">Publish 1 Reel Now</button>
-          <button class="btn" onclick="optimizeFacebookPageNow()">Auto-Optimize FB Page SEO</button>
-          <button class="btn" onclick="replyFacebookCommentsNow()">Auto-Reply FB Comments</button>
-          <button id="btnFbPause" class="btn" style="display:none;" onclick="toggleFacebookAutopilot(false)">Pause FB Autopilot</button>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px;padding-top:14px;border-top:1px solid rgba(180,83,9,0.16);">
+          <button id="btnGenCommunityPack" class="btn btn-primary" style="padding:11px 18px;" onclick="generateFreshCommunityPack()">Generate Fresh 7-Day AI Pack</button>
+          <a id="btnOpenYtCommunity" class="btn btn-violet" href="https://www.youtube.com/@quiet-heart-healing/posts" target="_blank">Open YouTube Community (Create Post)</a>
         </div>
       </div>
 
       <div class="grid-4">
-        <div class="card kpi-card">
-          <div class="kpi-label">FB Page Followers</div>
-          <div class="kpi-val" id="fbKpiFollowers">-</div>
-          <div class="kpi-sub"><span id="fbKpiConn">Not Connected</span><span class="text-accent" style="font-weight:700;">Meta Graph API</span></div>
-        </div>
         <div class="card kpi-card kpi-emerald">
-          <div class="kpi-label">Posted English Reels</div>
-          <div class="kpi-val" id="fbKpiReels">0</div>
-          <div class="kpi-sub"><span id="fbKpiLastSeo">SEO Sync: -</span><span class="text-success" style="font-weight:700;">48s Native Follow</span></div>
+          <div class="kpi-label">Posts Ready This Week</div>
+          <div class="kpi-val" id="cmReadyCount">7</div>
+          <div class="kpi-sub"><span>7-Day Calendar</span><span class="text-success" style="font-weight:700;">Auto-Linked</span></div>
         </div>
-        <div class="card kpi-card kpi-violet">
-          <div class="kpi-label">Daily US/UK Peak Slots</div>
-          <div class="kpi-val" style="font-size:24px;">2 / Day</div>
-          <div class="kpi-sub"><span>18:30 &amp; 01:30 UTC</span><span class="text-violet" style="font-weight:700;">GitHub Actions</span></div>
+        <div class="card kpi-card">
+          <div class="kpi-label">Scheduled / Done</div>
+          <div class="kpi-val" id="cmScheduledCount">0</div>
+          <div class="kpi-sub"><span>Saved to Cloud State</span><span class="text-accent" style="font-weight:700;">Zero Repeats</span></div>
         </div>
         <div class="card kpi-card kpi-amber">
-          <div class="kpi-label">High-RPM Markets</div>
-          <div class="kpi-val" style="font-size:24px;">US · UK</div>
-          <div class="kpi-sub"><span>+ Canada &amp; Australia</span><span class="text-warning" style="font-weight:700;">English Only</span></div>
+          <div class="kpi-label">Branded Quote Cards</div>
+          <div class="kpi-val" id="cmQuoteCount">3</div>
+          <div class="kpi-sub"><span>1080x1080 PNG</span><span class="text-warning" style="font-weight:700;">1-Click Download</span></div>
+        </div>
+        <div class="card kpi-card kpi-violet">
+          <div class="kpi-label">Active Funnel Target</div>
+          <div class="kpi-val" style="font-size:22px;">1h Sleep Mix</div>
+          <div class="kpi-sub"><span id="cmFunnelTarget">Latest Long-Form + Short</span><span class="text-violet" style="font-weight:700;">Watch Hours</span></div>
         </div>
       </div>
 
-      <div class="grid-2">
-        <div class="card" id="fbSetupCard">
-          <div class="card-hd">
-            <h2>60-Second Facebook Page Setup &amp; SEO Kit</h2>
-            <span id="fbSetupBadge" class="badge badge-amber">2 Values Needed</span>
-          </div>
-          <p style="font-size:13px;color:var(--text-secondary);margin-bottom:12px;">
-            Meta does not allow API auto-creation of a brand-new Page. Create your Page once at <a href="https://www.facebook.com/pages/create" target="_blank" class="text-accent" style="font-weight:700;">facebook.com/pages/create</a> using your ready branding files, then add <code>FB_PAGE_ID</code> and <code>FB_PAGE_ACCESS_TOKEN</code> so we auto-optimize SEO and publish 2 Reels/day forever.
-          </p>
-          <div id="fbBlueprintBox"></div>
-          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;">
-            <a class="btn btn-sm btn-primary" href="https://www.facebook.com/pages/create" target="_blank">1. Create FB Page</a>
-            <a class="btn btn-sm btn-violet" href="https://developers.facebook.com/apps/" target="_blank">2. Get Free Graph Token</a>
-            <button class="btn btn-sm" onclick="copyFbBlueprint()">Copy All SEO Fields</button>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-hd"><h2>Generate Custom US/UK English FB Reel</h2></div>
-          <div class="form-grid">
-            <div class="field" style="grid-column:span 2;">
-              <label>Emotional Healing Topic (English)</label>
-              <input type="text" id="fbCustomTopic" value="healing words for women hurt by husband betrayal and cheating" />
-            </div>
-            <div class="field">
-              <label>Female Close-Mic Voice</label>
-              <select id="fbVoiceSelect">
-                <option value="auto">Auto-Rotate All 4 Warm Female Voices</option>
-                <option value="Sulafat">Sulafat (Warm Empathetic Sister Voice)</option>
-                <option value="Achernar">Achernar (Whisper-Soft Night Comfort)</option>
-                <option value="Aoede">Aoede (Gentle Soothing Female)</option>
-                <option value="Vindemiatrix">Vindemiatrix (Soft Breath-Paced Female)</option>
-              </select>
-            </div>
-            <div class="field">
-              <label>Reel Duration (seconds)</label>
-              <input type="number" id="fbDurationInput" value="48" min="24" max="58" />
-            </div>
-          </div>
-          <div class="note-box" style="margin-top:14px;margin-bottom:14px;">
-            <strong>Native Facebook Format:</strong> Uses <code>Tap Follow</code> ending hooks (never mentions YouTube Subscribe), 5 unique real Pexels slow-motion clips, warm close-mic captions, and Tier-1 English FB hashtags (<code>#EmotionalHealing #HealingAfterBetrayal #Reels</code>).
-          </div>
-          <button class="btn btn-primary" onclick="runFacebookReelNow(true)">Generate &amp; Publish FB Reel Now</button>
-        </div>
-      </div>
-
-      <div class="card" style="margin-top:16px;">
+      <div class="card">
         <div class="card-hd">
-          <h2>Published Facebook Reels Log (By Date)</h2>
-          <button class="btn btn-sm" onclick="refreshFacebookNow()">Refresh FB Status</button>
+          <div>
+            <h2>Your 7-Day Ready-to-Schedule Community Calendar</h2>
+            <p style="font-size:12px;color:var(--muted);margin-top:3px;">Copy text, download branded 1080x1080 PNG quote cards, schedule in YouTube Studio, then click <strong>Mark Scheduled</strong> to track completion.</p>
+          </div>
         </div>
-        <div id="fbReelsFeed">No Facebook Reels posted yet. Connect your Page to start 2 English Reels/day.</div>
+        <div class="toolbar">
+          <select id="cmTypeFilter" onchange="renderCommunityHubTab()">
+            <option value="all">All Post Types</option>
+            <option value="poll">Polls Only</option>
+            <option value="quote_card">Quote Cards (1080x1080 PNG)</option>
+            <option value="video_companion">Video Companions</option>
+          </select>
+          <select id="cmStatusFilter" onchange="renderCommunityHubTab()">
+            <option value="all">All Status</option>
+            <option value="ready">Pending Only</option>
+            <option value="scheduled">Scheduled / Done</option>
+          </select>
+        </div>
+        <div id="communityHubFeed">Loading 7-day Community Posts Hub...</div>
       </div>
     </section>
 
@@ -1023,8 +989,7 @@
             <option value="keyword_mining">Keyword Mining</option>
             <option value="self_heal">Self-Heal Passes</option>
             <option value="comment_reply">Auto Comment Replies</option>
-            <option value="fb_reel_publish">Facebook Reels Published</option>
-            <option value="fb_seo_upgrade">Facebook Page SEO</option>
+            <option value="community_pack">Community Post Packs</option>
             <option value="thumbnail_upload">Thumbnail Uploads</option>
             <option value="system_start">System Starts</option>
             <option value="system_stop">System Stops</option>
@@ -1107,7 +1072,7 @@
       if (btn) btn.classList.add('active');
       if (id === 'overview') drawDailyChart('dailyChart', (STATE?.snapshot?.dailySeries || []).slice(-CHART_DAYS));
       if (id === 'posted') renderDailyPostedTab();
-      if (id === 'facebook') renderFacebookTab();
+      if (id === 'community') renderCommunityHubTab();
       if (id === 'activity') renderActivityTab(STATE?.dailyActivity || []);
     }
 
@@ -1382,8 +1347,6 @@
           : 'Vercel Cloud Mode';
       }
       document.getElementById('pillYoutube').classList.toggle('ok', Boolean(apis.youtubeOAuth));
-      const fbPill = document.getElementById('pillFacebook');
-      if (fbPill) fbPill.classList.toggle('ok', Boolean(apis.facebook));
       document.getElementById('pillGemini').classList.toggle('ok', Boolean(apis.gemini));
       document.getElementById('pillPexels').classList.toggle('ok', Boolean(apis.pexels));
       document.getElementById('pillPixabay').classList.toggle('ok', Boolean(apis.pixabay));
@@ -1694,7 +1657,7 @@
       renderTasks(data.tasks || []);
       populatePostedDates(data.dailyPostedVideos || []);
       renderDailyPostedTab();
-      renderFacebookTab();
+      renderCommunityHubTab();
       populateActivityDates(data.dailyActivity || []);
       renderActivityTab(data.dailyActivity || []);
     }
@@ -2505,163 +2468,282 @@
 
     function closeModal() { document.getElementById('videoModal').classList.remove('open'); }
 
-    function renderFacebookTab() {
-      const fbCfg = STATE?.facebookConfig || {};
-      const fbState = STATE?.facebookState || {};
-      const bp = STATE?.facebookSeoBlueprint || {};
-      const snap = fbState.pageSnapshot || null;
-      const connected = Boolean(STATE?.apis?.facebook && snap?.connected);
-      const hasCreds = Boolean(STATE?.apis?.facebook);
-
-      const badge = document.getElementById('fbStatusBadge');
-      const toggleBtn = document.getElementById('btnFbToggle');
-      const pauseBtn = document.getElementById('btnFbPause');
-      const setupBadge = document.getElementById('fbSetupBadge');
-      if (badge) {
-        if (!hasCreds) {
-          badge.textContent = 'AWAITING FB TOKEN';
-          badge.className = 'badge badge-amber';
-        } else if (fbCfg.enabled) {
-          badge.textContent = '2 REELS/DAY ACTIVE';
-          badge.className = 'badge badge-emerald';
+    function wrapCanvasLines(ctx, text, maxWidth) {
+      const words = String(text || '').split(/\s+/).filter(Boolean);
+      const lines = [];
+      let line = '';
+      for (const w of words) {
+        const test = line ? line + ' ' + w : w;
+        if (ctx.measureText(test).width > maxWidth && line) {
+          lines.push(line);
+          line = w;
         } else {
-          badge.textContent = 'CONNECTED · PAUSED';
-          badge.className = 'badge badge-cyan';
+          line = test;
         }
       }
-      if (toggleBtn) toggleBtn.style.display = fbCfg.enabled ? 'none' : 'inline-flex';
-      if (pauseBtn) pauseBtn.style.display = fbCfg.enabled ? 'inline-flex' : 'none';
-      if (setupBadge) {
-        setupBadge.textContent = connected ? 'Connected' : '2 Values Needed';
-        setupBadge.className = `badge ${connected ? 'badge-emerald' : 'badge-amber'}`;
-      }
-
-      const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
-      setTxt('fbKpiFollowers', connected ? fmtNum(snap.followersCount) : '-');
-      setTxt('fbKpiConn', connected ? (snap.name || 'Quiet Heart Healing') : (hasCreds ? 'Creds Added (Click Refresh)' : 'Not Connected Yet'));
-      const reels = fbState.postedReels || [];
-      setTxt('fbKpiReels', fmtNum(reels.length));
-      setTxt('fbKpiLastSeo', fbState.lastSeoOptimizedAtUtc ? `SEO: ${fbState.lastSeoOptimizedAtUtc.slice(0, 10)}` : 'SEO Sync: Ready');
-
-      const bpBox = document.getElementById('fbBlueprintBox');
-      if (bpBox && bp.name) {
-        bpBox.innerHTML = `<div class="list-item" style="background:var(--surface);margin-bottom:8px;">
-          <div style="font-size:12px;margin-bottom:4px;"><strong>Page Name:</strong> ${esc(bp.name)}</div>
-          <div style="font-size:12px;margin-bottom:4px;"><strong>Category:</strong> ${esc(bp.category)}</div>
-          <div style="font-size:12px;margin-bottom:4px;"><strong>Logo File:</strong> <code>${esc(bp.logoPath)}</code></div>
-          <div style="font-size:12px;margin-bottom:4px;"><strong>Banner File:</strong> <code>${esc(bp.bannerPath)}</code></div>
-          <div style="font-size:12px;color:var(--text-secondary);"><strong>SEO Bio:</strong> ${esc(bp.about)}</div>
-        </div>`;
-      }
-
-      const feed = document.getElementById('fbReelsFeed');
-      if (feed) {
-        if (!reels.length) {
-          feed.innerHTML = '<div class="vid-meta">No Facebook Reels posted yet. Add FB_PAGE_ID and FB_PAGE_ACCESS_TOKEN, click "Auto-Optimize FB Page SEO", then enable 2 English Reels/Day.</div>';
-        } else {
-          feed.innerHTML = reels.slice(0, 20).map((r) => `
-            <div class="list-item" style="background:var(--surface);">
-              <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
-                <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
-                  <span class="badge ${r.published ? 'badge-emerald' : 'badge-amber'}">${r.published ? 'PUBLISHED' : 'PREVIEW ONLY'}</span>
-                  <span class="badge badge-cyan">${Math.round(Number(r.durationSeconds || 48))}s · ${esc(r.voiceName || 'Sulafat')}</span>
-                  <strong style="font-size:13px;color:var(--text);">${esc(r.title || r.dayLabel)}</strong>
-                </div>
-                <span class="vid-meta">${esc(String(r.postedAtUtc || '').slice(0, 16).replace('T', ' '))} UTC</span>
-              </div>
-              <div class="vid-meta" style="margin-bottom:6px;">Target: ${(r.targetCountries || ['US', 'GB', 'CA', 'AU']).join(' · ')} | ${r.clipCount || 5} unique slow-mo clips</div>
-              ${r.reelUrl ? `<a class="btn btn-sm btn-primary" href="${esc(r.reelUrl)}" target="_blank">Open Facebook Reel</a>` : ''}
-            </div>`).join('');
-        }
-      }
+      if (line) lines.push(line);
+      return lines;
     }
 
-    async function copyFbBlueprint() {
-      const bp = STATE?.facebookSeoBlueprint;
-      if (!bp) return;
-      const text = [
-        `Page Name: ${bp.name}`,
-        `Category: ${bp.category}`,
-        `Bio / About: ${bp.about}`,
-        `Website: ${bp.website}`,
-        '',
-        'Description:',
-        bp.description,
-      ].join('\n');
+    function drawQuoteCardCanvas(canvas, post) {
+      if (!canvas) return;
+      const W = 1080, H = 1080;
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext('2d');
+
+      const theme = post.quoteTheme || 'midnight-gold';
+      const bg = ctx.createLinearGradient(0, 0, W, H);
+      if (theme === 'velvet-indigo') {
+        bg.addColorStop(0, '#0c1029');
+        bg.addColorStop(0.55, '#191d42');
+        bg.addColorStop(1, '#251c3c');
+      } else if (theme === 'warm-dusk') {
+        bg.addColorStop(0, '#13182e');
+        bg.addColorStop(0.55, '#22213d');
+        bg.addColorStop(1, '#312334');
+      } else {
+        bg.addColorStop(0, '#070d20');
+        bg.addColorStop(0.55, '#0d1b38');
+        bg.addColorStop(1, '#102542');
+      }
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      // Soft ambient glow + subtle rain light bokeh
+      const glow = ctx.createRadialGradient(W * 0.5, H * 0.24, 20, W * 0.5, H * 0.24, 420);
+      glow.addColorStop(0, 'rgba(251, 191, 36, 0.20)');
+      glow.addColorStop(1, 'rgba(251, 191, 36, 0)');
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, W, H);
+
+      for (let i = 0; i < 18; i++) {
+        const bx = ((i * 197 + 80) % (W - 120)) + 60;
+        const by = ((i * 311 + 110) % (H - 160)) + 80;
+        const br = 4 + (i % 5) * 4;
+        ctx.fillStyle = i % 2 === 0 ? 'rgba(253, 224, 71, 0.09)' : 'rgba(186, 230, 253, 0.08)';
+        ctx.beginPath();
+        ctx.arc(bx, by, br, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Delicate inner frame
+      ctx.strokeStyle = 'rgba(253, 224, 71, 0.34)';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(48, 48, W - 96, H - 96);
+
+      // Crescent Moon emblem at top
+      ctx.save();
+      ctx.fillStyle = '#fcd34d';
+      ctx.beginPath();
+      ctx.arc(W / 2, 185, 48, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = theme === 'velvet-indigo' ? '#131635' : theme === 'warm-dusk' ? '#1a1c35' : '#0a142c';
+      ctx.beginPath();
+      ctx.arc(W / 2 + 18, 175, 40, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Kicker
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#fcd34d';
+      ctx.font = '700 26px "Plus Jakarta Sans", "Segoe UI", sans-serif';
+      ctx.fillText('QUIET HEART HEALING', W / 2, 290);
+
+      // Headline
+      ctx.fillStyle = '#fffaf0';
+      ctx.font = '800 58px "Plus Jakarta Sans", "Segoe UI", sans-serif';
+      const headLines = wrapCanvasLines(ctx, post.quoteHeadline || post.title || 'YOU ARE ENOUGH', W - 200);
+      let y = 395;
+      headLines.slice(0, 3).forEach((l) => {
+        ctx.fillText(l, W / 2, y);
+        y += 72;
+      });
+
+      // Gold divider line
+      ctx.strokeStyle = 'rgba(253, 224, 71, 0.55)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(W / 2 - 70, y + 8);
+      ctx.lineTo(W / 2 + 70, y + 8);
+      ctx.stroke();
+
+      // Body quote
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = '500 34px "Inter", "Segoe UI", sans-serif';
+      const bodyLines = wrapCanvasLines(ctx, post.quoteBody || post.caption || '', W - 220);
+      let by = y + 78;
+      bodyLines.slice(0, 5).forEach((l) => {
+        ctx.fillText(l, W / 2, by);
+        by += 52;
+      });
+
+      // Handle watermark at bottom
+      ctx.fillStyle = 'rgba(186, 230, 253, 0.85)';
+      ctx.font = '600 24px "Inter", "Segoe UI", sans-serif';
+      ctx.fillText((STATE?.communityHub?.channelHandle || '@quiet-heart-healing') + '  |  Evening Comfort', W / 2, H - 98);
+    }
+
+    function downloadQuoteCardPng(postId) {
+      const hub = STATE?.communityHub;
+      const post = (hub?.posts || []).find((p) => p.id === postId);
+      if (!post) return;
+      const canvas = document.createElement('canvas');
+      drawQuoteCardCanvas(canvas, post);
+      const link = document.createElement('a');
+      link.download = `quiet-heart-healing-day${post.day || 1}-${post.id}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      toast('Downloaded 1080x1080 Quote Card PNG!');
+    }
+
+    function renderCommunityHubTab() {
+      const hub = STATE?.communityHub;
+      if (!hub) return;
+      const sum = hub.summary || {};
+      const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+      setTxt('cmReadyCount', fmtNum(sum.readyCount || 0));
+      setTxt('cmScheduledCount', fmtNum(sum.scheduledCount || 0));
+      setTxt('cmQuoteCount', fmtNum(sum.quoteCount || 0));
+      if (hub.latestLong) {
+        setTxt('cmFunnelTarget', hub.latestLong.title.slice(0, 28) + (hub.latestLong.title.length > 28 ? '...' : ''));
+      }
+      const openBtn = document.getElementById('btnOpenYtCommunity');
+      if (openBtn && hub.channelPostsUrl) openBtn.href = hub.channelPostsUrl;
+
+      const metaLine = document.getElementById('cmMetaLine');
+      if (metaLine) {
+        metaLine.textContent = `Planner: ${hub.plannerMode || 'curated'} · ${hub.lastGeneratedAtUtc ? 'Last refreshed: ' + hub.lastGeneratedAtUtc.slice(0, 16).replace('T', ' ') + ' UTC' : 'Initial curated 7-day pack ready'} · Links point directly to your newest uploads.`;
+      }
+
+      const feed = document.getElementById('communityHubFeed');
+      if (!feed) return;
+      const tFlt = document.getElementById('cmTypeFilter')?.value || 'all';
+      const sFlt = document.getElementById('cmStatusFilter')?.value || 'all';
+      const posts = (hub.posts || []).filter((p) => {
+        if (tFlt !== 'all' && p.type !== tFlt) return false;
+        if (sFlt !== 'all' && p.status !== sFlt) return false;
+        return true;
+      });
+
+      if (!posts.length) {
+        feed.innerHTML = '<div class="vid-meta">No community posts match this filter.</div>';
+        return;
+      }
+
+      feed.innerHTML = posts.map((p) => {
+        const isSched = p.status === 'scheduled';
+        const typeBadge = p.type === 'poll'
+          ? '<span class="badge badge-cyan">POLL</span>'
+          : p.type === 'quote_card'
+          ? '<span class="badge badge-amber">1080x1080 QUOTE CARD</span>'
+          : '<span class="badge badge-violet">VIDEO COMPANION</span>';
+        const quotePreviewHtml = p.type === 'quote_card'
+          ? `<div style="flex-shrink:0;text-align:center;">
+              <canvas data-quote-id="${esc(p.id)}" style="width:196px;height:196px;border-radius:12px;border:1px solid var(--border-strong);display:block;box-shadow:var(--shadow-sm);"></canvas>
+              <button class="btn btn-sm btn-primary" style="margin-top:8px;width:196px;" onclick='downloadQuoteCardPng(${JSON.stringify(p.id)})'>Download 1080x1080 PNG</button>
+            </div>`
+          : '';
+        const optionsHtml = p.type === 'poll' && (p.options || []).length
+          ? `<ul style="margin:8px 0 8px 20px;font-size:13px;color:var(--text-secondary);line-height:1.55;">
+              ${p.options.map((o) => `<li>${esc(o)}</li>`).join('')}
+            </ul>`
+          : '';
+        return `<div class="list-item" style="display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start;background:var(--surface);margin-bottom:12px;">
+          ${quotePreviewHtml}
+          <div style="flex:1;min-width:260px;">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+              <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+                <span class="badge badge-emerald">${esc(p.dayLabel)}</span>
+                ${typeBadge}
+                <span class="badge ${isSched ? 'badge-emerald' : 'badge-amber'}">${isSched ? 'SCHEDULED' : 'READY'}</span>
+                <span class="vid-meta">Best Slot: ${esc(p.optimalTimeUtc)}</span>
+              </div>
+            </div>
+            <div class="vid-title" style="font-size:15px;margin-bottom:6px;">${esc(p.title)}</div>
+            <div style="font-size:13px;color:var(--text-secondary);white-space:pre-line;line-height:1.55;">${esc(p.caption)}</div>
+            ${optionsHtml}
+            ${p.firstCommentToPin ? `<div class="note-box" style="margin:10px 0 10px;padding:9px 12px;font-size:12px;"><strong>Pin First Comment:</strong> ${esc(p.firstCommentToPin)}</div>` : ''}
+            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
+              <button class="btn btn-sm btn-primary" onclick='copyCommunityPost(${JSON.stringify(p.id)})'>Copy Post Text</button>
+              ${p.firstCommentToPin ? `<button class="btn btn-sm" onclick='copyCommunityComment(${JSON.stringify(p.id)})'>Copy Pinned Comment</button>` : ''}
+              <a class="btn btn-sm" href="${esc(hub.channelPostsUrl)}" target="_blank">Open YouTube Posts</a>
+              <button class="btn btn-sm ${isSched ? '' : 'btn-violet'}" onclick='markCommunityPost(${JSON.stringify(p.id)}, ${!isSched})'>${isSched ? 'Mark Pending' : 'Mark Scheduled'}</button>
+            </div>
+          </div>
+        </div>`;
+      }).join('');
+
+      posts.filter((p) => p.type === 'quote_card').forEach((p) => {
+        const cvs = feed.querySelector(`canvas[data-quote-id="${CSS.escape(p.id)}"]`);
+        if (cvs) drawQuoteCardCanvas(cvs, p);
+      });
+    }
+
+    async function copyCommunityPost(postId) {
+      const p = (STATE?.communityHub?.posts || []).find((x) => x.id === postId);
+      if (!p) return;
+      const lines = [p.caption];
+      if (p.type === 'poll' && (p.options || []).length) {
+        lines.push('', ...p.options.map((o, i) => `${i + 1}) ${o}`));
+      }
       try {
-        await navigator.clipboard.writeText(text);
-        toast('Copied full Facebook Page SEO kit!');
+        await navigator.clipboard.writeText(lines.join('\n'));
+        toast(p.type === 'quote_card' ? 'Copied caption! Remember to attach the 1080x1080 PNG.' : 'Copied Community Post!');
       } catch {
         toast('Copy failed: highlight and copy manually.');
       }
     }
 
-    async function toggleFacebookAutopilot(enabled) {
-      const r = await fetch('/api/facebook/config', {
+    async function copyCommunityComment(postId) {
+      const p = (STATE?.communityHub?.posts || []).find((x) => x.id === postId);
+      if (!p?.firstCommentToPin) return;
+      try {
+        await navigator.clipboard.writeText(p.firstCommentToPin);
+        toast('Copied pinned first comment with live link!');
+      } catch {
+        toast('Copy failed: highlight and copy manually.');
+      }
+    }
+
+    async function markCommunityPost(postId, scheduled) {
+      const r = await fetch('/api/community/mark', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          enabled,
-          voiceName: document.getElementById('fbVoiceSelect')?.value || 'auto',
-          duration: Number(document.getElementById('fbDurationInput')?.value || 48),
-        }),
+        body: JSON.stringify({ id: postId, scheduled }),
       });
       const res = await r.json().catch(() => ({}));
-      if (r.ok && res.overview) renderAll(res.overview);
-      toast(enabled ? 'Facebook 2 English Reels/Day (18:30 & 01:30 UTC) ENABLED!' : 'Facebook Reels autopilot paused.');
-    }
-
-    async function optimizeFacebookPageNow() {
-      toast('Optimizing Facebook Page SEO metadata...');
-      const r = await fetch('/api/facebook/optimize-page', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
-      const res = await r.json().catch(() => ({}));
-      if (r.ok && res.ok) {
-        if (res.overview) renderAll(res.overview);
-        toast('Facebook Page SEO updated live!');
+      if (r.ok && res.overview) {
+        renderAll(res.overview);
+        toast(scheduled ? 'Marked as Scheduled (saved to Cloud State)!' : 'Moved back to Pending.');
       } else {
-        toast(res.error || 'Add FB_PAGE_ID and FB_PAGE_ACCESS_TOKEN first.');
+        toast(res.error || 'Could not update status.');
       }
     }
 
-    async function runFacebookReelNow(useCustom = false) {
-      const topic = useCustom ? (document.getElementById('fbCustomTopic')?.value || '').trim() : '';
-      const voice = document.getElementById('fbVoiceSelect')?.value || 'auto';
-      const duration = Number(document.getElementById('fbDurationInput')?.value || 48);
-      toast('Starting English Tier-1 Facebook Reel build...');
-      const r = await fetch('/api/facebook/run-now', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ topic, voice, duration }),
-      });
-      const res = await r.json().catch(() => ({}));
-      if (r.ok && res.ok) {
-        pollTasks();
-        toast('Facebook Reel job started! Track live progress in Studio/Logs.');
-      } else {
-        toast(res.error || 'Could not start Facebook Reel.');
+    async function generateFreshCommunityPack() {
+      const btn = document.getElementById('btnGenCommunityPack');
+      if (btn) btn.disabled = true;
+      toast('Generating fresh 7-day AI Community Posts pack...');
+      try {
+        const r = await fetch('/api/community/generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: '{}',
+        });
+        const res = await r.json().catch(() => ({}));
+        if (r.ok && res.overview) {
+          renderAll(res.overview);
+          toast(`Fresh 7-day pack ready (${res.communityHub?.plannerMode || 'AI'})!`);
+        } else {
+          toast(res.error || 'Could not generate pack.');
+        }
+      } finally {
+        if (btn) btn.disabled = false;
       }
     }
 
-    async function replyFacebookCommentsNow() {
-      toast('Checking Facebook Reel comments...');
-      const r = await fetch('/api/facebook/reply-comments', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
-      const res = await r.json().catch(() => ({}));
-      if (r.ok && res.ok) {
-        if (res.overview) renderAll(res.overview);
-        toast(`Checked ${res.checkedComments || 0} FB comments: posted ${res.repliedCount || 0} reply(ies)!`);
-      } else {
-        toast(res.error || 'Add FB_PAGE_ID and FB_PAGE_ACCESS_TOKEN first.');
-      }
-    }
-
-    async function refreshFacebookNow() {
-      const r = await fetch('/api/facebook/refresh', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
-      const res = await r.json().catch(() => ({}));
-      if (res.overview) renderAll(res.overview);
-      toast(res.connected ? 'Facebook Page status refreshed!' : 'Facebook Page not connected yet.');
-    }
-
-    if (location.hash && /^#(overview|posted|facebook|audience|videos|weekly|voice-shorts|studio|activity)$/.test(location.hash)) {
+    if (location.hash && /^#(overview|posted|community|audience|videos|weekly|voice-shorts|studio|activity)$/.test(location.hash)) {
       const tabId = location.hash.slice(1);
       switchTab(tabId, document.querySelector(`[data-tab="${tabId}"]`));
     }

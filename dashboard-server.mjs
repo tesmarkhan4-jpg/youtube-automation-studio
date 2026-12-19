@@ -25,7 +25,13 @@ import { loadAppliedActions, recordResolvedImprovement, recordTitleAction } from
 import { runSelfHeal } from './lib/self-healer.mjs';
 import { runAutonomousLearningCycle } from './lib/strategy-learner.mjs';
 import { runAutoCommentReplies } from './lib/comment-replier.mjs';
-import { getWeeklyCommunityPolls } from './lib/community-polls.mjs';
+import {
+  buildCommunityHubPack,
+  generateFreshCommunityPackWithGemini,
+  getWeeklyCommunityPolls,
+  loadCommunityState,
+  saveCommunityState,
+} from './lib/community-polls.mjs';
 import { appendActivity, defaultSystemStatus, saveSystemStatus } from './lib/activity-logger.mjs';
 import { uploadRemainingThumbnails } from './upload-all-thumbnails.mjs';
 import { AUTO_VOICE_ROTATION, VOICE_SHORTS_TRACKS } from './lib/voice-shorts-catalog.mjs';
@@ -1092,6 +1098,7 @@ async function buildOverviewPayload() {
     cloudTasks,
     facebookConfig,
     facebookState,
+    communityState,
   ] = await Promise.all([
     readOptionalJson('assets/dashboard-snapshot.json', null),
     readOptionalJson('assets/reports/weekly-latest.json', null),
@@ -1116,6 +1123,7 @@ async function buildOverviewPayload() {
     isCloudEnv() ? fetchGitHubWorkflowRuns() : Promise.resolve([]),
     loadFbConfig(DATA_ROOT),
     loadFbState(DATA_ROOT),
+    loadCommunityState(DATA_ROOT),
   ]);
 
   const tasksList = isCloudEnv() ? cloudTasks : [...activeTasks.values()].reverse().map(serializeTask);
@@ -1162,6 +1170,7 @@ async function buildOverviewPayload() {
     snapshot,
     weeklyReport,
     communityPolls: getWeeklyCommunityPolls(snapshot),
+    communityHub: buildCommunityHubPack({ snapshot, dailyPostedVideos, communityState }),
     appliedActions,
     renderedJobs,
     dailyPostedVideos,
@@ -2071,6 +2080,55 @@ export async function handleRequest(req, res) {
         latestFailureDetail: null,
       });
       sendJson(res, 200, { ok: true, entries, systemStatus, liveSystemHealth });
+      return;
+    }
+
+    if (req.method === 'POST' && pathname === '/api/community/generate') {
+      if (isCloudEnv()) await pullCloudStateToDir(DATA_ROOT).catch(() => {});
+      const [snapshot, renderedJobs, dailyActivity, autonomousLearning] = await Promise.all([
+        readOptionalJson('assets/dashboard-snapshot.json', null),
+        listRenderedJobs(),
+        buildMergedDailyActivity(),
+        readOptionalJson('assets/autonomous-learning.json', null),
+      ]);
+      const dailyPostedVideos = buildDailyPostedVideos({ snapshot, renderedJobs, dailyActivity, autonomousLearning });
+      const communityHub = await generateFreshCommunityPackWithGemini({
+        rootDir: DATA_ROOT,
+        snapshot,
+        dailyPostedVideos,
+      });
+      if (isCloudEnv()) {
+        await pushCloudFilesFromDir(DATA_ROOT, [
+          'assets/community-state.json',
+          'assets/autonomous-activity.json',
+        ]).catch(() => {});
+      }
+      const overview = await buildOverviewPayload();
+      sendJson(res, 200, { ok: true, communityHub, overview });
+      return;
+    }
+
+    if (req.method === 'POST' && pathname === '/api/community/mark') {
+      const body = await readBodyJson(req).catch(() => ({}));
+      const postId = String(body.id || '').trim();
+      if (!postId) {
+        sendJson(res, 400, { ok: false, error: 'Missing post id' });
+        return;
+      }
+      if (isCloudEnv()) await pullCloudStateToDir(DATA_ROOT).catch(() => {});
+      const state = await loadCommunityState(DATA_ROOT);
+      state.scheduledIds = state.scheduledIds && typeof state.scheduledIds === 'object' ? state.scheduledIds : {};
+      if (body.scheduled) {
+        state.scheduledIds[postId] = { scheduled: true, atUtc: new Date().toISOString() };
+      } else {
+        delete state.scheduledIds[postId];
+      }
+      await saveCommunityState(DATA_ROOT, state);
+      if (isCloudEnv()) {
+        await pushCloudFilesFromDir(DATA_ROOT, ['assets/community-state.json']).catch(() => {});
+      }
+      const overview = await buildOverviewPayload();
+      sendJson(res, 200, { ok: true, overview });
       return;
     }
 
