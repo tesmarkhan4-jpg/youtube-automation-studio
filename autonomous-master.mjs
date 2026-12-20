@@ -77,7 +77,23 @@ function getNextPeakPublishUtc(offsetHours = 0) {
   return target.toISOString();
 }
 
-function buildPipelineArgs({ rootDir, dateTag, format, topic, duration, clips, voiceMode, voiceName, args, publishAt }) {
+function buildPipelineArgs({
+  rootDir,
+  dateTag,
+  format,
+  topic,
+  duration,
+  clips,
+  voiceMode,
+  voiceName,
+  mood = null,
+  contentFormat = null,
+  captionTheme = null,
+  episodeNumber = null,
+  nextTeaser = null,
+  args,
+  publishAt,
+}) {
   const hhmm = new Date().toISOString().slice(11, 16).replace(':', '');
   const jobSlug = `master-${dateTag}-${hhmm}-${slugify(topic).slice(0, 22)}-${format}`;
   const cliArgs = [
@@ -99,6 +115,11 @@ function buildPipelineArgs({ rootDir, dateTag, format, topic, duration, clips, v
     '--job',
     jobSlug,
   ];
+  if (mood) cliArgs.push('--mood', String(mood));
+  if (contentFormat) cliArgs.push('--content-format', String(contentFormat));
+  if (captionTheme) cliArgs.push('--caption-theme', String(captionTheme));
+  if (episodeNumber) cliArgs.push('--episode-number', String(episodeNumber));
+  if (nextTeaser) cliArgs.push('--next-teaser', String(nextTeaser));
   if (!args.skipUpload) {
     cliArgs.push('--upload', '--post-comment');
     if (args.privacy === 'scheduled') {
@@ -252,9 +273,14 @@ async function main() {
         format: 'short',
         topic: plannedPair.short.topic,
         duration: plannedPair.short.duration,
-        clips: plannedPair.short.clips || 3,
+        clips: plannedPair.short.clips || 6,
         voiceMode: 'guided',
         voiceName: plannedPair.short.voiceName || 'Sulafat',
+        mood: plannedPair.short.audioMood || null,
+        contentFormat: plannedPair.short.contentFormat || null,
+        captionTheme: plannedPair.short.captionTheme || null,
+        episodeNumber: plannedPair.short.episodeNumber || null,
+        nextTeaser: plannedPair.short.nextTeaser || null,
         args,
         publishAt: getNextPeakPublishUtc(0),
       });
@@ -264,6 +290,11 @@ async function main() {
       const shortSeo = await readJsonOptional(path.join(rootDir, 'jobs', shortBuild.jobSlug, '02-seo-plan.json'));
       await recordPublishedTopic(rootDir, {
         format: 'short',
+        contentFormat: plannedPair.short.contentFormat || null,
+        audioMood: plannedPair.short.audioMood || null,
+        captionTheme: plannedPair.short.captionTheme || null,
+        voiceName: plannedPair.short.voiceName || null,
+        episodeNumber: plannedPair.short.episodeNumber || null,
         topic: plannedPair.short.topic,
         dayLabel: plannedPair.short.dayLabel,
         videoId: shortUp?.videoId || null,
@@ -275,7 +306,7 @@ async function main() {
         title: shortUp?.videoId
           ? `Published Short: ${shortSeo?.title || plannedPair.short.dayLabel}`
           : `Rendered Short: ${plannedPair.short.dayLabel}`,
-        summary: `Voice=${plannedPair.short.voiceName}, Duration=${plannedPair.short.duration}s, Privacy=${args.privacy}`,
+        summary: `Format=${plannedPair.short.contentFormat || 'guided'}, Mood=${plannedPair.short.audioMood || 'auto'}, Theme=${plannedPair.short.captionTheme || 'auto'}, Voice=${plannedPair.short.voiceName}, Duration=${plannedPair.short.duration}s`,
         videoId: shortUp?.videoId || null,
         videoUrl: shortUp?.url || null,
         runId,
@@ -287,7 +318,7 @@ async function main() {
       activeStep = 'Daily Long-Form Build & Upload';
       await saveSystemStatus(rootDir, {
         currentStep: activeStep,
-        stepDetail: `${plannedPair.long.dayLabel} (${plannedPair.long.duration}s)`,
+        stepDetail: `${plannedPair.long.dayLabel} (${plannedPair.long.duration}s, ${plannedPair.long.contentFormat || 'sleep-mix'})`,
       });
       console.log(`[PROGRESS] ${JSON.stringify({ pct: 60, stage: 'Daily Long', step: `Building Long Video: ${plannedPair.long.dayLabel}`, etaSec: null, detail: `${plannedPair.long.duration}s` })}`);
       const longBuild = buildPipelineArgs({
@@ -296,9 +327,14 @@ async function main() {
         format: 'long',
         topic: plannedPair.long.topic,
         duration: plannedPair.long.duration,
-        clips: plannedPair.long.clips || 5,
-        voiceMode: 'intro',
-        voiceName: plannedPair.short?.voiceName || 'Sulafat',
+        clips: plannedPair.long.clips || 6,
+        voiceMode: plannedPair.long.voiceMode || 'intro',
+        voiceName: plannedPair.long.voiceName || plannedPair.short?.voiceName || 'Sulafat',
+        mood: plannedPair.long.audioMood || null,
+        contentFormat: plannedPair.long.contentFormat || null,
+        captionTheme: plannedPair.long.captionTheme || null,
+        episodeNumber: plannedPair.long.episodeNumber || null,
+        nextTeaser: plannedPair.long.nextTeaser || null,
         args,
         publishAt: getNextPeakPublishUtc(2),
       });
@@ -308,6 +344,11 @@ async function main() {
       const longSeo = await readJsonOptional(path.join(rootDir, 'jobs', longBuild.jobSlug, '02-seo-plan.json'));
       await recordPublishedTopic(rootDir, {
         format: 'long',
+        contentFormat: plannedPair.long.contentFormat || null,
+        audioMood: plannedPair.long.audioMood || null,
+        captionTheme: plannedPair.long.captionTheme || null,
+        voiceName: plannedPair.long.voiceName || null,
+        episodeNumber: plannedPair.long.episodeNumber || null,
         topic: plannedPair.long.topic,
         dayLabel: plannedPair.long.dayLabel,
         videoId: longUp?.videoId || null,
@@ -319,7 +360,7 @@ async function main() {
         title: longUp?.videoId
           ? `Published Long Video: ${longSeo?.title || plannedPair.long.dayLabel}`
           : `Rendered Long Video: ${plannedPair.long.dayLabel}`,
-        summary: `Duration=${plannedPair.long.duration}s, Privacy=${args.privacy}`,
+        summary: `Format=${plannedPair.long.contentFormat || 'sleep-mix'}, Mood=${plannedPair.long.audioMood || 'auto'}, Duration=${plannedPair.long.duration}s, Privacy=${args.privacy}`,
         videoId: longUp?.videoId || null,
         videoUrl: longUp?.url || null,
         runId,

@@ -20,15 +20,15 @@ on:
       duration:
         description: Target duration seconds
         required: false
-        default: '24'
+        default: '55'
       clips:
-        description: Clip count (1-5)
+        description: Clip count (1-6)
         required: false
-        default: '3'
+        default: '6'
       track:
         description: Rotation track
         required: false
-        default: heartbreak-women
+        default: universal-women-mix
       upload:
         description: Upload to YouTube (true/false)
         required: false
@@ -120,11 +120,11 @@ jobs:
               args = [
                 '--topic', process.env.IN_TOPIC,
                 '--format', 'short',
-                '--duration', process.env.IN_DURATION || String(cfg.duration || 24),
+                '--duration', process.env.IN_DURATION || String(cfg.duration || 55),
                 '--visual-mode', 'multi',
-                '--clips', process.env.IN_CLIPS || String(cfg.clips || 3),
+                '--clips', process.env.IN_CLIPS || String(cfg.clips || 6),
                 '--voice-mode', 'guided',
-                '--voice-name', process.env.IN_VOICE || cfg.voiceName || 'Sulafat',
+                '--voice-name', process.env.IN_VOICE || cfg.voiceName || 'auto',
               ];
               if (process.env.IN_UPLOAD !== 'false') {
                 if (privacy === 'scheduled') {
@@ -139,10 +139,10 @@ jobs:
             } else {
               args = [
                 '--run-today',
-                '--track', process.env.IN_TRACK || cfg.track || 'heartbreak-women',
-                '--voice-name', process.env.IN_VOICE || cfg.voiceName || 'Sulafat',
-                '--duration', process.env.IN_DURATION || String(cfg.duration || 24),
-                '--clips', process.env.IN_CLIPS || String(cfg.clips || 3),
+                '--track', process.env.IN_TRACK || cfg.track || 'universal-women-mix',
+                '--voice-name', process.env.IN_VOICE || cfg.voiceName || 'auto',
+                '--duration', process.env.IN_DURATION || String(cfg.duration || 55),
+                '--clips', process.env.IN_CLIPS || String(cfg.clips || 6),
                 '--privacy', process.env.IN_PRIVACY || cfg.privacy || 'public',
               ];
               if (process.env.IN_UPLOAD !== 'false') args.push('--upload');

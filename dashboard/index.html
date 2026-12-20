@@ -649,8 +649,11 @@
             <input type="text" id="vsDailyTime" value="19:00" placeholder="HH:MM (e.g. 19:00)" />
           </div>
           <div class="field">
-            <label>14-Day Topic Rotation Pool</label>
+            <label>Multi-Format Topic Rotation Pool</label>
             <select id="vsDailyTrack">
+              <option value="universal-women-mix">Universal Mix (Stories + Meditation + All Women + Healing)</option>
+              <option value="story-episodes">Serialized Story Episodes (Ep 1 to 12)</option>
+              <option value="meditation-episodes">Guided Meditation Episodes (Ep 1 to 10)</option>
               <option value="heartbreak-women">Heartbreak &amp; Betrayal Comfort (Women)</option>
               <option value="all-emotional-calm">All Emotional Comfort &amp; Night Calm</option>
             </select>
@@ -680,24 +683,25 @@
         <div class="card">
           <div class="card-hd"><h2>Generate Custom Voice Comfort Short</h2></div>
           <div style="margin-bottom:14px;">
-            <div style="font-size:12px;color:var(--muted);font-weight:600;margin-bottom:7px;">Quick Pain-Point Topics (Click to Fill):</div>
+            <div style="font-size:12px;color:var(--muted);font-weight:600;margin-bottom:7px;">Quick Universal Topics (Click to Fill):</div>
             <div style="display:flex;flex-wrap:wrap;gap:6px;">
-              <button class="btn btn-sm" type="button" onclick="setVoicePreset('healing words for women hurt by husband betrayal and cheating')">Husband Betrayal Comfort</button>
-              <button class="btn btn-sm" type="button" onclick="setVoicePreset('comforting direct talk for divorced women feeling lonely and rebuilding life')">Divorce &amp; Starting Over</button>
-              <button class="btn btn-sm" type="button" onclick="setVoicePreset('calming female voice talking directly to women with overthinking and mental stress at night')">Mental Stress &amp; Overthinking</button>
-              <button class="btn btn-sm" type="button" onclick="setVoicePreset('warm healing voice for women tired from life and carrying heavy stress alone')">Tired From Life (I Am Here)</button>
-              <button class="btn btn-sm" type="button" onclick="setVoicePreset('late night emotional comfort for a wife crying over husband infidelity')">Crying After Infidelity</button>
-              <button class="btn btn-sm" type="button" onclick="setVoicePreset('rebuilding self worth for women after marriage betrayal and lies')">Rebuilding Self-Worth</button>
+              <button class="btn btn-sm" type="button" onclick="setVoicePreset('Episode 1 calming story for women who finally stopped explaining themselves and chose peace')">Story Episode (All Women)</button>
+              <button class="btn btn-sm" type="button" onclick="setVoicePreset('Meditation Episode 1 guided breathing to unclench your jaw drop shoulders and calm anxiety')">Guided Meditation Episode</button>
+              <button class="btn btn-sm" type="button" onclick="setVoicePreset('warm direct words for every woman and girl feeling behind in life and comparing herself')">Universal Women Self-Worth</button>
+              <button class="btn btn-sm" type="button" onclick="setVoicePreset('soothing female voice calming late night overthinking mental stress and anxiety for women')">Burnout &amp; Overthinking</button>
+              <button class="btn btn-sm" type="button" onclick="setVoicePreset('comforting direct talk for divorced women feeling lonely and rebuilding life')">Divorce &amp; Fresh Start</button>
+              <button class="btn btn-sm" type="button" onclick="setVoicePreset('healing words for women hurt by husband betrayal and cheating')">Heartbreak &amp; Betrayal</button>
             </div>
           </div>
           <div class="form-grid">
             <div class="field" style="grid-column:span 2;">
-              <label>Emotional Topic / Pain Point</label>
-              <input type="text" id="vsTopic" value="healing words for women hurt by husband betrayal and cheating" />
+              <label>Emotional Topic / Story / Meditation</label>
+              <input type="text" id="vsTopic" value="Episode 1 calming story for women who finally stopped explaining themselves and chose peace" />
             </div>
             <div class="field">
               <label>Close-Mic Voice Tone</label>
               <select id="vsVoiceName">
+                <option value="auto">Auto-Rotate All 4 Warm Female Voices</option>
                 <option value="Sulafat">Sulafat (Warm Empathetic Female)</option>
                 <option value="Achernar">Achernar (Whisper-Soft Night Calm)</option>
                 <option value="Aoede">Aoede (Gentle Soothing Female)</option>
@@ -707,11 +711,11 @@
             </div>
             <div class="field">
               <label>Target Duration (seconds)</label>
-              <input type="number" id="vsDuration" value="48" min="18" max="58" />
+              <input type="number" id="vsDuration" value="55" min="18" max="58" />
             </div>
             <div class="field">
-              <label>Unique Rainy/Cozy Clips (1 to 5)</label>
-              <input type="number" id="vsClips" value="5" min="1" max="5" />
+              <label>Unique Slow-Mo Clips (1 to 6)</label>
+              <input type="number" id="vsClips" value="6" min="1" max="6" />
             </div>
             <div class="field">
               <label>After Render Finishes</label>
@@ -782,9 +786,9 @@
           <div class="field">
             <label>Daily Videos Scope</label>
             <select id="masterOnly">
-              <option value="both">Full Daily Pair (1-Hour Long + 48s Healing Short)</option>
-              <option value="long">Daily Long-Form Video Only (1-2 Hours)</option>
-              <option value="short">Daily Healing Short Only (45-55 sec)</option>
+              <option value="both">Full Daily Pair (55s Multi-Format Short + Rotating Story/Meditation/1h Long)</option>
+              <option value="long">Daily Long-Form Video Only (Story Ep / Meditation Ep / 1h Mix)</option>
+              <option value="short">Daily Multi-Format Short Only (55s Stories, Meditation &amp; Women Support)</option>
             </select>
           </div>
           <div class="field">
@@ -815,7 +819,7 @@
             </div>
             <div class="field">
               <label>Duration (seconds)</label>
-              <input type="number" id="stDuration" value="48" min="10" max="14400" oninput="updateTimeEstimate()" />
+              <input type="number" id="stDuration" value="55" min="10" max="14400" oninput="updateTimeEstimate()" />
               <div id="stEstimate" class="vid-meta text-accent" style="margin-top:4px;font-weight:600;">Estimated build time: ~2 to 4 minutes</div>
             </div>
             <div class="field">
@@ -827,13 +831,15 @@
             </div>
             <div class="field">
               <label>Unique Clips Count (1 to 8)</label>
-              <input type="number" id="stClips" value="5" min="1" max="8" oninput="updateTimeEstimate()" />
+              <input type="number" id="stClips" value="6" min="1" max="8" oninput="updateTimeEstimate()" />
             </div>
             <div class="field">
               <label>Voiceover Mode (Gemini Human TTS)</label>
               <select id="stVoiceMode">
-                <option value="guided">Guided Human Meditation Voice + Captions (Best for Shorts)</option>
-                <option value="none">Music Only (Instrumental Long-Form)</option>
+                <option value="guided">Guided Human Voice + Captions (Best for 55s Shorts)</option>
+                <option value="episode">Guided Story / Meditation Episode (4-5 Min Full Voice)</option>
+                <option value="intro">90s Spoken Intro + Sleep Mix (1-Hour Long-Form)</option>
+                <option value="none">Music Only (Instrumental)</option>
               </select>
             </div>
             <div class="field">
@@ -1078,10 +1084,10 @@
 
     function syncDurationPreset() {
       const fmt = document.getElementById('stFormat').value;
-      document.getElementById('stDuration').value = fmt === 'long' ? 3600 : 48;
-      document.getElementById('stClips').value = fmt === 'long' ? 6 : 5;
+      document.getElementById('stDuration').value = fmt === 'long' ? 3600 : 55;
+      document.getElementById('stClips').value = fmt === 'long' ? 6 : 6;
       const vm = document.getElementById('stVoiceMode');
-      if (vm) vm.value = fmt === 'short' ? 'guided' : 'none';
+      if (vm) vm.value = fmt === 'short' ? 'guided' : 'intro';
       updateTimeEstimate();
     }
 
@@ -1562,7 +1568,7 @@
         vsBadge.className = `badge ${vcfg.enabled ? 'badge-emerald' : 'badge-amber'}`;
         document.getElementById('btnPauseVoiceAuto').style.display = vcfg.enabled ? 'inline-flex' : 'none';
         document.getElementById('vsDailyTime').value = vcfg.dailyTimeLocal || '19:00';
-        document.getElementById('vsDailyTrack').value = vcfg.track || 'heartbreak-women';
+        document.getElementById('vsDailyTrack').value = vcfg.track || 'universal-women-mix';
         document.getElementById('vsDailyVoice').value = vcfg.voiceName || 'Sulafat';
         document.getElementById('vsDailyPrivacy').value = vcfg.privacy || 'public';
         document.getElementById('vsApSummaryLine').textContent = vcfg.enabled
@@ -2322,8 +2328,8 @@
         dailyTimeLocal: document.getElementById('vsDailyTime').value.trim() || '19:00',
         track: document.getElementById('vsDailyTrack').value,
         voiceName: document.getElementById('vsDailyVoice').value,
-        duration: Number(document.getElementById('vsDuration').value || 48),
-        clips: Number(document.getElementById('vsClips').value || 5),
+        duration: Number(document.getElementById('vsDuration').value || 55),
+        clips: Number(document.getElementById('vsClips').value || 6),
         privacy: document.getElementById('vsDailyPrivacy').value,
       };
       const r = await fetch('/api/voice-shorts/autopilot/config', {
@@ -2341,8 +2347,8 @@
         dailyTimeLocal: document.getElementById('vsDailyTime').value.trim() || '19:00',
         track: document.getElementById('vsDailyTrack').value,
         voiceName: document.getElementById('vsDailyVoice').value,
-        duration: Number(document.getElementById('vsDuration').value || 48),
-        clips: Number(document.getElementById('vsClips').value || 5),
+        duration: Number(document.getElementById('vsDuration').value || 55),
+        clips: Number(document.getElementById('vsClips').value || 6),
         privacy: document.getElementById('vsDailyPrivacy').value,
       };
       toast('Activating Daily Voice Comfort Shorts & building today\'s Short...');
@@ -2363,9 +2369,9 @@
     function loadHeartbreakPreset() {
       document.getElementById('stTopic').value = 'healing words for women hurt by husband betrayal and cheating';
       document.getElementById('stFormat').value = 'short';
-      document.getElementById('stDuration').value = '48';
+      document.getElementById('stDuration').value = '55';
       document.getElementById('stVisualMode').value = 'multi';
-      document.getElementById('stClips').value = '5';
+      document.getElementById('stClips').value = '6';
       document.getElementById('stVoiceMode').value = 'guided';
       document.getElementById('stVoiceName').value = 'Sulafat';
       updateTimeEstimate();

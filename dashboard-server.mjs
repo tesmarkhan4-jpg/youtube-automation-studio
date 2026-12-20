@@ -1585,8 +1585,8 @@ export async function handleRequest(req, res) {
       const visualMode = body?.visualMode === 'seamless-single' ? 'seamless-single' : 'multi';
       const clips = Math.max(1, Math.min(8, Number(body?.clips || (visualMode === 'seamless-single' ? 1 : 3))));
 
-      const voiceMode = body?.voiceMode === 'guided' ? 'guided' : 'none';
-      const voiceName = typeof body?.voiceName === 'string' && body.voiceName ? body.voiceName : 'Vindemiatrix';
+      const voiceMode = ['guided', 'episode', 'intro', 'none'].includes(body?.voiceMode) ? body.voiceMode : 'none';
+      const voiceName = typeof body?.voiceName === 'string' && body.voiceName ? body.voiceName : 'Sulafat';
       const privacy = ['private', 'unlisted', 'public', 'scheduled'].includes(body?.privacy)
         ? body.privacy
         : 'unlisted';
@@ -1757,9 +1757,12 @@ export async function handleRequest(req, res) {
         sendJson(res, 400, { ok: false, error: 'Topic is required' });
         return;
       }
-      const duration = Math.max(18, Math.min(58, Number(body?.duration || 24)));
-      const clips = Math.max(1, Math.min(5, Number(body?.clips || 3)));
-      const voiceName = typeof body?.voiceName === 'string' && body.voiceName ? body.voiceName : 'Sulafat';
+      const duration = Math.max(18, Math.min(58, Number(body?.duration || 55)));
+      const clips = Math.max(1, Math.min(6, Number(body?.clips || 6)));
+      const voiceName = typeof body?.voiceName === 'string' && body.voiceName ? body.voiceName : 'auto';
+      const mood = typeof body?.mood === 'string' && body.mood ? sanitizeText(body.mood).trim() : null;
+      const contentFormat = typeof body?.contentFormat === 'string' && body.contentFormat ? sanitizeText(body.contentFormat).trim() : null;
+      const captionTheme = typeof body?.captionTheme === 'string' && body.captionTheme ? sanitizeText(body.captionTheme).trim() : null;
       const privacy = ['private', 'unlisted', 'public', 'scheduled'].includes(body?.privacy)
         ? body.privacy
         : 'public';
@@ -1798,6 +1801,9 @@ export async function handleRequest(req, res) {
         '--voice-name',
         voiceName,
       ];
+      if (mood) cliArgs.push('--mood', mood);
+      if (contentFormat) cliArgs.push('--content-format', contentFormat);
+      if (captionTheme) cliArgs.push('--caption-theme', captionTheme);
       if (body?.upload) {
         if (privacy === 'scheduled') {
           cliArgs.push('--upload', '--privacy', 'private', '--publish-at', getNextPeakPublishUtc(), '--post-comment');
@@ -1823,7 +1829,7 @@ export async function handleRequest(req, res) {
             ? body.voiceName
             : prev.voiceName,
         duration: body?.duration !== undefined ? Math.max(18, Math.min(58, Number(body.duration))) : prev.duration,
-        clips: body?.clips !== undefined ? Math.max(1, Math.min(5, Number(body.clips))) : prev.clips,
+        clips: body?.clips !== undefined ? Math.max(1, Math.min(6, Number(body.clips))) : prev.clips,
         privacy: ['public', 'scheduled', 'unlisted', 'private'].includes(body?.privacy) ? body.privacy : prev.privacy,
       };
       nextCfg.windowsTaskSynced = await syncVoiceShortsWindowsTask(nextCfg);
@@ -1845,7 +1851,7 @@ export async function handleRequest(req, res) {
             ? body.voiceName
             : prev.voiceName,
         duration: body?.duration !== undefined ? Math.max(18, Math.min(58, Number(body.duration))) : prev.duration,
-        clips: body?.clips !== undefined ? Math.max(1, Math.min(5, Number(body.clips))) : prev.clips,
+        clips: body?.clips !== undefined ? Math.max(1, Math.min(6, Number(body.clips))) : prev.clips,
         privacy: ['public', 'scheduled', 'unlisted', 'private'].includes(body?.privacy) ? body.privacy : prev.privacy,
         lastTriggeredDate: getLocalDateKey(),
         windowsTaskSynced: false,

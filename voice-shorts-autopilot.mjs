@@ -29,10 +29,10 @@ function parseArgs(argv) {
     status: false,
     dryRun: false,
     runToday: false,
-    track: 'heartbreak-women',
-    voiceName: 'Sulafat',
-    duration: 24,
-    clips: 3,
+    track: 'universal-women-mix',
+    voiceName: 'auto',
+    duration: 55,
+    clips: 6,
     upload: false,
     privacy: 'public',
   };
@@ -42,16 +42,16 @@ function parseArgs(argv) {
     if (a === '--status') args.status = true;
     else if (a === '--dry-run') args.dryRun = true;
     else if (a === '--run-today') args.runToday = true;
-    else if (a === '--track') args.track = (argv[++i] || 'heartbreak-women').toLowerCase();
-    else if (a === '--voice-name') args.voiceName = argv[++i] || 'Sulafat';
+    else if (a === '--track') args.track = (argv[++i] || 'universal-women-mix').toLowerCase();
+    else if (a === '--voice-name') args.voiceName = argv[++i] || 'auto';
     else if (a === '--duration') args.duration = Number(argv[++i]);
     else if (a === '--clips') args.clips = Number(argv[++i]);
     else if (a === '--upload') args.upload = true;
     else if (a === '--privacy') args.privacy = (argv[++i] || 'public').toLowerCase();
   }
 
-  args.duration = Math.max(18, Math.min(58, Number.isFinite(args.duration) ? Math.round(args.duration) : 24));
-  args.clips = Math.max(1, Math.min(5, Number.isFinite(args.clips) ? Math.round(args.clips) : 3));
+  args.duration = Math.max(18, Math.min(58, Number.isFinite(args.duration) ? Math.round(args.duration) : 55));
+  args.clips = Math.max(1, Math.min(6, Number.isFinite(args.clips) ? Math.round(args.clips) : 6));
   if (!['public', 'scheduled', 'unlisted', 'private'].includes(args.privacy)) {
     args.privacy = 'public';
   }
@@ -89,7 +89,19 @@ async function saveState(rootDir, state) {
   await fs.rename(tmpPath, statePath);
 }
 
-function buildPipelineCmdArgs({ rootDir, dateTag, topic, voiceName, args, publishAt }) {
+function buildPipelineCmdArgs({
+  rootDir,
+  dateTag,
+  topic,
+  voiceName,
+  contentFormat = null,
+  audioMood = null,
+  captionTheme = null,
+  episodeNumber = null,
+  nextTeaser = null,
+  args,
+  publishAt,
+}) {
   const jobSlug = `voice-short-${dateTag}-${slugify(topic).slice(0, 28)}`;
   const cliArgs = [
     path.join(rootDir, 'pipeline.mjs'),
@@ -110,6 +122,11 @@ function buildPipelineCmdArgs({ rootDir, dateTag, topic, voiceName, args, publis
     '--job',
     jobSlug,
   ];
+  if (audioMood) cliArgs.push('--mood', String(audioMood));
+  if (contentFormat) cliArgs.push('--content-format', String(contentFormat));
+  if (captionTheme) cliArgs.push('--caption-theme', String(captionTheme));
+  if (episodeNumber) cliArgs.push('--episode-number', String(episodeNumber));
+  if (nextTeaser) cliArgs.push('--next-teaser', String(nextTeaser));
   if (args.upload) {
     cliArgs.push('--upload', '--post-comment');
     if (args.privacy === 'scheduled') {
@@ -142,6 +159,11 @@ async function main() {
     dateTag,
     topic: resolved.item.topic,
     voiceName: resolved.resolvedVoice,
+    contentFormat: resolved.contentFormat,
+    audioMood: resolved.audioMood,
+    captionTheme: resolved.captionTheme,
+    episodeNumber: resolved.episodeNumber,
+    nextTeaser: resolved.nextTeaser,
     args,
     publishAt,
   });

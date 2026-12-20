@@ -18,7 +18,7 @@ on:
       duration_short:
         description: Daily Short duration seconds
         required: false
-        default: '48'
+        default: '55'
       duration_long:
         description: Daily Long-Form duration seconds
         required: false
@@ -91,7 +91,7 @@ jobs:
               only = process.env.SCHEDULE_CRON === '0 19 * * *' ? 'long' : 'short';
             }
             const privacy = process.env.IN_PRIVACY || cfg.privacy || 'public';
-            const shortDur = process.env.IN_DUR_SHORT || String(cfg.shortDuration || 48);
+            const shortDur = process.env.IN_DUR_SHORT || String(cfg.shortDuration || 55);
             const longDur = process.env.IN_DUR_LONG || String(cfg.longDuration || 3600);
 
             const args = [

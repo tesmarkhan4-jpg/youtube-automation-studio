@@ -27,6 +27,10 @@ function parseArgs(argv) {
     clips: null,
     voiceMode: 'none',
     voiceName: 'Vindemiatrix',
+    contentFormat: null,
+    captionTheme: null,
+    episodeNumber: null,
+    nextTeaser: null,
     platform: 'youtube',
     job: null,
     fromStage: 1,
@@ -48,6 +52,10 @@ function parseArgs(argv) {
     else if (a === '--clips') args.clips = Number(argv[++i]);
     else if (a === '--voice-mode') args.voiceMode = (argv[++i] || 'none').toLowerCase();
     else if (a === '--voice-name') args.voiceName = argv[++i] || 'Vindemiatrix';
+    else if (a === '--content-format') args.contentFormat = (argv[++i] || '').toLowerCase() || null;
+    else if (a === '--caption-theme') args.captionTheme = (argv[++i] || '').toLowerCase() || null;
+    else if (a === '--episode-number') args.episodeNumber = Number(argv[++i]) || null;
+    else if (a === '--next-teaser') args.nextTeaser = argv[++i] || null;
     else if (a === '--platform') args.platform = (argv[++i] || 'youtube').toLowerCase();
     else if (a === '--job') args.job = argv[++i];
     else if (a === '--from-stage') args.fromStage = Number(argv[++i]);
@@ -140,6 +148,10 @@ async function main() {
       durationSeconds: args.duration,
       mood: args.mood,
       voiceMode: args.voiceMode,
+      contentFormat: args.contentFormat,
+      captionTheme: args.captionTheme,
+      episodeNumber: args.episodeNumber,
+      nextTeaser: args.nextTeaser,
       research,
       jobDir,
       platform: args.platform,
@@ -165,7 +177,15 @@ async function main() {
 
   let audio = null;
   if (args.fromStage <= 4 && args.toStage >= 4) {
-    console.log(`[PROGRESS] ${JSON.stringify({ pct: 34, stage: 'Stage 4', step: args.voiceMode === 'guided' ? 'Generating guided human voice + music bed' : args.voiceMode === 'intro' ? 'Generating soothing spoken intro + sleep music' : 'Mixing & mastering claim-free music', etaSec: null, detail: `${args.duration}s` })}`);
+    const audioStepLabel =
+      args.voiceMode === 'episode'
+        ? 'Generating full narrated Story/Meditation Episode + music'
+        : args.voiceMode === 'guided'
+        ? 'Generating guided human voice + music bed'
+        : args.voiceMode === 'intro'
+        ? 'Generating soothing spoken intro + sleep music'
+        : 'Mixing & mastering claim-free music';
+    console.log(`[PROGRESS] ${JSON.stringify({ pct: 34, stage: 'Stage 4', step: audioStepLabel, etaSec: null, detail: `${args.duration}s` })}`);
     audio = await runStage4Audio({
       rootDir,
       jobDir,
