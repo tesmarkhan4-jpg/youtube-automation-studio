@@ -1273,7 +1273,9 @@
         const ws = al.winningSignals || {};
         const nextLine = document.getElementById('amNextPairLine');
         if (nextLine && al.nextPlannedPair) {
-          nextLine.textContent = `Next Daily Pair: Short (${al.nextPlannedPair.short?.duration || 24}s ${al.nextPlannedPair.short?.voiceName || 'Sulafat'}) "${al.nextPlannedPair.short?.dayLabel || ''}" + Long (30m) "${al.nextPlannedPair.long?.dayLabel || ''}"`;
+          const lSec = Number(al.nextPlannedPair.long?.duration || 3600);
+          const lLabel = lSec >= 3600 ? `${(lSec / 3600).toFixed(lSec % 3600 === 0 ? 0 : 1)}h` : `${(lSec / 60).toFixed(lSec % 60 === 0 ? 0 : 1)}m`;
+          nextLine.textContent = `Next Daily Pair: Short (${al.nextPlannedPair.short?.duration || 42}s ${al.nextPlannedPair.short?.voiceName || 'Sulafat'}) "${al.nextPlannedPair.short?.dayLabel || ''}" + Long (${lLabel}) "${al.nextPlannedPair.long?.dayLabel || ''}"`;
         }
         const sigEl = document.getElementById('amWinningSignals');
         if (sigEl) {
