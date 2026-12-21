@@ -7,6 +7,7 @@ import { spawn } from 'node:child_process';
 import { loadEnv } from './lib/env.mjs';
 import { slugify } from './lib/sanitizer.mjs';
 import { resolveVoiceShortSlot } from './lib/voice-shorts-catalog.mjs';
+import { getNextViralPublishUtc } from './lib/viral-scheduler.mjs';
 
 dns.setDefaultResultOrder('ipv4first');
 if (typeof net.setDefaultAutoSelectFamily === 'function') {
@@ -31,10 +32,10 @@ function parseArgs(argv) {
     runToday: false,
     track: 'universal-women-mix',
     voiceName: 'auto',
-    duration: 55,
-    clips: 6,
+    duration: 42,
+    clips: 5,
     upload: false,
-    privacy: 'public',
+    privacy: 'scheduled',
   };
 
   for (let i = 0; i < argv.length; i++) {
@@ -50,21 +51,16 @@ function parseArgs(argv) {
     else if (a === '--privacy') args.privacy = (argv[++i] || 'public').toLowerCase();
   }
 
-  args.duration = Math.max(18, Math.min(58, Number.isFinite(args.duration) ? Math.round(args.duration) : 55));
-  args.clips = Math.max(1, Math.min(6, Number.isFinite(args.clips) ? Math.round(args.clips) : 6));
+  args.duration = Math.max(18, Math.min(58, Number.isFinite(args.duration) ? Math.round(args.duration) : 42));
+  args.clips = Math.max(1, Math.min(6, Number.isFinite(args.clips) ? Math.round(args.clips) : 5));
   if (!['public', 'scheduled', 'unlisted', 'private'].includes(args.privacy)) {
-    args.privacy = 'public';
+    args.privacy = 'scheduled';
   }
   return args;
 }
 
 function getNextPeakPublishUtc() {
-  const now = new Date();
-  const target = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), 19, 0, 0));
-  if (target.getTime() <= now.getTime() + 30 * 60 * 1000) {
-    target.setUTCDate(target.getUTCDate() + 1);
-  }
-  return target.toISOString();
+  return getNextViralPublishUtc('short').publishAtIso;
 }
 
 async function loadState(rootDir) {

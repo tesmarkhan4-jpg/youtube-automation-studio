@@ -2,9 +2,9 @@ name: 24/7 Autonomous YouTube Master
 
 on:
   schedule:
-    - cron: '0 14 * * *'
-    - cron: '0 19 * * *'
-    - cron: '0 2 * * *'
+    - cron: '15 16 * * *'
+    - cron: '45 23 * * *'
+    - cron: '45 1 * * *'
   workflow_dispatch:
     inputs:
       only:
@@ -14,11 +14,11 @@ on:
       privacy:
         description: Publish privacy (public, scheduled, unlisted, private)
         required: false
-        default: public
+        default: scheduled
       duration_short:
         description: Daily Short duration seconds
         required: false
-        default: '55'
+        default: '42'
       duration_long:
         description: Daily Long-Form duration seconds
         required: false
@@ -88,10 +88,10 @@ jobs:
 
             let only = process.env.IN_ONLY || 'both';
             if (process.env.EVENT_NAME === 'schedule') {
-              only = process.env.SCHEDULE_CRON === '0 19 * * *' ? 'long' : 'short';
+              only = process.env.SCHEDULE_CRON === '45 23 * * *' ? 'long' : 'short';
             }
-            const privacy = process.env.IN_PRIVACY || cfg.privacy || 'public';
-            const shortDur = process.env.IN_DUR_SHORT || String(cfg.shortDuration || 55);
+            const privacy = process.env.IN_PRIVACY || cfg.privacy || 'scheduled';
+            const shortDur = process.env.IN_DUR_SHORT || String(cfg.shortDuration || 42);
             const longDur = process.env.IN_DUR_LONG || String(cfg.longDuration || 3600);
 
             const args = [

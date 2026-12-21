@@ -24,9 +24,9 @@ const BROWSER_CANDIDATES = [
 
 const THEMES = {
   'sleep-glow': {
-    filter: 'brightness(0.86) contrast(1.12) saturate(1.15)',
+    filter: 'brightness(1.02) contrast(1.14) saturate(1.22)',
     overlay:
-      'linear-gradient(96deg, rgba(6,12,34,0.92) 0%, rgba(10,18,46,0.72) 45%, rgba(6,12,34,0.16) 100%), radial-gradient(circle at 80% 25%, rgba(56,189,248,0.14), transparent 55%)',
+      'linear-gradient(96deg, rgba(6,12,34,0.78) 0%, rgba(10,18,46,0.46) 45%, rgba(6,12,34,0.08) 100%), radial-gradient(circle at 80% 25%, rgba(56,189,248,0.22), transparent 58%)',
     accent: '#7dd3fc',
     badgeBg: 'rgba(14, 165, 233, 0.25)',
     badgeBorder: 'rgba(125, 211, 252, 0.72)',
@@ -57,9 +57,9 @@ const THEMES = {
     fontFamily: "'Segoe UI', system-ui, sans-serif",
   },
   'meditation-zen': {
-    filter: 'brightness(0.88) contrast(1.12) saturate(1.16)',
+    filter: 'brightness(1.02) contrast(1.14) saturate(1.22)',
     overlay:
-      'linear-gradient(94deg, rgba(18,12,28,0.90) 0%, rgba(24,16,38,0.62) 48%, rgba(10,8,16,0.14) 100%), radial-gradient(circle at 75% 40%, rgba(251,191,36,0.12), transparent 52%)',
+      'linear-gradient(94deg, rgba(18,12,28,0.76) 0%, rgba(24,16,38,0.44) 48%, rgba(10,8,16,0.08) 100%), radial-gradient(circle at 75% 40%, rgba(251,191,36,0.20), transparent 56%)',
     accent: '#fbbf24',
     badgeBg: 'rgba(251, 191, 36, 0.20)',
     badgeBorder: 'rgba(252, 211, 77, 0.72)',
@@ -79,9 +79,9 @@ const THEMES = {
     fontFamily: "'Segoe UI', system-ui, sans-serif",
   },
   'ocean-serenity': {
-    filter: 'brightness(0.92) contrast(1.15) saturate(1.22)',
+    filter: 'brightness(1.04) contrast(1.16) saturate(1.26)',
     overlay:
-      'linear-gradient(95deg, rgba(4,24,36,0.90) 0%, rgba(6,36,52,0.64) 46%, rgba(4,20,32,0.12) 100%)',
+      'linear-gradient(95deg, rgba(4,24,36,0.76) 0%, rgba(6,36,52,0.44) 46%, rgba(4,20,32,0.08) 100%)',
     accent: '#2dd4bf',
     badgeBg: 'rgba(20, 184, 166, 0.26)',
     badgeBorder: 'rgba(94, 234, 212, 0.78)',
@@ -101,9 +101,9 @@ const THEMES = {
     fontFamily: "'Segoe UI', system-ui, sans-serif",
   },
   'healing-aurora': {
-    filter: 'brightness(0.92) contrast(1.15) saturate(1.22)',
+    filter: 'brightness(1.04) contrast(1.16) saturate(1.26)',
     overlay:
-      'linear-gradient(95deg, rgba(6,18,28,0.90) 0%, rgba(10,28,40,0.62) 46%, rgba(4,12,20,0.12) 100%), radial-gradient(circle at 76% 30%, rgba(52,211,153,0.18), transparent 55%)',
+      'linear-gradient(95deg, rgba(6,18,28,0.76) 0%, rgba(10,28,40,0.44) 46%, rgba(4,12,20,0.08) 100%), radial-gradient(circle at 76% 30%, rgba(52,211,153,0.24), transparent 58%)',
     accent: '#34d399',
     badgeBg: 'rgba(16, 185, 129, 0.24)',
     badgeBorder: 'rgba(110, 231, 183, 0.80)',

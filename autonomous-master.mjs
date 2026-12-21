@@ -11,6 +11,7 @@ import { appendActivity, saveSystemStatus } from './lib/activity-logger.mjs';
 import { collectChannelSnapshot } from './lib/analytics-engine.mjs';
 import { runAutoCommentReplies } from './lib/comment-replier.mjs';
 import { loadAutonomousLearning, recordPublishedTopic, runAutonomousLearningCycle } from './lib/strategy-learner.mjs';
+import { getNextViralPublishUtc } from './lib/viral-scheduler.mjs';
 
 async function readJsonOptional(filePath) {
   try {
@@ -42,7 +43,7 @@ function parseArgs(argv) {
     dryRun: false,
     runCycle: false,
     only: 'both',
-    privacy: 'public',
+    privacy: 'scheduled',
     durationShort: null,
     durationLong: null,
     skipUpload: false,
@@ -67,14 +68,10 @@ function parseArgs(argv) {
   return args;
 }
 
-function getNextPeakPublishUtc(offsetHours = 0) {
-  const now = new Date();
-  const target = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), 19, 0, 0));
-  if (target.getTime() <= now.getTime() + 30 * 60 * 1000) {
-    target.setUTCDate(target.getUTCDate() + 1);
-  }
-  target.setUTCHours(target.getUTCHours() + offsetHours);
-  return target.toISOString();
+function getNextPeakPublishUtc(format = 'short') {
+  const slot = getNextViralPublishUtc(format);
+  console.log(`[Viral Scheduler] Scheduling ${format} for peak window: ${slot.slotLabel} -> ${slot.publishAtIso}`);
+  return slot.publishAtIso;
 }
 
 function buildPipelineArgs({
@@ -282,7 +279,7 @@ async function main() {
         episodeNumber: plannedPair.short.episodeNumber || null,
         nextTeaser: plannedPair.short.nextTeaser || null,
         args,
-        publishAt: getNextPeakPublishUtc(0),
+        publishAt: getNextPeakPublishUtc('short'),
       });
       console.log(`\n>>> [1/2 Short] ${shortBuild.jobSlug}`);
       await runNodeStreaming(shortBuild.cliArgs, rootDir);
@@ -336,7 +333,7 @@ async function main() {
         episodeNumber: plannedPair.long.episodeNumber || null,
         nextTeaser: plannedPair.long.nextTeaser || null,
         args,
-        publishAt: getNextPeakPublishUtc(2),
+        publishAt: getNextPeakPublishUtc('long'),
       });
       console.log(`\n>>> [2/2 Long-Form] ${longBuild.jobSlug}`);
       await runNodeStreaming(longBuild.cliArgs, rootDir);

@@ -672,7 +672,7 @@
             <label>YouTube Auto-Publish Mode</label>
             <select id="vsDailyPrivacy">
               <option value="public">Publish Public Immediately</option>
-              <option value="scheduled">Schedule Peak Evening Release (19:00 UTC)</option>
+              <option value="scheduled">Schedule Peak Viral Slot (US/UK Prime: 17:00 / 00:30 / 02:30 UTC)</option>
               <option value="unlisted">Upload Unlisted (Safe Review)</option>
             </select>
           </div>
@@ -711,17 +711,17 @@
             </div>
             <div class="field">
               <label>Target Duration (seconds)</label>
-              <input type="number" id="vsDuration" value="55" min="18" max="58" />
+              <input type="number" id="vsDuration" value="42" min="18" max="58" />
             </div>
             <div class="field">
               <label>Unique Slow-Mo Clips (1 to 6)</label>
-              <input type="number" id="vsClips" value="6" min="1" max="6" />
+              <input type="number" id="vsClips" value="5" min="1" max="6" />
             </div>
             <div class="field">
               <label>After Render Finishes</label>
               <select id="vsPublishMode">
                 <option value="public">Auto-Publish Public on YouTube</option>
-                <option value="scheduled">Auto-Schedule Peak Release (19:00 UTC)</option>
+                <option value="scheduled">Auto-Schedule Peak Viral Slot (US/UK Prime: 17:00 / 00:30 / 02:30 UTC)</option>
                 <option value="unlisted">Auto-Upload Unlisted (Preview)</option>
                 <option value="local">Render Locally Only (Preview Player Below)</option>
               </select>
@@ -767,7 +767,7 @@
               <span id="apStatusBadge" class="badge badge-amber">PAUSED</span>
             </div>
             <p id="apSummaryLine" style="font-size:13px;color:var(--text-secondary);">
-              Rotates all 7 wellness topics daily with unique 4K/1080p footage, unique free studio music, slow-motion + scene shuffle, AI SEO, YouTube auto-publish, and daily Self-Heal.
+              Schedules automatically in Peak Viral US/UK Windows (Shorts: 17:00 UTC &amp; 02:30 UTC | Long: 00:30 UTC) with 4-action CTAs (Like, Comment, Share, Subscribe), Shorts-to-Long cross-links, and daily Self-Heal.
             </p>
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:10px;">
@@ -786,16 +786,16 @@
           <div class="field">
             <label>Daily Videos Scope</label>
             <select id="masterOnly">
-              <option value="both">Full Daily Pair (55s Multi-Format Short + Rotating Story/Meditation/1h Long)</option>
+              <option value="both">Full Daily Pair (42s High-Retention Short + Rotating Story/Meditation/1h Long)</option>
               <option value="long">Daily Long-Form Video Only (Story Ep / Meditation Ep / 1h Mix)</option>
-              <option value="short">Daily Multi-Format Short Only (55s Stories, Meditation &amp; Women Support)</option>
+              <option value="short">Daily Multi-Format Short Only (42s Stories, Meditation &amp; Women Support)</option>
             </select>
           </div>
           <div class="field">
             <label>Auto-Publish Mode on YouTube</label>
             <select id="masterPrivacy">
               <option value="public">Publish Public Immediately</option>
-              <option value="scheduled">Schedule Peak Evening Release (19:00 UTC)</option>
+              <option value="scheduled">Schedule Peak Viral Slot (US/UK Prime: 17:00 / 00:30 / 02:30 UTC)</option>
               <option value="unlisted">Upload Unlisted (Safe Review)</option>
             </select>
           </div>
@@ -819,8 +819,8 @@
             </div>
             <div class="field">
               <label>Duration (seconds)</label>
-              <input type="number" id="stDuration" value="55" min="10" max="14400" oninput="updateTimeEstimate()" />
-              <div id="stEstimate" class="vid-meta text-accent" style="margin-top:4px;font-weight:600;">Estimated build time: ~2 to 4 minutes</div>
+              <input type="number" id="stDuration" value="42" min="10" max="14400" oninput="updateTimeEstimate()" />
+              <div id="stEstimate" class="vid-meta text-accent" style="margin-top:4px;font-weight:600;">Estimated build time: ~2 to 3 minutes</div>
             </div>
             <div class="field">
               <label>Visual Editing Mode</label>
@@ -831,7 +831,7 @@
             </div>
             <div class="field">
               <label>Unique Clips Count (1 to 8)</label>
-              <input type="number" id="stClips" value="6" min="1" max="8" oninput="updateTimeEstimate()" />
+              <input type="number" id="stClips" value="5" min="1" max="8" oninput="updateTimeEstimate()" />
             </div>
             <div class="field">
               <label>Voiceover Mode (Gemini Human TTS)</label>
@@ -856,7 +856,7 @@
               <label>After Video Finishes Rendering (Auto-Publish Option)</label>
               <select id="stPublishMode">
                 <option value="public">Auto-Publish Public on YouTube Immediately</option>
-                <option value="scheduled">Auto-Schedule Peak Release on YouTube (19:00 UTC)</option>
+                <option value="scheduled">Auto-Schedule Peak Viral Slot (US/UK Prime: 17:00 / 00:30 / 02:30 UTC)</option>
                 <option value="unlisted">Auto-Upload as Unlisted (Safe Review)</option>
                 <option value="local">Render Locally Only (Publish Later from Panel Below)</option>
               </select>
@@ -1084,8 +1084,8 @@
 
     function syncDurationPreset() {
       const fmt = document.getElementById('stFormat').value;
-      document.getElementById('stDuration').value = fmt === 'long' ? 3600 : 55;
-      document.getElementById('stClips').value = fmt === 'long' ? 6 : 6;
+      document.getElementById('stDuration').value = fmt === 'long' ? 3600 : 42;
+      document.getElementById('stClips').value = fmt === 'long' ? 6 : 5;
       const vm = document.getElementById('stVoiceMode');
       if (vm) vm.value = fmt === 'short' ? 'guided' : 'intro';
       updateTimeEstimate();
@@ -2328,8 +2328,8 @@
         dailyTimeLocal: document.getElementById('vsDailyTime').value.trim() || '19:00',
         track: document.getElementById('vsDailyTrack').value,
         voiceName: document.getElementById('vsDailyVoice').value,
-        duration: Number(document.getElementById('vsDuration').value || 55),
-        clips: Number(document.getElementById('vsClips').value || 6),
+        duration: Number(document.getElementById('vsDuration').value || 42),
+        clips: Number(document.getElementById('vsClips').value || 5),
         privacy: document.getElementById('vsDailyPrivacy').value,
       };
       const r = await fetch('/api/voice-shorts/autopilot/config', {
@@ -2347,8 +2347,8 @@
         dailyTimeLocal: document.getElementById('vsDailyTime').value.trim() || '19:00',
         track: document.getElementById('vsDailyTrack').value,
         voiceName: document.getElementById('vsDailyVoice').value,
-        duration: Number(document.getElementById('vsDuration').value || 55),
-        clips: Number(document.getElementById('vsClips').value || 6),
+        duration: Number(document.getElementById('vsDuration').value || 42),
+        clips: Number(document.getElementById('vsClips').value || 5),
         privacy: document.getElementById('vsDailyPrivacy').value,
       };
       toast('Activating Daily Voice Comfort Shorts & building today\'s Short...');
@@ -2369,9 +2369,9 @@
     function loadHeartbreakPreset() {
       document.getElementById('stTopic').value = 'healing words for women hurt by husband betrayal and cheating';
       document.getElementById('stFormat').value = 'short';
-      document.getElementById('stDuration').value = '55';
+      document.getElementById('stDuration').value = '42';
       document.getElementById('stVisualMode').value = 'multi';
-      document.getElementById('stClips').value = '6';
+      document.getElementById('stClips').value = '5';
       document.getElementById('stVoiceMode').value = 'guided';
       document.getElementById('stVoiceName').value = 'Sulafat';
       updateTimeEstimate();

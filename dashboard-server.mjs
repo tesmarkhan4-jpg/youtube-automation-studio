@@ -33,6 +33,7 @@ import {
   saveCommunityState,
 } from './lib/community-polls.mjs';
 import { appendActivity, defaultSystemStatus, saveSystemStatus } from './lib/activity-logger.mjs';
+import { getNextViralPublishUtc, getViralScheduleSummary } from './lib/viral-scheduler.mjs';
 import { uploadRemainingThumbnails } from './upload-all-thumbnails.mjs';
 import { AUTO_VOICE_ROTATION, VOICE_SHORTS_TRACKS } from './lib/voice-shorts-catalog.mjs';
 import {
@@ -564,13 +565,8 @@ async function buildMergedDailyActivity() {
   return entries.slice(0, 250);
 }
 
-function getNextPeakPublishUtc() {
-  const now = new Date();
-  const target = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), 19, 0, 0));
-  if (target.getTime() <= now.getTime() + 30 * 60 * 1000) {
-    target.setUTCDate(target.getUTCDate() + 1);
-  }
-  return target.toISOString();
+function getNextPeakPublishUtc(format = 'short') {
+  return getNextViralPublishUtc(format).publishAtIso;
 }
 
 function getLocalDateKey() {
@@ -1171,6 +1167,7 @@ async function buildOverviewPayload() {
     weeklyReport,
     communityPolls: getWeeklyCommunityPolls(snapshot),
     communityHub: buildCommunityHubPack({ snapshot, dailyPostedVideos, communityState }),
+    viralSchedule: getViralScheduleSummary(),
     appliedActions,
     renderedJobs,
     dailyPostedVideos,
@@ -1630,7 +1627,7 @@ export async function handleRequest(req, res) {
       ];
       if (body?.upload) {
         if (privacy === 'scheduled') {
-          cliArgs.push('--upload', '--privacy', 'private', '--publish-at', getNextPeakPublishUtc(), '--post-comment');
+          cliArgs.push('--upload', '--privacy', 'private', '--publish-at', getNextPeakPublishUtc(format), '--post-comment');
         } else {
           cliArgs.push('--upload', '--privacy', privacy, '--post-comment');
         }
@@ -1652,7 +1649,7 @@ export async function handleRequest(req, res) {
       const mode = ['public', 'unlisted', 'private', 'scheduled'].includes(body?.privacy) ? body.privacy : 'public';
       const cliArgs = ['--job', slug, '--from-stage', '6', '--to-stage', '6', '--upload', '--post-comment'];
       if (mode === 'scheduled') {
-        cliArgs.push('--privacy', 'private', '--publish-at', getNextPeakPublishUtc());
+        cliArgs.push('--privacy', 'private', '--publish-at', getNextPeakPublishUtc('short'));
       } else {
         cliArgs.push('--privacy', mode);
       }
@@ -1757,8 +1754,8 @@ export async function handleRequest(req, res) {
         sendJson(res, 400, { ok: false, error: 'Topic is required' });
         return;
       }
-      const duration = Math.max(18, Math.min(58, Number(body?.duration || 55)));
-      const clips = Math.max(1, Math.min(6, Number(body?.clips || 6)));
+      const duration = Math.max(18, Math.min(58, Number(body?.duration || 42)));
+      const clips = Math.max(1, Math.min(6, Number(body?.clips || 5)));
       const voiceName = typeof body?.voiceName === 'string' && body.voiceName ? body.voiceName : 'auto';
       const mood = typeof body?.mood === 'string' && body.mood ? sanitizeText(body.mood).trim() : null;
       const contentFormat = typeof body?.contentFormat === 'string' && body.contentFormat ? sanitizeText(body.contentFormat).trim() : null;
@@ -1806,7 +1803,7 @@ export async function handleRequest(req, res) {
       if (captionTheme) cliArgs.push('--caption-theme', captionTheme);
       if (body?.upload) {
         if (privacy === 'scheduled') {
-          cliArgs.push('--upload', '--privacy', 'private', '--publish-at', getNextPeakPublishUtc(), '--post-comment');
+          cliArgs.push('--upload', '--privacy', 'private', '--publish-at', getNextPeakPublishUtc(format), '--post-comment');
         } else {
           cliArgs.push('--upload', '--privacy', privacy, '--post-comment');
         }
