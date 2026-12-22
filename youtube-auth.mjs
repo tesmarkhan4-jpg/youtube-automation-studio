@@ -38,6 +38,9 @@ function sendHtml(res, statusCode, title, bodyText) {
 }
 
 async function main() {
+  const chArgIdx = process.argv.indexOf('--channel');
+  const channelKey = chArgIdx >= 0 && process.argv[chArgIdx + 1] === 'ch2' ? 'ch2' : 'ch1';
+  const tokenLabel = channelKey === 'ch2' ? 'token-ch2.json' : 'token.json';
   const { client_id, client_secret, auth_uri, token_uri } = await loadClientConfig();
 
   const codeVerifier = base64UrlEncode(crypto.randomBytes(32));
@@ -158,17 +161,17 @@ async function main() {
     expiry_date: Date.now() + (Number(tokenData.expires_in) || 3600) * 1000,
   };
 
-  await saveToken(storedToken);
-  console.log('OAuth token saved to token.json.');
+  await saveToken(storedToken, channelKey);
+  console.log(`OAuth token saved to ${tokenLabel} (${channelKey}).`);
 
   try {
-    const channels = await getMyChannel();
+    const channels = await getMyChannel(channelKey);
     if (!channels.length) {
-      console.error('Token saved to token.json, but no YouTube channel was returned for this account.');
+      console.error(`Token saved to ${tokenLabel}, but no YouTube channel was returned for this account.`);
       process.exit(2);
     }
     const ch = channels[0];
-    console.log('=== YouTube Channel Connected ===');
+    console.log(`=== YouTube Channel Connected (${channelKey}) ===`);
     console.log(`Title: ${ch.snippet?.title || 'N/A'}`);
     console.log(`Handle: ${ch.snippet?.customUrl || 'N/A'}`);
     console.log(`Channel ID: ${ch.id}`);

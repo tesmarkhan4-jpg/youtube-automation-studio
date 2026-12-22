@@ -19,7 +19,9 @@ import {
   readCloudJson,
   writeCloudJson,
 } from './lib/cloud-state.mjs';
-import { getAuthorizedAccessToken, hasYouTubeCredentials } from './youtube-client.mjs';
+import { getAuthorizedAccessToken, getMyChannel, hasYouTubeCredentials } from './youtube-client.mjs';
+import { CH2_PSYCHOLOGY_TOPICS, CH2_VOICES } from './lib/ch2-psychology-catalog.mjs';
+import { generateGuidedScript } from './lib/voice-engine.mjs';
 import { collectChannelSnapshot, fetchVideoDeepAnalytics, generateWeeklyReport } from './lib/analytics-engine.mjs';
 import { loadAppliedActions, recordResolvedImprovement, recordTitleAction } from './lib/action-tracker.mjs';
 import { runSelfHeal } from './lib/self-healer.mjs';
@@ -1144,6 +1146,27 @@ async function buildOverviewPayload() {
     autonomousLearning,
   });
 
+  let ch2Connected = false;
+  let ch2Channel = null;
+  try {
+    ch2Connected = await hasYouTubeCredentials('ch2');
+    if (ch2Connected) {
+      const ch2Items = await getMyChannel('ch2').catch(() => []);
+      if (ch2Items[0]) {
+        ch2Channel = {
+          id: ch2Items[0].id,
+          title: ch2Items[0].snippet?.title || 'Channel #2',
+          handle: ch2Items[0].snippet?.customUrl || '',
+          subscribers: Number(ch2Items[0].statistics?.subscriberCount || 0),
+          views: Number(ch2Items[0].statistics?.viewCount || 0),
+          videoCount: Number(ch2Items[0].statistics?.videoCount || 0),
+        };
+      }
+    }
+  } catch {
+    ch2Connected = false;
+  }
+
   return {
     generatedAtUtc: new Date().toISOString(),
     runtimeMode: isCloudEnv() ? 'vercel-cloud' : 'local',
@@ -1168,6 +1191,12 @@ async function buildOverviewPayload() {
     communityPolls: getWeeklyCommunityPolls(snapshot),
     communityHub: buildCommunityHubPack({ snapshot, dailyPostedVideos, communityState }),
     viralSchedule: getViralScheduleSummary(),
+    channel2: {
+      connected: ch2Connected,
+      channel: ch2Channel,
+      topics: CH2_PSYCHOLOGY_TOPICS,
+      voices: CH2_VOICES,
+    },
     appliedActions,
     renderedJobs,
     dailyPostedVideos,
@@ -1654,6 +1683,132 @@ export async function handleRequest(req, res) {
         cliArgs.push('--privacy', mode);
       }
       const task = spawnTrackedTask(`Publish (${mode}): ${slug}`, 'pipeline.mjs', cliArgs);
+      sendJson(res, 202, { ok: true, task });
+      return;
+    }
+
+    if (req.method === 'POST' && pathname === '/api/ch2/draft-script') {
+      const body = await readBodyJson(req);
+      const topic = sanitizeText(String(body?.topic || '')).trim();
+      if (!topic) {
+        sendJson(res, 400, { ok: false, error: 'Topic is required' });
+        return;
+      }
+      const duration = Math.max(25, Math.min(58, Number(body?.duration || 38)));
+      const resScript = await generateGuidedScript({
+        topic,
+        audioMood: 'study-focus',
+        durationSeconds: duration,
+        contentFormat: 'psychology',
+      });
+      sendJson(res, 200, { ok: true, lines: resScript.lines || [] });
+      return;
+    }
+
+    if (req.method === 'POST' && pathname === '/api/ch2/build') {
+      const body = await readBodyJson(req);
+      const topic = sanitizeText(String(body?.topic || '')).trim();
+      if (!topic) {
+        sendJson(res, 400, { ok: false, error: 'Topic is required' });
+        return;
+      }
+      const format = body?.format === 'long' ? 'long' : 'short';
+      const duration = Math.max(24, Math.min(900, Number(body?.duration || (format === 'long' ? 240 : 38))));
+      const clips = Math.max(3, Math.min(10, Number(body?.clips || (format === 'long' ? 8 : 8))));
+      const voiceName = ['Enceladus', 'Aoede', 'Sulafat', 'Charon'].includes(body?.voiceName) ? body.voiceName : 'Enceladus';
+      const privacy = ['private', 'unlisted', 'public', 'scheduled'].includes(body?.privacy) ? body.privacy : 'unlisted';
+      const customLines = Array.isArray(body?.customLines)
+        ? body.customLines.map((l) => sanitizeText(String(l || '')).trim()).filter(Boolean)
+        : [];
+
+      const jobSlug = `ch2-${new Date().toISOString().slice(0, 10)}-${Date.now().toString().slice(-4)}-${format}`;
+      const jobDir = path.join(ROOT_DIR, 'jobs', jobSlug);
+      let scriptFileArg = null;
+      if (customLines.length >= 2) {
+        await fs.mkdir(jobDir, { recursive: true });
+        scriptFileArg = path.join(jobDir, 'custom-script.json');
+        await fs.writeFile(scriptFileArg, JSON.stringify(customLines, null, 2) + '\n', 'utf8');
+      }
+
+      if (isCloudEnv()) {
+        const task = await dispatchGitHubWorkflow(
+          'video-autopilot-worker.yml',
+          {
+            mode: 'custom',
+            topic,
+            format,
+            duration: String(duration),
+            visual_mode: 'multi',
+            clips: String(clips),
+            voice_mode: 'guided',
+            voice_name: voiceName,
+            channel: 'ch2',
+            edit_style: 'human-cinematic',
+            content_format: 'psychology',
+            upload: body?.upload ? 'true' : 'false',
+            privacy,
+          },
+          `Channel #2 (${voiceName}): ${topic}`
+        );
+        sendJson(res, 202, { ok: true, task });
+        return;
+      }
+
+      const cliArgs = [
+        '--channel',
+        'ch2',
+        '--edit-style',
+        'human-cinematic',
+        '--content-format',
+        'psychology',
+        '--mood',
+        'study-focus',
+        '--topic',
+        topic,
+        '--format',
+        format,
+        '--duration',
+        String(duration),
+        '--visual-mode',
+        'multi',
+        '--clips',
+        String(clips),
+        '--voice-mode',
+        'guided',
+        '--voice-name',
+        voiceName,
+        '--job',
+        jobSlug,
+      ];
+      if (scriptFileArg) cliArgs.push('--custom-script-file', scriptFileArg);
+      if (body?.upload) {
+        if (privacy === 'scheduled') {
+          cliArgs.push('--upload', '--privacy', 'private', '--publish-at', getNextPeakPublishUtc(format), '--post-comment');
+        } else {
+          cliArgs.push('--upload', '--privacy', privacy, '--post-comment');
+        }
+      }
+      const task = spawnTrackedTask(`Channel #2 (${voiceName}): ${topic}`, 'pipeline.mjs', cliArgs);
+      sendJson(res, 202, { ok: true, task });
+      return;
+    }
+
+    if (req.method === 'POST' && /^\/api\/ch2\/publish\/[a-zA-Z0-9_-]+$/.test(pathname)) {
+      const slug = pathname.split('/')[4];
+      const renderExists = fsSync.existsSync(path.join(ROOT_DIR, 'jobs', slug, '05-render.json'));
+      if (!renderExists) {
+        sendJson(res, 404, { ok: false, error: `Rendered job "${slug}" not found` });
+        return;
+      }
+      const body = await readBodyJson(req);
+      const mode = ['public', 'unlisted', 'private', 'scheduled'].includes(body?.privacy) ? body.privacy : 'public';
+      const cliArgs = ['--channel', 'ch2', '--job', slug, '--from-stage', '6', '--to-stage', '6', '--upload', '--post-comment'];
+      if (mode === 'scheduled') {
+        cliArgs.push('--privacy', 'private', '--publish-at', getNextPeakPublishUtc('short'));
+      } else {
+        cliArgs.push('--privacy', mode);
+      }
+      const task = spawnTrackedTask(`Publish Ch2 (${mode}): ${slug}`, 'pipeline.mjs', cliArgs);
       sendJson(res, 202, { ok: true, task });
       return;
     }

@@ -37,6 +37,18 @@ on:
         description: Voice name
         required: false
         default: Sulafat
+      channel:
+        description: Target channel key (ch1 or ch2)
+        required: false
+        default: ch1
+      edit_style:
+        description: Edit style (calm or human-cinematic)
+        required: false
+        default: calm
+      content_format:
+        description: Optional content format (e.g. psychology)
+        required: false
+        default: ''
       only:
         description: Autopilot scope (both, long, short)
         required: false
@@ -63,6 +75,7 @@ jobs:
       ELEVENLABS_VOICE_ID: ${{ secrets.ELEVENLABS_VOICE_ID }}
       YOUTUBE_CLIENT_SECRET_JSON: ${{ secrets.YOUTUBE_CLIENT_SECRET_JSON }}
       YOUTUBE_TOKEN_JSON: ${{ secrets.YOUTUBE_TOKEN_JSON }}
+      YOUTUBE_CH2_TOKEN_JSON: ${{ secrets.YOUTUBE_CH2_TOKEN_JSON }}
       STATE_GIST_ID: ${{ secrets.STATE_GIST_ID }}
       GH_CLOUD_TOKEN: ${{ secrets.GH_CLOUD_TOKEN }}
     steps:
@@ -102,6 +115,9 @@ jobs:
           IN_CLIPS: ${{ github.event.inputs.clips }}
           IN_VOICE_MODE: ${{ github.event.inputs.voice_mode }}
           IN_VOICE_NAME: ${{ github.event.inputs.voice_name }}
+          IN_CHANNEL: ${{ github.event.inputs.channel }}
+          IN_EDIT_STYLE: ${{ github.event.inputs.edit_style }}
+          IN_CONTENT_FORMAT: ${{ github.event.inputs.content_format }}
           IN_ONLY: ${{ github.event.inputs.only }}
           IN_UPLOAD: ${{ github.event.inputs.upload }}
           IN_PRIVACY: ${{ github.event.inputs.privacy }}
@@ -140,7 +156,12 @@ jobs:
                 '--clips', process.env.IN_CLIPS || '3',
                 '--voice-mode', process.env.IN_VOICE_MODE || 'guided',
                 '--voice-name', process.env.IN_VOICE_NAME || 'Sulafat',
+                '--channel', process.env.IN_CHANNEL || 'ch1',
+                '--edit-style', process.env.IN_EDIT_STYLE || 'calm',
               ];
+              if (process.env.IN_CONTENT_FORMAT) {
+                args.push('--content-format', process.env.IN_CONTENT_FORMAT);
+              }
               if (process.env.IN_UPLOAD === 'true') {
                 if (privacy === 'scheduled') {
                   const now = new Date();

@@ -127,10 +127,12 @@ async function main() {
 
   const clientSecretPath = path.join(ROOT_DIR, 'client_secret.json');
   const tokenPath = path.join(ROOT_DIR, 'token.json');
+  const tokenCh2Path = path.join(ROOT_DIR, 'token-ch2.json');
   const clientSecretJson = fsSync.existsSync(clientSecretPath)
     ? await fs.readFile(clientSecretPath, 'utf8')
     : '';
   const tokenJson = fsSync.existsSync(tokenPath) ? await fs.readFile(tokenPath, 'utf8') : '';
+  const tokenCh2Json = fsSync.existsSync(tokenCh2Path) ? await fs.readFile(tokenCh2Path, 'utf8') : '';
 
   const secretPairs = {
     GEMINI_API_KEY: process.env.GEMINI_API_KEY || '',
@@ -143,6 +145,7 @@ async function main() {
     FB_PAGE_ACCESS_TOKEN: process.env.FB_PAGE_ACCESS_TOKEN || '',
     YOUTUBE_CLIENT_SECRET_JSON: clientSecretJson.trim(),
     YOUTUBE_TOKEN_JSON: tokenJson.trim(),
+    YOUTUBE_CH2_TOKEN_JSON: tokenCh2Json.trim(),
     STATE_GIST_ID: stateGistId,
     GH_CLOUD_TOKEN: ghToken,
     GITHUB_REPO: REPO,

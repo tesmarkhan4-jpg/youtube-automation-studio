@@ -342,6 +342,7 @@
       <button class="tab" data-tab="weekly" onclick="switchTab('weekly', this)">Weekly AI Report</button>
       <button class="tab" data-tab="voice-shorts" onclick="switchTab('voice-shorts', this)">Voice Comfort Shorts</button>
       <button class="tab" data-tab="studio" onclick="switchTab('studio', this)">Automation Studio &amp; Self-Healer</button>
+      <button class="tab" data-tab="ch2" onclick="switchTab('ch2', this)">Channel #2 (Human Psychology)</button>
       <button class="tab" data-tab="activity" onclick="switchTab('activity', this)">Daily Activity Log</button>
     </nav>
 
@@ -972,6 +973,94 @@
       </div>
     </section>
 
+    <!-- CHANNEL #2 HUMAN PSYCHOLOGY STUDIO TAB -->
+    <section id="tab-ch2" class="panel">
+      <div class="card hero-autonomous" id="ch2HeroCard">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
+          <div style="flex:1;min-width:260px;">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;flex-wrap:wrap;">
+              <h2 style="font-size:19px;font-weight:800;color:var(--text);">Channel #2 Setup: Dark Psychology &amp; Human Behavior</h2>
+              <span id="ch2ConnBadge" class="badge badge-amber">NOT CONNECTED</span>
+            </div>
+            <p id="ch2ConnDetail" style="font-size:13px;color:var(--text-secondary);line-height:1.55;">
+              Separate YouTube channel with human-paced 1.0x cinema cuts, conversational non-robotic narration, and manual script review before publishing.
+            </p>
+          </div>
+          <div id="ch2StatsBox" class="evidence-row"></div>
+        </div>
+        <div id="ch2AuthHint" class="note-box" style="margin-top:12px;margin-bottom:0;">
+          <strong>Connect Your 2nd YouTube Channel Separately (1-Time):</strong> Run <code>node youtube-auth.mjs --channel ch2; node sync-cloud-secrets.mjs</code> in your workspace terminal and sign in with your 2nd YouTube channel (keeps <em>Quiet Heart Healing</em> untouched and syncs Cloud Secrets automatically).
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-hd"><h2>Create Human-Style Video (Manual Review Workflow)</h2></div>
+          <div style="margin-bottom:14px;">
+            <div style="font-size:12px;color:var(--muted);font-weight:600;margin-bottom:7px;">Trending Human-Interest Topics (Click to Load):</div>
+            <div id="ch2TopicPresets" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+          </div>
+          <div class="form-grid">
+            <div class="field" style="grid-column:span 2;">
+              <label>Topic / Viral Curiosity Hook</label>
+              <input type="text" id="ch2Topic" value="psychology of why quiet observant people notice everything and stay calm" />
+            </div>
+            <div class="field">
+              <label>Format</label>
+              <select id="ch2Format" onchange="syncCh2Format()">
+                <option value="short">YouTube Short (9:16, Fast 1.0x Human Cuts)</option>
+                <option value="long">Long-Form Video (16:9, Deep Essay)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Target Duration (seconds)</label>
+              <input type="number" id="ch2Duration" value="38" min="24" max="900" />
+            </div>
+            <div class="field">
+              <label>Human-Sounding Voice</label>
+              <select id="ch2VoiceName">
+                <option value="Enceladus">Enceladus (Warm Natural Male - Documentary)</option>
+                <option value="Aoede">Aoede (Sharp, Engaging Female Storyteller)</option>
+                <option value="Sulafat">Sulafat (Deep Conversational Female)</option>
+                <option value="Charon">Charon (Low Grounded Male Narrator)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Fast Scene Cuts Count (3 to 10)</label>
+              <input type="number" id="ch2Clips" value="8" min="3" max="10" />
+            </div>
+            <div class="field" style="grid-column:span 2;">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                <label style="margin:0;">Spoken Script (Edit Lines Yourself So It Sounds 100% Real)</label>
+                <button class="btn btn-sm" type="button" onclick="draftCh2Script()">Draft Conversational Script</button>
+              </div>
+              <textarea id="ch2ScriptLines" rows="6" style="width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--border-strong);font-family:inherit;font-size:13px;line-height:1.5;resize:vertical;" placeholder="Click 'Draft Conversational Script' or write 1 sentence per line..."></textarea>
+            </div>
+            <div class="field" style="grid-column:span 2;">
+              <label>After Render Finishes</label>
+              <select id="ch2PublishMode">
+                <option value="local">Render Locally First (Review Video &amp; Voice Before Uploading)</option>
+                <option value="unlisted">Upload Unlisted to Channel #2 (Safe Review)</option>
+                <option value="scheduled">Schedule Peak Viral Slot on Channel #2</option>
+                <option value="public">Publish Public on Channel #2</option>
+              </select>
+            </div>
+          </div>
+          <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;">
+            <button class="btn btn-primary" onclick="launchCh2Build()">Build Channel #2 Video</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-hd">
+            <h2>Channel #2 Rendered &amp; Published Videos</h2>
+            <button class="btn btn-sm" onclick="loadOverview()">Refresh</button>
+          </div>
+          <div id="ch2JobsList" style="display:flex;flex-direction:column;gap:12px;">No Channel #2 videos built yet. Draft a script and click Build!</div>
+        </div>
+      </div>
+    </section>
+
     <!-- DAILY ACTIVITY LOG TAB -->
     <section id="tab-activity" class="panel">
       <div class="card">
@@ -1079,6 +1168,7 @@
       if (id === 'overview') drawDailyChart('dailyChart', (STATE?.snapshot?.dailySeries || []).slice(-CHART_DAYS));
       if (id === 'posted') renderDailyPostedTab();
       if (id === 'community') renderCommunityHubTab();
+      if (id === 'ch2') renderChannel2Tab();
       if (id === 'activity') renderActivityTab(STATE?.dailyActivity || []);
     }
 
@@ -1666,8 +1756,146 @@
       populatePostedDates(data.dailyPostedVideos || []);
       renderDailyPostedTab();
       renderCommunityHubTab();
+      renderChannel2Tab();
       populateActivityDates(data.dailyActivity || []);
       renderActivityTab(data.dailyActivity || []);
+    }
+
+    function renderChannel2Tab() {
+      const ch2 = STATE?.channel2 || {};
+      const badge = document.getElementById('ch2ConnBadge');
+      const detail = document.getElementById('ch2ConnDetail');
+      const hint = document.getElementById('ch2AuthHint');
+      const statsBox = document.getElementById('ch2StatsBox');
+      if (badge && detail) {
+        if (ch2.connected && ch2.channel) {
+          badge.textContent = 'CONNECTED';
+          badge.className = 'badge badge-emerald';
+          detail.textContent = `${ch2.channel.title} (${ch2.channel.handle || ch2.channel.id}) · Separate OAuth token active (Quiet Heart Healing stays isolated).`;
+          if (hint) hint.style.display = 'none';
+          if (statsBox) {
+            statsBox.innerHTML = `<span class="ev-chip">${fmtNum(ch2.channel.subscribers)} Subs</span><span class="ev-chip">${fmtNum(ch2.channel.views)} Views</span><span class="ev-chip">${fmtNum(ch2.channel.videoCount)} Videos</span>`;
+          }
+        } else {
+          badge.textContent = 'NOT CONNECTED';
+          badge.className = 'badge badge-amber';
+          if (hint) hint.style.display = 'block';
+          if (statsBox) statsBox.innerHTML = '';
+        }
+      }
+
+      const presetsEl = document.getElementById('ch2TopicPresets');
+      if (presetsEl && Array.isArray(ch2.topics)) {
+        presetsEl.innerHTML = ch2.topics.map((t) =>
+          `<button class="btn btn-sm" type="button" onclick='loadCh2Topic(${JSON.stringify(t)})'>${esc(t.title)}</button>`
+        ).join('');
+      }
+
+      const ch2Jobs = (STATE?.renderedJobs || []).filter((j) => String(j.jobSlug || '').startsWith('ch2-'));
+      const jobsBox = document.getElementById('ch2JobsList');
+      if (jobsBox) {
+        jobsBox.innerHTML = ch2Jobs.length
+          ? ch2Jobs.slice(0, 8).map((j) => {
+              const statusHtml = j.uploaded
+                ? `<a href="${esc(j.youtubeUrl)}" target="_blank" class="badge badge-emerald" style="text-decoration:none;">Published (${esc(j.privacyStatus || 'live')})</a>`
+                : `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;">
+                    <button class="btn btn-sm btn-primary" onclick='publishCh2Job(${JSON.stringify(j.jobSlug)}, "public", this)'>Publish Public</button>
+                    <button class="btn btn-sm btn-violet" onclick='publishCh2Job(${JSON.stringify(j.jobSlug)}, "scheduled", this)'>Schedule Peak</button>
+                    <button class="btn btn-sm" onclick='publishCh2Job(${JSON.stringify(j.jobSlug)}, "unlisted", this)'>Upload Unlisted</button>
+                  </div>`;
+              return `<div class="list-item" style="display:flex;gap:12px;align-items:flex-start;background:var(--surface);">
+                <video controls preload="metadata" poster="${esc(j.thumbnailUrl)}" src="${esc(j.videoUrl)}" style="width:120px;height:212px;border-radius:10px;background:#0f172a;object-fit:cover;"></video>
+                <div style="flex:1;min-width:0;">
+                  <div class="vid-title" style="font-size:14px;">${esc(j.title)}</div>
+                  <div class="vid-meta" style="margin:4px 0 6px;">${esc(j.format.toUpperCase())} · ${Math.round(j.durationSeconds)}s · ${j.clipCount} fast cuts · ${esc(j.voiceName || 'Enceladus')}</div>
+                  ${statusHtml}
+                </div>
+              </div>`;
+            }).join('')
+          : '<div class="vid-meta">No Channel #2 videos built yet. Draft a script on the left and click Build!</div>';
+      }
+    }
+
+    function loadCh2Topic(item) {
+      if (!item) return;
+      document.getElementById('ch2Topic').value = item.topic || item.title;
+      document.getElementById('ch2Format').value = item.format === 'long' ? 'long' : 'short';
+      document.getElementById('ch2Duration').value = item.duration || (item.format === 'long' ? 240 : 38);
+      document.getElementById('ch2Clips').value = item.format === 'long' ? 8 : 8;
+      toast(`Loaded: ${item.title}`);
+    }
+
+    function syncCh2Format() {
+      const fmt = document.getElementById('ch2Format').value;
+      document.getElementById('ch2Duration').value = fmt === 'long' ? 240 : 38;
+      document.getElementById('ch2Clips').value = 8;
+    }
+
+    async function draftCh2Script() {
+      const topic = document.getElementById('ch2Topic').value.trim();
+      const duration = Number(document.getElementById('ch2Duration').value || 38);
+      if (!topic) return toast('Enter a topic first.');
+      toast('Drafting natural conversational script...');
+      const r = await fetch('/api/ch2/draft-script', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ topic, duration }),
+      });
+      const res = await r.json();
+      if (r.ok && res.ok && Array.isArray(res.lines)) {
+        document.getElementById('ch2ScriptLines').value = res.lines.join('\n');
+        toast('Script drafted! Review or edit any line before building.');
+      } else {
+        toast(`Draft failed: ${res.error || r.status}`);
+      }
+    }
+
+    async function launchCh2Build() {
+      const mode = document.getElementById('ch2PublishMode').value;
+      const rawLines = document.getElementById('ch2ScriptLines').value
+        .split(/\r?\n/)
+        .map((s) => s.trim())
+        .filter(Boolean);
+      const payload = {
+        topic: document.getElementById('ch2Topic').value.trim(),
+        format: document.getElementById('ch2Format').value,
+        duration: Number(document.getElementById('ch2Duration').value || 38),
+        clips: Number(document.getElementById('ch2Clips').value || 8),
+        voiceName: document.getElementById('ch2VoiceName').value,
+        customLines: rawLines,
+        upload: mode !== 'local',
+        privacy: mode === 'local' ? 'unlisted' : mode,
+      };
+      const r = await fetch('/api/ch2/build', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const res = await r.json();
+      if (r.ok && res.ok) {
+        toast('Channel #2 video build started! Track progress in the Studio/Tasks panel.');
+        pollTasks();
+      } else {
+        toast(`Error: ${res.error || r.status}`);
+      }
+    }
+
+    async function publishCh2Job(slug, privacy, btn) {
+      if (btn) btn.disabled = true;
+      toast(`Publishing ${slug} to Channel #2 (${privacy})...`);
+      const r = await fetch(`/api/ch2/publish/${encodeURIComponent(slug)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ privacy }),
+      });
+      const res = await r.json();
+      if (r.ok && res.ok) {
+        toast('Upload started for Channel #2!');
+        pollTasks();
+      } else {
+        if (btn) btn.disabled = false;
+        toast(`Upload error: ${res.error || r.status}`);
+      }
     }
 
     function populatePostedDates(items) {

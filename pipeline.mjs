@@ -32,6 +32,9 @@ function parseArgs(argv) {
     episodeNumber: null,
     nextTeaser: null,
     platform: 'youtube',
+    channelKey: 'ch1',
+    editStyle: 'calm',
+    customScriptFile: null,
     job: null,
     fromStage: 1,
     toStage: 5,
@@ -57,6 +60,9 @@ function parseArgs(argv) {
     else if (a === '--episode-number') args.episodeNumber = Number(argv[++i]) || null;
     else if (a === '--next-teaser') args.nextTeaser = argv[++i] || null;
     else if (a === '--platform') args.platform = (argv[++i] || 'youtube').toLowerCase();
+    else if (a === '--channel') args.channelKey = argv[++i] === 'ch2' ? 'ch2' : 'ch1';
+    else if (a === '--edit-style') args.editStyle = argv[++i] === 'human-cinematic' ? 'human-cinematic' : 'calm';
+    else if (a === '--custom-script-file') args.customScriptFile = argv[++i] || null;
     else if (a === '--job') args.job = argv[++i];
     else if (a === '--from-stage') args.fromStage = Number(argv[++i]);
     else if (a === '--to-stage') args.toStage = Number(argv[++i]);
@@ -155,6 +161,7 @@ async function main() {
       research,
       jobDir,
       platform: args.platform,
+      channelKey: args.channelKey,
     });
   } else {
     seoPlan = await readJson(path.join(jobDir, '02-seo-plan.json'), 'Stage 2 SEO plan');
@@ -186,6 +193,15 @@ async function main() {
         ? 'Generating soothing spoken intro + sleep music'
         : 'Mixing & mastering claim-free music';
     console.log(`[PROGRESS] ${JSON.stringify({ pct: 34, stage: 'Stage 4', step: audioStepLabel, etaSec: null, detail: `${args.duration}s` })}`);
+    let customLines = null;
+    if (args.customScriptFile) {
+      try {
+        const parsedCustom = JSON.parse(await fs.readFile(args.customScriptFile, 'utf8'));
+        if (Array.isArray(parsedCustom) && parsedCustom.length) customLines = parsedCustom;
+      } catch {
+        // ignore invalid custom script file
+      }
+    }
     audio = await runStage4Audio({
       rootDir,
       jobDir,
@@ -193,6 +209,7 @@ async function main() {
       excludeMusicKeys,
       voiceMode: args.voiceMode,
       voiceName: args.voiceName,
+      customLines,
     });
     if (audio?.voiceInfo?.lines?.length && seoPlan) {
       seoPlan = await enrichSeoPlanWithTranscript({
@@ -208,7 +225,7 @@ async function main() {
   let renderInfo = null;
   if (args.fromStage <= 5 && args.toStage >= 5) {
     console.log(`[PROGRESS] ${JSON.stringify({ pct: 42, stage: 'Stage 5', step: 'Starting FFmpeg video editor & thumbnail', etaSec: null, detail: `${args.duration}s` })}`);
-    renderInfo = await runStage5Editor({ rootDir, jobDir, seoPlan, visuals, audio, allowReuse: args.allowReuse, platform: args.platform });
+    renderInfo = await runStage5Editor({ rootDir, jobDir, seoPlan, visuals, audio, allowReuse: args.allowReuse, platform: args.platform, editStyle: args.editStyle });
   } else if (args.toStage >= 6) {
     renderInfo = await readJson(path.join(jobDir, '05-render.json'), 'Stage 5 render');
   }
@@ -223,6 +240,7 @@ async function main() {
       privacyStatus: args.privacy,
       publishAt: args.publishAt,
       postComment: args.postComment,
+      channelKey: args.channelKey,
     });
   }
 

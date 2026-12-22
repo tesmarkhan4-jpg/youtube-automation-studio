@@ -18,12 +18,22 @@ function getTokenWriteRoot() {
   return getDataRoot(ROOT_DIR);
 }
 
-export async function hasYouTubeCredentials() {
-  if (process.env.YOUTUBE_TOKEN_JSON) return true;
-  if (fsSync.existsSync(path.join(getTokenWriteRoot(), 'token.json'))) return true;
-  if (fsSync.existsSync(path.join(ROOT_DIR, 'token.json'))) return true;
+function tokenFileName(channelKey = 'ch1') {
+  return channelKey === 'ch2' ? 'token-ch2.json' : 'token.json';
+}
+
+function tokenEnvName(channelKey = 'ch1') {
+  return channelKey === 'ch2' ? 'YOUTUBE_CH2_TOKEN_JSON' : 'YOUTUBE_TOKEN_JSON';
+}
+
+export async function hasYouTubeCredentials(channelKey = 'ch1') {
+  const envKey = tokenEnvName(channelKey);
+  const fileName = tokenFileName(channelKey);
+  if (process.env[envKey]) return true;
+  if (fsSync.existsSync(path.join(getTokenWriteRoot(), fileName))) return true;
+  if (fsSync.existsSync(path.join(ROOT_DIR, fileName))) return true;
   if (isGistConfigured()) {
-    const gistToken = await readCloudJson(getTokenWriteRoot(), 'token.json', null);
+    const gistToken = await readCloudJson(getTokenWriteRoot(), fileName, null);
     if (gistToken?.access_token) return true;
   }
   return false;
@@ -50,9 +60,11 @@ export async function loadClientConfig() {
 /**
  * Load stored OAuth tokens from writable cache, Private State Gist, YOUTUBE_TOKEN_JSON env, or token.json.
  */
-export async function loadToken() {
+export async function loadToken(channelKey = 'ch1') {
   const dataRoot = getTokenWriteRoot();
-  const localTokenPath = path.join(dataRoot, 'token.json');
+  const fileName = tokenFileName(channelKey);
+  const envKey = tokenEnvName(channelKey);
+  const localTokenPath = path.join(dataRoot, fileName);
   if (fsSync.existsSync(localTokenPath)) {
     try {
       const parsed = JSON.parse(await fs.readFile(localTokenPath, 'utf8'));
@@ -63,13 +75,13 @@ export async function loadToken() {
   }
 
   if (isGistConfigured()) {
-    const gistToken = await readCloudJson(dataRoot, 'token.json', null);
+    const gistToken = await readCloudJson(dataRoot, fileName, null);
     if (gistToken?.access_token) return gistToken;
   }
 
-  if (process.env.YOUTUBE_TOKEN_JSON) {
+  if (process.env[envKey]) {
     try {
-      const envToken = JSON.parse(process.env.YOUTUBE_TOKEN_JSON);
+      const envToken = JSON.parse(process.env[envKey]);
       if (envToken?.access_token) return envToken;
     } catch {
       // ignore invalid JSON env
@@ -77,7 +89,7 @@ export async function loadToken() {
   }
 
   try {
-    const raw = await fs.readFile(path.join(ROOT_DIR, 'token.json'), 'utf8');
+    const raw = await fs.readFile(path.join(ROOT_DIR, fileName), 'utf8');
     return JSON.parse(raw);
   } catch (err) {
     if (err.code === 'ENOENT') return null;
@@ -86,29 +98,31 @@ export async function loadToken() {
 }
 
 /**
- * Save OAuth tokens cleanly (locally to token.json, on Vercel to /tmp + Private State Gist).
+ * Save OAuth tokens cleanly (locally to token.json/token-ch2.json, on Vercel to /tmp + Private State Gist).
  */
-export async function saveToken(token) {
+export async function saveToken(token, channelKey = 'ch1') {
   const dataRoot = getTokenWriteRoot();
+  const fileName = tokenFileName(channelKey);
   if (isGistConfigured()) {
-    await writeCloudJson(dataRoot, 'token.json', token, { syncToGist: true });
+    await writeCloudJson(dataRoot, fileName, token, { syncToGist: true });
     return;
   }
   if (!isCloudEnv()) {
-    await fs.writeFile(path.join(ROOT_DIR, 'token.json'), JSON.stringify(token, null, 2) + '\n', 'utf8');
+    await fs.writeFile(path.join(ROOT_DIR, fileName), JSON.stringify(token, null, 2) + '\n', 'utf8');
     return;
   }
   await fs.mkdir(dataRoot, { recursive: true });
-  await fs.writeFile(path.join(dataRoot, 'token.json'), JSON.stringify(token, null, 2) + '\n', 'utf8');
+  await fs.writeFile(path.join(dataRoot, fileName), JSON.stringify(token, null, 2) + '\n', 'utf8');
 }
 
 /**
  * Return a valid OAuth access token, refreshing it automatically if near expiry.
  */
-export async function getAuthorizedAccessToken() {
-  const token = await loadToken();
+export async function getAuthorizedAccessToken(channelKey = 'ch1') {
+  const token = await loadToken(channelKey);
   if (!token || !token.access_token) {
-    throw new Error('No token found in token.json. Run "node youtube-auth.mjs" first.');
+    const hint = channelKey === 'ch2' ? 'node youtube-auth.mjs --channel ch2' : 'node youtube-auth.mjs';
+    throw new Error(`No token found for ${channelKey}. Run "${hint}" first.`);
   }
 
   const needsRefresh = !token.expiry_date || Date.now() >= token.expiry_date - 60_000;
@@ -117,7 +131,8 @@ export async function getAuthorizedAccessToken() {
   }
 
   if (!token.refresh_token) {
-    throw new Error('Access token expired and no refresh_token is available. Re-run "node youtube-auth.mjs".');
+    const hint = channelKey === 'ch2' ? 'node youtube-auth.mjs --channel ch2' : 'node youtube-auth.mjs';
+    throw new Error(`Access token expired for ${channelKey} and no refresh_token is available. Re-run "${hint}".`);
   }
 
   const { client_id, client_secret, token_uri } = await loadClientConfig();
@@ -146,15 +161,15 @@ export async function getAuthorizedAccessToken() {
     refresh_token: data.refresh_token || token.refresh_token,
     expiry_date: Date.now() + (Number(data.expires_in) || 3600) * 1000,
   };
-  await saveToken(updatedToken);
+  await saveToken(updatedToken, channelKey);
   return updatedToken.access_token;
 }
 
 /**
  * Call a YouTube Data API v3 endpoint with the authorized Bearer token.
  */
-export async function youtubeApi(apiPath, options = {}) {
-  const accessToken = await getAuthorizedAccessToken();
+export async function youtubeApi(apiPath, options = {}, channelKey = 'ch1') {
+  const accessToken = await getAuthorizedAccessToken(channelKey);
   const normalizedPath = apiPath.replace(/^\/+/, '');
   const url = `${YOUTUBE_API_BASE}/${normalizedPath}`;
 
@@ -181,16 +196,16 @@ export async function youtubeApi(apiPath, options = {}) {
 /**
  * Fetch the authenticated user's YouTube channel(s).
  */
-export async function getMyChannel() {
-  const data = await youtubeApi('channels?part=snippet,statistics,contentDetails&mine=true');
+export async function getMyChannel(channelKey = 'ch1') {
+  const data = await youtubeApi('channels?part=snippet,statistics,contentDetails&mine=true', {}, channelKey);
   return data?.items || [];
 }
 
 /**
  * List recent uploaded videos from the authenticated channel's uploads playlist.
  */
-export async function listMyVideos(maxResults = 10) {
-  const channels = await getMyChannel();
+export async function listMyVideos(maxResults = 10, channelKey = 'ch1') {
+  const channels = await getMyChannel(channelKey);
   const channel = channels[0];
   if (!channel) {
     throw new Error('No YouTube channel found for the authenticated Google account.');
