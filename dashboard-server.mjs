@@ -20,7 +20,7 @@ import {
   writeCloudJson,
 } from './lib/cloud-state.mjs';
 import { getAuthorizedAccessToken, getMyChannel, hasYouTubeCredentials } from './youtube-client.mjs';
-import { CH2_PSYCHOLOGY_TOPICS, CH2_VOICES } from './lib/ch2-psychology-catalog.mjs';
+import { CH2_PSYCHOLOGY_TOPICS, CH2_VOICES, loadCh2State } from './lib/ch2-psychology-catalog.mjs';
 import { generateGuidedScript } from './lib/voice-engine.mjs';
 import { collectChannelSnapshot, fetchVideoDeepAnalytics, generateWeeklyReport } from './lib/analytics-engine.mjs';
 import { loadAppliedActions, recordResolvedImprovement, recordTitleAction } from './lib/action-tracker.mjs';
@@ -35,7 +35,7 @@ import {
   saveCommunityState,
 } from './lib/community-polls.mjs';
 import { appendActivity, defaultSystemStatus, saveSystemStatus } from './lib/activity-logger.mjs';
-import { getNextViralPublishUtc, getViralScheduleSummary } from './lib/viral-scheduler.mjs';
+import { CH2_VIRAL_SLOTS_UTC, getNextViralPublishUtc, getViralScheduleSummary } from './lib/viral-scheduler.mjs';
 import { uploadRemainingThumbnails } from './upload-all-thumbnails.mjs';
 import { AUTO_VOICE_ROTATION, VOICE_SHORTS_TRACKS } from './lib/voice-shorts-catalog.mjs';
 import {
@@ -672,6 +672,26 @@ async function saveAutonomousMasterConfig(nextCfg) {
   return writeCloudJson(DATA_ROOT, 'assets/autonomous-master.json', nextCfg, { syncToGist: true });
 }
 
+async function loadCh2Config() {
+  const cfg = await readOptionalJson('assets/ch2-config.json', null);
+  return {
+    enabled: cfg?.enabled !== false,
+    privacy: ['public', 'scheduled', 'unlisted', 'private'].includes(cfg?.privacy) ? cfg.privacy : 'scheduled',
+    shortDuration: Math.max(24, Math.min(58, Number(cfg?.shortDuration || 38))),
+    longDuration: Math.max(120, Math.min(900, Number(cfg?.longDuration || 240))),
+    updatedAtUtc: cfg?.updatedAtUtc || null,
+  };
+}
+
+async function saveCh2Config(nextCfg) {
+  return writeCloudJson(
+    DATA_ROOT,
+    'assets/ch2-config.json',
+    { ...nextCfg, updatedAtUtc: new Date().toISOString() },
+    { syncToGist: true }
+  );
+}
+
 function syncAutonomousMasterWindowsTask(cfg) {
   if (isCloudEnv() || process.platform !== 'win32') return Promise.resolve(false);
   return new Promise((resolve) => {
@@ -1148,6 +1168,9 @@ async function buildOverviewPayload() {
 
   let ch2Connected = false;
   let ch2Channel = null;
+  let ch2Config = await loadCh2Config();
+  let ch2State = await loadCh2State(ROOT_DIR).catch(() => ({ usedTopicIds: [], usedLongTopicIds: [], publishedHistory: [] }));
+  let ch2JobsList = (await readOptionalJson('assets/ch2-jobs.json', [])) || [];
   try {
     ch2Connected = await hasYouTubeCredentials('ch2');
     if (ch2Connected) {
@@ -1165,6 +1188,16 @@ async function buildOverviewPayload() {
     }
   } catch {
     ch2Connected = false;
+  }
+
+  const ch2MergedJobs = [];
+  const seenCh2Slugs = new Set();
+  for (const j of [...renderedJobs, ...ch2JobsList]) {
+    if (!j?.jobSlug) continue;
+    const isCh2 = j.channelKey === 'ch2' || String(j.jobSlug).startsWith('ch2-');
+    if (!isCh2 || seenCh2Slugs.has(j.jobSlug)) continue;
+    seenCh2Slugs.add(j.jobSlug);
+    ch2MergedJobs.push(j);
   }
 
   return {
@@ -1194,6 +1227,10 @@ async function buildOverviewPayload() {
     channel2: {
       connected: ch2Connected,
       channel: ch2Channel,
+      config: ch2Config,
+      state: ch2State,
+      schedule: CH2_VIRAL_SLOTS_UTC,
+      jobs: ch2MergedJobs.slice(0, 16),
       topics: CH2_PSYCHOLOGY_TOPICS,
       voices: CH2_VOICES,
     },
@@ -1790,6 +1827,68 @@ export async function handleRequest(req, res) {
       }
       const task = spawnTrackedTask(`Channel #2 (${voiceName}): ${topic}`, 'pipeline.mjs', cliArgs);
       sendJson(res, 202, { ok: true, task });
+      return;
+    }
+
+    if (req.method === 'POST' && pathname === '/api/ch2/autonomous/config') {
+      const body = await readBodyJson(req);
+      const prev = await loadCh2Config();
+      const nextCfg = {
+        ...prev,
+        enabled: body?.enabled !== undefined ? Boolean(body.enabled) : prev.enabled,
+        privacy: ['public', 'scheduled', 'unlisted', 'private'].includes(body?.privacy) ? body.privacy : prev.privacy,
+        shortDuration: body?.shortDuration !== undefined ? Math.max(24, Math.min(58, Number(body.shortDuration))) : prev.shortDuration,
+        longDuration: body?.longDuration !== undefined ? Math.max(120, Math.min(900, Number(body.longDuration))) : prev.longDuration,
+      };
+      await saveCh2Config(nextCfg);
+      const overview = await buildOverviewPayload();
+      sendJson(res, 200, { ok: true, ch2Config: nextCfg, overview });
+      return;
+    }
+
+    if (req.method === 'POST' && pathname === '/api/ch2/autonomous/run-now') {
+      const body = await readBodyJson(req).catch(() => ({}));
+      const prev = await loadCh2Config();
+      const nextCfg = {
+        ...prev,
+        enabled: true,
+        privacy: ['public', 'scheduled', 'unlisted', 'private'].includes(body?.privacy) ? body.privacy : prev.privacy,
+        shortDuration: body?.shortDuration !== undefined ? Math.max(24, Math.min(58, Number(body.shortDuration))) : prev.shortDuration,
+        longDuration: body?.longDuration !== undefined ? Math.max(120, Math.min(900, Number(body.longDuration))) : prev.longDuration,
+      };
+      const only = ['both', 'short', 'long'].includes(body?.only) ? body.only : 'both';
+      await saveCh2Config(nextCfg);
+      const task = isCloudEnv()
+        ? await dispatchGitHubWorkflow(
+            'ch2-autonomous-master.yml',
+            {
+              only,
+              privacy: nextCfg.privacy,
+              duration_short: String(nextCfg.shortDuration),
+              duration_long: String(nextCfg.longDuration),
+            },
+            `Quiet Signal (Ch2) Auto Cycle (${only}, ${nextCfg.privacy})`
+          )
+        : spawnTrackedTask(`Quiet Signal (Ch2) Auto Cycle (${only}, ${nextCfg.privacy})`, 'ch2-autonomous.mjs', [
+            '--run-cycle',
+            '--only',
+            only,
+            '--privacy',
+            nextCfg.privacy,
+            '--duration-short',
+            String(nextCfg.shortDuration),
+            '--duration-long',
+            String(nextCfg.longDuration),
+          ]);
+      await appendActivity(DATA_ROOT, {
+        type: 'ch2_system_start',
+        status: 'ok',
+        title: '[Quiet Signal] Started 24/7 Autonomous Cycle',
+        summary: `Mode=${only} | Short=${nextCfg.shortDuration}s | Long=${nextCfg.longDuration}s | Privacy=${nextCfg.privacy}`,
+        runUrl: task.runUrl || null,
+      }).catch(() => {});
+      const overview = await buildOverviewPayload();
+      sendJson(res, 202, { ok: true, task, ch2Config: nextCfg, overview });
       return;
     }
 

@@ -9,6 +9,10 @@ on:
         description: Maximum unresponded comments to reply to in this run
         required: false
         default: '10'
+      channel:
+        description: Channel target (both, ch1, ch2)
+        required: false
+        default: 'both'
 
 jobs:
   reply-comments:
@@ -18,6 +22,7 @@ jobs:
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       YOUTUBE_CLIENT_SECRET_JSON: ${{ secrets.YOUTUBE_CLIENT_SECRET_JSON }}
       YOUTUBE_TOKEN_JSON: ${{ secrets.YOUTUBE_TOKEN_JSON }}
+      YOUTUBE_CH2_TOKEN_JSON: ${{ secrets.YOUTUBE_CH2_TOKEN_JSON }}
       STATE_GIST_ID: ${{ secrets.STATE_GIST_ID }}
       GH_CLOUD_TOKEN: ${{ secrets.GH_CLOUD_TOKEN }}
     steps:
@@ -36,25 +41,29 @@ jobs:
       - name: Pull shared cloud state
         run: node scripts/cloud-state-sync.mjs pull
 
-      - name: Reply to unresponded YouTube comments
+      - name: Reply to unresponded YouTube comments (Ch1 + Ch2)
         env:
           EVENT_NAME: ${{ github.event_name }}
           IN_MAX: ${{ github.event.inputs.max_replies }}
+          IN_CHANNEL: ${{ github.event.inputs.channel }}
         run: |
           node --input-type=module -e "
             import fs from 'node:fs';
             import { spawnSync } from 'node:child_process';
 
-            let cfg = {};
-            try { cfg = JSON.parse(fs.readFileSync('assets/autonomous-master.json', 'utf8')); } catch {}
+            let ch1Cfg = {};
+            let ch2Cfg = {};
+            try { ch1Cfg = JSON.parse(fs.readFileSync('assets/autonomous-master.json', 'utf8')); } catch {}
+            try { ch2Cfg = JSON.parse(fs.readFileSync('assets/ch2-config.json', 'utf8')); } catch {}
 
-            if (process.env.EVENT_NAME === 'schedule' && !cfg.enabled) {
-              console.log('24/7 Autonomous Master Engine is paused in dashboard config. Skipping scheduled comment reply pass.');
+            if (process.env.EVENT_NAME === 'schedule' && !ch1Cfg.enabled && !ch2Cfg.enabled) {
+              console.log('Both channels are paused in dashboard config. Skipping scheduled comment reply pass.');
               process.exit(0);
             }
 
             const maxReplies = process.env.IN_MAX || '10';
-            const r = spawnSync('node', ['reply-comments.mjs', '--max', maxReplies, '--soft-scope-warn'], { stdio: 'inherit' });
+            const channel = process.env.IN_CHANNEL || 'both';
+            const r = spawnSync('node', ['reply-comments.mjs', '--channel', channel, '--max', maxReplies, '--soft-scope-warn'], { stdio: 'inherit' });
             process.exit(r.status ?? 1);
           "
 

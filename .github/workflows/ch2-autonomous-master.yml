@@ -1,0 +1,111 @@
+name: 24/7 Quiet Signal (Ch2) Autonomous Master
+
+on:
+  schedule:
+    - cron: '45 13 * * *'
+    - cron: '45 19 * * *'
+    - cron: '35 21 * * *'
+  workflow_dispatch:
+    inputs:
+      only:
+        description: Cycle scope (both, short, long)
+        required: false
+        default: both
+      privacy:
+        description: Publish privacy (scheduled, public, unlisted)
+        required: false
+        default: scheduled
+      duration_short:
+        description: Daily Short duration seconds
+        required: false
+        default: '38'
+      duration_long:
+        description: Daily Long Essay duration seconds
+        required: false
+        default: '240'
+
+jobs:
+  ch2-autonomous-cycle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+      PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+      FREESOUND_API_KEY: ${{ secrets.FREESOUND_API_KEY }}
+      YOUTUBE_CLIENT_SECRET_JSON: ${{ secrets.YOUTUBE_CLIENT_SECRET_JSON }}
+      YOUTUBE_TOKEN_JSON: ${{ secrets.YOUTUBE_TOKEN_JSON }}
+      YOUTUBE_CH2_TOKEN_JSON: ${{ secrets.YOUTUBE_CH2_TOKEN_JSON }}
+      STATE_GIST_ID: ${{ secrets.STATE_GIST_ID }}
+      GH_CLOUD_TOKEN: ${{ secrets.GH_CLOUD_TOKEN }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Verify headless Chrome binary
+        run: |
+          if ! command -v google-chrome >/dev/null 2>&1; then
+            wget -q https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
+            sudo DEBIAN_FRONTEND=noninteractive apt-get update -qq
+            sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq ./google-chrome-stable_current_amd64.deb
+            rm -f google-chrome-stable_current_amd64.deb
+          fi
+          google-chrome --version
+
+      - name: Pull shared cloud state
+        run: node scripts/cloud-state-sync.mjs pull
+
+      - name: Run 24/7 Quiet Signal Autonomous Engine
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          SCHEDULE_CRON: ${{ github.event.schedule }}
+          IN_ONLY: ${{ github.event.inputs.only }}
+          IN_PRIVACY: ${{ github.event.inputs.privacy }}
+          IN_DUR_SHORT: ${{ github.event.inputs.duration_short }}
+          IN_DUR_LONG: ${{ github.event.inputs.duration_long }}
+        run: |
+          node --input-type=module -e "
+            import fs from 'node:fs';
+            import { spawnSync } from 'node:child_process';
+
+            let cfg = {};
+            try { cfg = JSON.parse(fs.readFileSync('assets/ch2-config.json', 'utf8')); } catch {}
+
+            if (process.env.EVENT_NAME === 'schedule' && !cfg.enabled) {
+              console.log('Quiet Signal (Ch2) Autonomous Engine is paused in dashboard config. Skipping scheduled run.');
+              process.exit(0);
+            }
+
+            let only = process.env.IN_ONLY || 'both';
+            if (process.env.EVENT_NAME === 'schedule') {
+              only = process.env.SCHEDULE_CRON === '35 21 * * *' ? 'long' : 'short';
+            }
+            const privacy = process.env.IN_PRIVACY || cfg.privacy || 'scheduled';
+            const shortDur = process.env.IN_DUR_SHORT || String(cfg.shortDuration || 38);
+            const longDur = process.env.IN_DUR_LONG || String(cfg.longDuration || 240);
+
+            const args = [
+              'ch2-autonomous.mjs',
+              '--run-cycle',
+              '--only', only,
+              '--privacy', privacy,
+              '--duration-short', shortDur,
+              '--duration-long', longDur,
+            ];
+
+            const r = spawnSync('node', args, { stdio: 'inherit' });
+            process.exit(r.status ?? 1);
+          "
+
+      - name: Push updated cloud state, Ch2 history & tokens
+        if: always()
+        run: node scripts/cloud-state-sync.mjs push

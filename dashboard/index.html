@@ -398,6 +398,33 @@
         </div>
       </div>
 
+      <div class="card" id="dualChannelRaceCard" style="margin-bottom:18px;">
+        <div class="card-hd">
+          <h2>Dual-Channel Viral &amp; Monetization Race (2 Shorts + 1 Long/Day Each)</h2>
+          <span class="badge badge-emerald" id="raceLeaderBadge">BOTH ACTIVE</span>
+        </div>
+        <div class="grid-2" style="gap:14px;">
+          <div style="border:1px solid var(--border);border-radius:12px;padding:14px;background:var(--surface);">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+              <strong style="font-size:15px;">Ch #1: Quiet Heart Healing</strong>
+              <span id="raceCh1Status" class="badge badge-emerald">24/7 ACTIVE</span>
+            </div>
+            <div id="raceCh1Stats" style="font-size:13px;color:var(--text-secondary);line-height:1.65;">Loading...</div>
+            <div class="progress-track" style="margin-top:8px;"><div id="raceCh1Bar" class="progress-fill" style="width:0%"></div></div>
+            <div style="font-size:11.5px;color:var(--muted);margin-top:8px;">Peak Slots (UTC): Short 17:00 &amp; 02:30 · Long 00:30</div>
+          </div>
+          <div style="border:1px solid var(--border);border-radius:12px;padding:14px;background:var(--surface);">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+              <strong style="font-size:15px;">Ch #2: Quiet Signal</strong>
+              <span id="raceCh2Status" class="badge badge-amber">LOADING</span>
+            </div>
+            <div id="raceCh2Stats" style="font-size:13px;color:var(--text-secondary);line-height:1.65;">Loading...</div>
+            <div class="progress-track" style="margin-top:8px;"><div id="raceCh2Bar" class="progress-fill" style="width:0%"></div></div>
+            <div style="font-size:11.5px;color:var(--muted);margin-top:8px;">Peak Slots (UTC): Short 14:30 &amp; 20:30 · Long Essay 22:30</div>
+          </div>
+        </div>
+      </div>
+
       <div class="grid-3-1">
         <div class="card">
           <div class="card-hd">
@@ -990,6 +1017,19 @@
         </div>
         <div id="ch2AuthHint" class="note-box" style="margin-top:12px;margin-bottom:0;">
           <strong>Connect Your 2nd YouTube Channel Separately (1-Time):</strong> Run <code>node youtube-auth.mjs --channel ch2; node sync-cloud-secrets.mjs</code> in your workspace terminal and sign in with your 2nd YouTube channel (keeps <em>Quiet Heart Healing</em> untouched and syncs Cloud Secrets automatically).
+        </div>
+        <div id="ch2AutoBar" style="margin-top:14px;padding-top:14px;border-top:1px solid rgba(15,118,110,0.14);display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;">
+          <div style="flex:1;min-width:260px;">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+              <strong style="font-size:13.5px;">24/7 Quiet Signal Autonomous Daily Engine</strong>
+              <span id="ch2AutoBadge" class="badge badge-emerald">ACTIVE 24/7</span>
+            </div>
+            <div id="ch2AutoMeta" style="font-size:12px;color:var(--text-secondary);">Daily Peak Slots (UTC): Short #1 14:30 · Short #2 20:30 · 4-min Deep Essay 22:30</div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+            <button id="btnCh2RunNow" class="btn btn-primary btn-sm" onclick="runCh2AutoNow('both', this)">Run Extra Ch #2 Cycle Now</button>
+            <button id="btnCh2ToggleAuto" class="btn btn-sm" onclick="toggleCh2Auto(this)">Pause 24/7 Auto</button>
+          </div>
         </div>
       </div>
 
@@ -1756,13 +1796,85 @@
       populatePostedDates(data.dailyPostedVideos || []);
       renderDailyPostedTab();
       renderCommunityHubTab();
+      renderDualChannelRace(data);
       renderChannel2Tab();
       populateActivityDates(data.dailyActivity || []);
       renderActivityTab(data.dailyActivity || []);
     }
 
+    function renderDualChannelRace(data) {
+      const ch1 = data?.snapshot?.channel || {};
+      const ch1Auto = Boolean(data?.autonomousMasterConfig?.enabled);
+      const ch2 = data?.channel2 || {};
+      const ch2Ch = ch2?.channel || {};
+      const ch2Auto = Boolean(ch2?.config?.enabled);
+
+      const c1Status = document.getElementById('raceCh1Status');
+      const c2Status = document.getElementById('raceCh2Status');
+      if (c1Status) {
+        c1Status.textContent = ch1Auto ? '24/7 ACTIVE' : 'PAUSED';
+        c1Status.className = `badge ${ch1Auto ? 'badge-emerald' : 'badge-amber'}`;
+      }
+      if (c2Status) {
+        c2Status.textContent = ch2.connected ? (ch2Auto ? '24/7 ACTIVE' : 'PAUSED') : 'NOT CONNECTED';
+        c2Status.className = `badge ${ch2.connected && ch2Auto ? 'badge-emerald' : 'badge-amber'}`;
+      }
+
+      const c1Subs = Number(ch1.subscribers || 0);
+      const c1Views = Number(ch1.viewCount || ch1.totalViews || 0);
+      const c1Vids = Number(ch1.videoCount || (data?.snapshot?.videos || []).length || 0);
+      const c2Subs = Number(ch2Ch.subscribers || 0);
+      const c2Views = Number(ch2Ch.views || 0);
+      const c2Vids = Number(ch2Ch.videoCount || 0);
+
+      const s1 = document.getElementById('raceCh1Stats');
+      if (s1) {
+        s1.innerHTML = `<strong>${fmtNum(c1Subs)}</strong> / 1,000 subs (${Math.min(100, ((c1Subs / 1000) * 100)).toFixed(1)}%)<br/>Total Views: <strong>${fmtNum(c1Views)}</strong> · Videos: <strong>${fmtNum(c1Vids)}</strong>`;
+      }
+      const s2 = document.getElementById('raceCh2Stats');
+      if (s2) {
+        s2.innerHTML = `<strong>${fmtNum(c2Subs)}</strong> / 1,000 subs (${Math.min(100, ((c2Subs / 1000) * 100)).toFixed(1)}%)<br/>Total Views: <strong>${fmtNum(c2Views)}</strong> · Videos: <strong>${fmtNum(c2Vids)}</strong>`;
+      }
+      const b1 = document.getElementById('raceCh1Bar');
+      if (b1) b1.style.width = `${Math.min(100, (c1Subs / 1000) * 100)}%`;
+      const b2 = document.getElementById('raceCh2Bar');
+      if (b2) b2.style.width = `${Math.min(100, (c2Subs / 1000) * 100)}%`;
+
+      const leaderBadge = document.getElementById('raceLeaderBadge');
+      if (leaderBadge) {
+        if (ch1Auto && ch2Auto && ch2.connected) {
+          leaderBadge.textContent = 'BOTH CHANNELS 24/7 ACTIVE';
+          leaderBadge.className = 'badge badge-emerald';
+        } else if (ch1Auto || ch2Auto) {
+          leaderBadge.textContent = '1 CHANNEL ACTIVE';
+          leaderBadge.className = 'badge badge-amber';
+        } else {
+          leaderBadge.textContent = 'BOTH PAUSED';
+          leaderBadge.className = 'badge badge-amber';
+        }
+      }
+    }
+
     function renderChannel2Tab() {
       const ch2 = STATE?.channel2 || {};
+      const ch2Cfg = ch2.config || { enabled: true };
+      const ch2AutoBadge = document.getElementById('ch2AutoBadge');
+      const ch2AutoMeta = document.getElementById('ch2AutoMeta');
+      const ch2ToggleBtn = document.getElementById('btnCh2ToggleAuto');
+      if (ch2AutoBadge) {
+        ch2AutoBadge.textContent = ch2Cfg.enabled ? 'ACTIVE 24/7' : 'PAUSED';
+        ch2AutoBadge.className = `badge ${ch2Cfg.enabled ? 'badge-emerald' : 'badge-amber'}`;
+      }
+      if (ch2ToggleBtn) {
+        ch2ToggleBtn.textContent = ch2Cfg.enabled ? 'Pause 24/7 Auto' : 'Enable 24/7 Auto';
+      }
+      if (ch2AutoMeta) {
+        const usedS = (ch2.state?.usedTopicIds || []).length;
+        const usedL = (ch2.state?.usedLongTopicIds || []).length;
+        const nextShort = (ch2.topics || []).find((t) => t.format === 'short' && !(ch2.state?.usedTopicIds || []).includes(t.id));
+        const nextLong = (ch2.topics || []).find((t) => t.format === 'long' && !(ch2.state?.usedLongTopicIds || []).includes(t.id));
+        ch2AutoMeta.textContent = `Slots (UTC): Short 14:30 & 20:30 · Essay 22:30 | Published: ${usedS} Shorts, ${usedL} Essays | Next: "${nextShort?.title || 'Fresh AI Topic'}" / "${nextLong?.title || 'Fresh AI Essay'}"`;
+      }
       const badge = document.getElementById('ch2ConnBadge');
       const detail = document.getElementById('ch2ConnDetail');
       const hint = document.getElementById('ch2AuthHint');
@@ -1791,28 +1903,78 @@
         ).join('');
       }
 
-      const ch2Jobs = (STATE?.renderedJobs || []).filter((j) => String(j.jobSlug || '').startsWith('ch2-'));
+      const ch2Jobs = Array.isArray(ch2.jobs) && ch2.jobs.length
+        ? ch2.jobs
+        : (STATE?.renderedJobs || []).filter((j) => j.channelKey === 'ch2' || String(j.jobSlug || '').startsWith('ch2-'));
       const jobsBox = document.getElementById('ch2JobsList');
       if (jobsBox) {
         jobsBox.innerHTML = ch2Jobs.length
           ? ch2Jobs.slice(0, 8).map((j) => {
-              const statusHtml = j.uploaded
-                ? `<a href="${esc(j.youtubeUrl)}" target="_blank" class="badge badge-emerald" style="text-decoration:none;">Published (${esc(j.privacyStatus || 'live')})</a>`
+              const statusHtml = j.uploaded || j.videoId
+                ? `<a href="${esc(j.youtubeUrl || `https://youtu.be/${j.videoId}`)}" target="_blank" class="badge badge-emerald" style="text-decoration:none;">Published (${esc(j.privacyStatus || 'live')})</a>`
                 : `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;">
                     <button class="btn btn-sm btn-primary" onclick='publishCh2Job(${JSON.stringify(j.jobSlug)}, "public", this)'>Publish Public</button>
                     <button class="btn btn-sm btn-violet" onclick='publishCh2Job(${JSON.stringify(j.jobSlug)}, "scheduled", this)'>Schedule Peak</button>
                     <button class="btn btn-sm" onclick='publishCh2Job(${JSON.stringify(j.jobSlug)}, "unlisted", this)'>Upload Unlisted</button>
                   </div>`;
+              const mediaHtml = j.videoUrl && !String(j.videoUrl).includes('youtu')
+                ? `<video controls preload="metadata" poster="${esc(j.thumbnailUrl || '')}" src="${esc(j.videoUrl)}" style="width:120px;height:212px;border-radius:10px;background:#0f172a;object-fit:cover;"></video>`
+                : j.thumbnailUrl
+                ? `<img src="${esc(j.thumbnailUrl)}" style="width:120px;height:68px;border-radius:10px;object-fit:cover;background:#0f172a;" />`
+                : '';
               return `<div class="list-item" style="display:flex;gap:12px;align-items:flex-start;background:var(--surface);">
-                <video controls preload="metadata" poster="${esc(j.thumbnailUrl)}" src="${esc(j.videoUrl)}" style="width:120px;height:212px;border-radius:10px;background:#0f172a;object-fit:cover;"></video>
+                ${mediaHtml}
                 <div style="flex:1;min-width:0;">
                   <div class="vid-title" style="font-size:14px;">${esc(j.title)}</div>
-                  <div class="vid-meta" style="margin:4px 0 6px;">${esc(j.format.toUpperCase())} · ${Math.round(j.durationSeconds)}s · ${j.clipCount} fast cuts · ${esc(j.voiceName || 'Enceladus')}</div>
+                  <div class="vid-meta" style="margin:4px 0 6px;">${esc((j.format || 'short').toUpperCase())} · ${Math.round(j.durationSeconds || 0)}s · ${j.clipCount || 6} fast cuts · ${esc(j.voiceName || 'Enceladus')}</div>
                   ${statusHtml}
                 </div>
               </div>`;
             }).join('')
           : '<div class="vid-meta">No Channel #2 videos built yet. Draft a script on the left and click Build!</div>';
+      }
+    }
+
+    async function toggleCh2Auto(btn) {
+      const currentlyOn = Boolean(STATE?.channel2?.config?.enabled);
+      if (btn) btn.disabled = true;
+      try {
+        const r = await fetch('/api/ch2/autonomous/config', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ enabled: !currentlyOn }),
+        });
+        const res = await r.json();
+        if (r.ok && res.ok) {
+          if (res.overview) { STATE = res.overview; renderAll(STATE); }
+          toast(`Quiet Signal 24/7 automation ${!currentlyOn ? 'ENABLED' : 'PAUSED'}!`);
+        } else {
+          toast(`Error: ${res.error || r.status}`);
+        }
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    async function runCh2AutoNow(only, btn) {
+      if (btn) btn.disabled = true;
+      toast('Launching Quiet Signal (Ch #2) autonomous viral cycle...');
+      try {
+        const r = await fetch('/api/ch2/autonomous/run-now', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ only: only || 'both' }),
+        });
+        const res = await r.json();
+        if (r.ok && res.ok) {
+          if (res.overview) { STATE = res.overview; renderAll(STATE); }
+          toast('Quiet Signal autonomous cycle started!');
+          pollTasks();
+        } else {
+          toast(`Error: ${res.error || r.status}`);
+        }
+      } finally {
+        if (btn) btn.disabled = false;
       }
     }
 

@@ -39,6 +39,7 @@ async function buildRecentCloudJobsSummary() {
     const voiceMode = audio?.voiceMode || (voice ? 'guided' : 'none');
     jobs.push({
       jobSlug: e.name,
+      channelKey: seo?.channelKey || (e.name.startsWith('ch2-') ? 'ch2' : 'ch1'),
       title: seo?.title || e.name,
       format: seo?.format || (String(render.videoStream || '').includes('1080x1920') ? 'short' : 'long'),
       durationSeconds: Number(render.durationSeconds || seo?.durationSeconds || 0),

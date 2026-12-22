@@ -137,7 +137,7 @@ async function main() {
   let research;
   if (args.fromStage <= 1 && args.toStage >= 1) {
     console.log(`[PROGRESS] ${JSON.stringify({ pct: 5, stage: 'Stage 1', step: 'Running YouTube keyword & competitor research', etaSec: null, detail: args.topic })}`);
-    research = await runStage1Research({ topic: args.topic, format: args.format, jobDir });
+    research = await runStage1Research({ topic: args.topic, format: args.format, jobDir, channelKey: args.channelKey });
   } else {
     research = await readJson(path.join(jobDir, '01-research.json'), 'Stage 1 research');
   }
