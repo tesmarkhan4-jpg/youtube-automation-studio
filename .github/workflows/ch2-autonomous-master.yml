@@ -2,23 +2,21 @@ name: 24/7 Quiet Signal (Ch2) Autonomous Master
 
 on:
   schedule:
-    - cron: '45 13 * * *'
-    - cron: '45 19 * * *'
-    - cron: '35 21 * * *'
+    - cron: '0 20 * * *'
   workflow_dispatch:
     inputs:
       only:
-        description: Cycle scope (both, short, long)
+        description: Cycle scope (short, long, both)
         required: false
-        default: both
+        default: short
       privacy:
-        description: Publish privacy (scheduled, public, unlisted)
+        description: Publish privacy (public, scheduled, unlisted)
         required: false
-        default: scheduled
+        default: public
       duration_short:
         description: Daily Short duration seconds
         required: false
-        default: '38'
+        default: '27'
       duration_long:
         description: Daily Long Essay duration seconds
         required: false
@@ -85,12 +83,12 @@ jobs:
               process.exit(0);
             }
 
-            let only = process.env.IN_ONLY || 'both';
+            let only = process.env.IN_ONLY || 'short';
             if (process.env.EVENT_NAME === 'schedule') {
-              only = process.env.SCHEDULE_CRON === '35 21 * * *' ? 'long' : 'short';
+              only = cfg.enableDailyLong ? 'both' : 'short';
             }
-            const privacy = process.env.IN_PRIVACY || cfg.privacy || 'scheduled';
-            const shortDur = process.env.IN_DUR_SHORT || String(cfg.shortDuration || 38);
+            const privacy = process.env.IN_PRIVACY || cfg.privacy || 'public';
+            const shortDur = process.env.IN_DUR_SHORT || String(cfg.shortDuration || 27);
             const longDur = process.env.IN_DUR_LONG || String(cfg.longDuration || 240);
 
             const args = [
