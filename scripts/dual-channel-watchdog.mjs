@@ -22,9 +22,18 @@ function parseIsoDur(iso) {
 }
 
 function inferCh1Category(snippet = {}) {
-  const text = `${snippet.title || ''}\n${snippet.description || ''}`;
+  const title = String(snippet.title || '');
+  const desc = String(snippet.description || '');
+  if (
+    /\b(singing bowls|mountain nature view|1 hour mix|30 minutes|rain sounds for sleeping|soft felt piano|distant soft thunder|deep focus ambient|morning yoga music|4k birds|exotic birds)\b/i.test(
+      title
+    )
+  ) {
+    return '10';
+  }
+  const text = `${title}\n${desc}`;
   const isSpokenVoice =
-    /Spoken Words:|To the woman|To the girl|betrayal|heartbreak|comfort chat|healing words|tired of being strong|sisterly|Episode \d+|choosing peace|not alone|rebuilding life|overthinking|stop comparing|self worth/i.test(
+    /Spoken Words:|To the woman|To the girl|betrayal|heartbreak|comfort chat|healing words|tired of being strong|sisterly|Episode \d+|choosing peace|not alone|rebuilding life|stop comparing|self worth/i.test(
       text
     );
   return snippet.categoryId === '22' || isSpokenVoice ? '22' : snippet.categoryId || '10';
