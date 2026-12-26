@@ -355,7 +355,7 @@
             <span id="amStatusBadge" class="badge badge-amber">PAUSED</span>
           </div>
           <p id="amSummaryLine" style="font-size:13.5px;color:var(--text-secondary);line-height:1.6;max-width:980px;">
-            Click once and let the system handle everything 24/7: mines live YouTube search keywords, proves exact ranking blockers with live Search + Analytics data, safely upgrades stalled SEO titles &amp; tags (A/B tested), publishes <strong>2 Voice Comfort Shorts + 1 Spoken-Intro Long Video every day</strong>, and evolves your ranking strategy every week.
+            Click once and let the system handle everything 24/7: mines live US YouTube search keywords, checks exact ranking blockers, auto-repairs categories &amp; drift every 48 hours, and publishes <strong>1 high-retention loopable Short/day per channel (23–28s, direct public)</strong> at each channel's proven winning hour.
           </p>
           <div id="amHealthMeta" style="font-size:12.5px;color:var(--text-secondary);margin-top:9px;"></div>
           <div id="amNextPairLine" class="text-warning" style="font-size:12.5px;margin-top:5px;font-weight:600;"></div>
@@ -400,7 +400,7 @@
 
       <div class="card" id="dualChannelRaceCard" style="margin-bottom:18px;">
         <div class="card-hd">
-          <h2>Dual-Channel Viral &amp; Monetization Race (2 Shorts + 1 Long/Day Each)</h2>
+          <h2>Dual-Channel Viral &amp; Monetization Race (1 Loopable Short/Day Each · 48h Watchdog)</h2>
           <span class="badge badge-emerald" id="raceLeaderBadge">BOTH ACTIVE</span>
         </div>
         <div class="grid-2" style="gap:14px;">
@@ -411,7 +411,7 @@
             </div>
             <div id="raceCh1Stats" style="font-size:13px;color:var(--text-secondary);line-height:1.65;">Loading...</div>
             <div class="progress-track" style="margin-top:8px;"><div id="raceCh1Bar" class="progress-fill" style="width:0%"></div></div>
-            <div style="font-size:11.5px;color:var(--muted);margin-top:8px;">Peak Slots (UTC): Short 17:00 &amp; 02:30 · Long 00:30</div>
+            <div style="font-size:11.5px;color:var(--muted);margin-top:8px;">Active Slot: 1 Loopable Short/Day (23–26s, Public at 09:30 UTC) · 48h Auto-Check Watchdog</div>
           </div>
           <div style="border:1px solid var(--border);border-radius:12px;padding:14px;background:var(--surface);">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
@@ -420,7 +420,7 @@
             </div>
             <div id="raceCh2Stats" style="font-size:13px;color:var(--text-secondary);line-height:1.65;">Loading...</div>
             <div class="progress-track" style="margin-top:8px;"><div id="raceCh2Bar" class="progress-fill" style="width:0%"></div></div>
-            <div style="font-size:11.5px;color:var(--muted);margin-top:8px;">Peak Slots (UTC): Short 14:30 &amp; 20:30 · Long Essay 22:30</div>
+            <div style="font-size:11.5px;color:var(--muted);margin-top:8px;">Active Slot: 1 Loopable Short/Day (26–28s, Public at 20:00 UTC) · 48h Auto-Check Watchdog</div>
           </div>
         </div>
       </div>
@@ -1024,7 +1024,7 @@
               <strong style="font-size:13.5px;">24/7 Quiet Signal Autonomous Daily Engine</strong>
               <span id="ch2AutoBadge" class="badge badge-emerald">ACTIVE 24/7</span>
             </div>
-            <div id="ch2AutoMeta" style="font-size:12px;color:var(--text-secondary);">Daily Peak Slots (UTC): Short #1 14:30 · Short #2 20:30 · 4-min Deep Essay 22:30</div>
+            <div id="ch2AutoMeta" style="font-size:12px;color:var(--text-secondary);">Active Slot: 1 Loopable Short/Day (26–28s, Public at 20:00 UTC) · 48h Auto-Check Watchdog</div>
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
             <button id="btnCh2RunNow" class="btn btn-primary btn-sm" onclick="runCh2AutoNow('both', this)">Run Extra Ch #2 Cycle Now</button>
@@ -1873,7 +1873,7 @@
         const usedL = (ch2.state?.usedLongTopicIds || []).length;
         const nextShort = (ch2.topics || []).find((t) => t.format === 'short' && !(ch2.state?.usedTopicIds || []).includes(t.id));
         const nextLong = (ch2.topics || []).find((t) => t.format === 'long' && !(ch2.state?.usedLongTopicIds || []).includes(t.id));
-        ch2AutoMeta.textContent = `Slots (UTC): Short 14:30 & 20:30 · Essay 22:30 | Published: ${usedS} Shorts, ${usedL} Essays | Next: "${nextShort?.title || 'Fresh AI Topic'}" / "${nextLong?.title || 'Fresh AI Essay'}"`;
+        ch2AutoMeta.textContent = `Active Slot: 1 Short/Day (26–28s, Public 20:00 UTC) · 48h Watchdog | Published: ${usedS} Shorts, ${usedL} Essays | Next: "${nextShort?.title || 'Fresh AI Topic'}"`;
       }
       const badge = document.getElementById('ch2ConnBadge');
       const detail = document.getElementById('ch2ConnDetail');
