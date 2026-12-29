@@ -16,7 +16,7 @@ on:
       duration_short:
         description: Daily Short duration seconds
         required: false
-        default: '27'
+        default: '23'
       duration_long:
         description: Daily Long Essay duration seconds
         required: false
@@ -88,7 +88,7 @@ jobs:
               only = cfg.enableDailyLong ? 'both' : 'short';
             }
             const privacy = process.env.IN_PRIVACY || cfg.privacy || 'public';
-            const shortDur = process.env.IN_DUR_SHORT || String(cfg.shortDuration || 27);
+            const shortDur = process.env.IN_DUR_SHORT || String(cfg.shortDuration || 23);
             const longDur = process.env.IN_DUR_LONG || String(cfg.longDuration || 240);
 
             const args = [
