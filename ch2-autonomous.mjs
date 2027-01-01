@@ -10,6 +10,7 @@ import { runAutoCommentReplies } from './lib/comment-replier.mjs';
 import { pickNextCh2DailyPlan, saveCh2State } from './lib/ch2-psychology-catalog.mjs';
 import { getNextViralPublishUtc } from './lib/viral-scheduler.mjs';
 import { getDataRoot, readCloudJson, writeCloudJson } from './lib/cloud-state.mjs';
+import { popNextTrendIdea } from './lib/trend-outlier-hunter.mjs';
 
 dns.setDefaultResultOrder('ipv4first');
 if (typeof net.setDefaultAutoSelectFamily === 'function') {
@@ -181,6 +182,10 @@ async function main() {
       const seo = await readJsonOptional(path.join(rootDir, 'jobs', build.jobSlug, '02-seo-plan.json'));
       state.usedTopicIds = [...new Set([...(state.usedTopicIds || []), plan.short.id])];
       state.lastClusterShort = plan.short.cluster;
+      state.lastSourceShort = plan.short.source || 'catalog';
+      if (plan.short.source === 'trend-hunter') {
+        await popNextTrendIdea(rootDir, 'ch2', [], { markUsed: true }).catch(() => null);
+      }
       state.lastVoiceIndex = Math.max(0, ['Enceladus', 'Aoede', 'Sulafat', 'Charon'].indexOf(plan.short.voiceName));
       state.publishedHistory = [
         {

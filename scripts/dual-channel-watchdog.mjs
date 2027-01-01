@@ -7,6 +7,7 @@ import { getAuthorizedAccessToken, getMyChannel, youtubeApi } from '../youtube-c
 import { getDataRoot, readCloudJson, writeCloudJson } from '../lib/cloud-state.mjs';
 import { appendActivity } from '../lib/activity-logger.mjs';
 import { CH2_PSYCHOLOGY_TOPICS } from '../lib/ch2-psychology-catalog.mjs';
+import { huntNicheTrendOutliers } from '../lib/trend-outlier-hunter.mjs';
 import { sanitizeText } from '../lib/sanitizer.mjs';
 
 dns.setDefaultResultOrder('ipv4first');
@@ -360,7 +361,144 @@ async function auditChannel({ rootDir, channelKey, autoFix = true }) {
     }
   }
 
+  // 4) Live Niche Trend Outlier Hunter (100% original non-duplicate ideas)
+  let trendSummary = null;
+  try {
+    trendSummary = await huntNicheTrendOutliers({ rootDir, channelKey, maxIdeas: 4 });
+    result.trends = {
+      queriesUsed: trendSummary.queriesUsed,
+      outliersCount: trendSummary.outliersCount,
+      addedIdeasCount: trendSummary.addedIdeasCount,
+      topOutliers: (trendSummary.topOutliers || []).slice(0, 3).map((o) => ({
+        title: o.title,
+        outlierMultiplier: o.outlierMultiplier,
+        views: o.views,
+      })),
+    };
+  } catch (err) {
+    result.warnings.push(`Trend hunter non-fatal skip: ${err.message}`);
+  }
+
+  // 5) Self-Thinking Reflection -> updates assets/self-thinking-playbook.json & auto-tunes Short duration
+  try {
+    const reflection = await runSelfThinkingReflection({
+      rootDir,
+      channelKey,
+      videos,
+      stats7d,
+      outliers: trendSummary?.topOutliers || [],
+    });
+    if (reflection) {
+      result.selfThinking = {
+        diagnosis: reflection.diagnosis,
+        recommendedDurationSec: reflection.recommendedDurationSec,
+        scriptDirectivesCount: reflection.scriptDirectives.length,
+      };
+      if (autoFix && reflection.recommendedDurationSec) {
+        if (channelKey === 'ch1') {
+          const cfg = (await readCloudJson(dataRoot, 'assets/autonomous-master.json', {}, { fallbackReadRoot: rootDir })) || {};
+          const clamped = Math.max(22, Math.min(28, Number(reflection.recommendedDurationSec)));
+          if (Number(cfg.shortDuration) !== clamped) {
+            result.configFixes.push(`Self-thinking tuned Ch1 shortDuration ${cfg.shortDuration}s -> ${clamped}s`);
+            cfg.shortDuration = clamped;
+            await writeCloudJson(dataRoot, 'assets/autonomous-master.json', cfg, { syncToGist: false });
+          }
+        } else {
+          const cfg = (await readCloudJson(dataRoot, 'assets/ch2-config.json', {}, { fallbackReadRoot: rootDir })) || {};
+          const clamped = Math.max(19, Math.min(26, Number(reflection.recommendedDurationSec)));
+          if (Number(cfg.shortDuration) !== clamped) {
+            result.configFixes.push(`Self-thinking tuned Ch2 shortDuration ${cfg.shortDuration}s -> ${clamped}s`);
+            cfg.shortDuration = clamped;
+            cfg.updatedAtUtc = new Date().toISOString();
+            await writeCloudJson(dataRoot, 'assets/ch2-config.json', cfg, { syncToGist: false });
+          }
+        }
+      }
+    }
+  } catch (err) {
+    result.warnings.push(`Self-thinking reflection skip: ${err.message}`);
+  }
+
   return result;
+}
+
+async function runSelfThinkingReflection({ rootDir, channelKey, videos, stats7d, outliers = [] }) {
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) return null;
+
+  const recentShorts = videos
+    .filter((v) => v.privacyStatus === 'public' && v.durSec > 0 && v.durSec <= 90)
+    .slice(0, 14);
+  if (!recentShorts.length) return null;
+
+  const sortedByViews = [...recentShorts].sort((a, b) => b.views - a.views);
+  const top3 = sortedByViews.slice(0, 3).map((v) => `"${v.title}" (${v.durSec}s, ${v.views} views, ${v.likes} likes, ${v.subsGained ?? 0} subs, ret=${v.avgPct ?? 'n/a'}%)`);
+  const bottom3 = sortedByViews.slice(-3).map((v) => `"${v.title}" (${v.durSec}s, ${v.views} views, ${v.likes} likes, ret=${v.avgPct ?? 'n/a'}%)`);
+  const outlierLines = outliers.slice(0, 5).map((o) => `"${o.title}" (${o.outlierMultiplier}x, ${o.views} views, ${o.durSec}s)`);
+
+  const chName = channelKey === 'ch2' ? 'Quiet Signal (Human Psychology & Life Wisdom)' : 'Quiet Heart Healing (Emotional Support & Healing for Women)';
+  const durRange = channelKey === 'ch2' ? '19 to 26' : '22 to 28';
+
+  const prompt = [
+    `You are the autonomous self-thinking growth director for the YouTube channel "${chName}".`,
+    `Analyze these REAL performance metrics from the last 14 days (7d avg=${stats7d.avgViews} views, avgDur=${stats7d.avgDurSec}s, avgRet=${stats7d.avgRetentionPct ?? 'n/a'}%):`,
+    'TOP PERFORMING SHORTS:',
+    ...top3.map((x) => `- ${x}`),
+    'LOWEST PERFORMING SHORTS:',
+    ...bottom3.map((x) => `- ${x}`),
+    outlierLines.length ? 'LIVE NICHE BREAKOUT OUTLIERS:' : '',
+    ...outlierLines.map((x) => `- ${x}`),
+    '',
+    'Write an honest, concrete, self-improving playbook to maximize completion rate, emotional resonance, shares, and subscribers WITHOUT copying any competitor.',
+    `Choose recommendedDurationSec strictly as an integer between ${durRange}.`,
+    'ZERO em-dashes, ZERO en-dashes, ZERO curly quotes, ZERO AI cliches (sanctuary, soundscape, tapestry, crafted to, designed to, melt away, tranquil).',
+    'Return STRICT JSON only:',
+    '{"diagnosis": "1-2 sentences", "winningPatterns": ["3 short items"], "avoidPatterns": ["2 short items"], "scriptDirectives": ["4 concrete writing rules applied to every future script"], "recommendedDurationSec": 21}',
+  ].filter(Boolean).join('\n');
+
+  const models = ['gemini-3-flash-preview', 'gemini-flash-lite-latest', 'gemini-flash-latest'];
+  let parsed = null;
+  for (const model of models) {
+    try {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { responseMimeType: 'application/json', temperature: 0.45 },
+        }),
+        signal: AbortSignal.timeout(20000),
+      });
+      if (!res.ok) continue;
+      const data = await res.json().catch(() => null);
+      const rawText = (data?.candidates?.[0]?.content?.parts || []).filter((p) => !p.thought && p.text).map((p) => p.text).join('');
+      if (!rawText) continue;
+      parsed = JSON.parse(rawText);
+      break;
+    } catch {
+      // try next model
+    }
+  }
+  if (!parsed || !Array.isArray(parsed.scriptDirectives)) return null;
+
+  const minD = channelKey === 'ch2' ? 19 : 22;
+  const maxD = channelKey === 'ch2' ? 26 : 28;
+  const recDur = Math.max(minD, Math.min(maxD, Math.round(Number(parsed.recommendedDurationSec || (channelKey === 'ch2' ? 20 : 24)))));
+
+  const entry = {
+    updatedAtUtc: new Date().toISOString(),
+    diagnosis: sanitizeText(parsed.diagnosis || ''),
+    winningPatterns: (parsed.winningPatterns || []).slice(0, 4).map((x) => sanitizeText(String(x))),
+    avoidPatterns: (parsed.avoidPatterns || []).slice(0, 3).map((x) => sanitizeText(String(x))),
+    scriptDirectives: (parsed.scriptDirectives || []).slice(0, 5).map((x) => sanitizeText(String(x))),
+    recommendedDurationSec: recDur,
+  };
+
+  const dataRoot = getDataRoot(rootDir);
+  const pbDoc = (await readCloudJson(dataRoot, 'assets/self-thinking-playbook.json', {}, { fallbackReadRoot: rootDir })) || {};
+  pbDoc[channelKey] = entry;
+  await writeCloudJson(dataRoot, 'assets/self-thinking-playbook.json', pbDoc, { syncToGist: false });
+  return entry;
 }
 
 async function main() {

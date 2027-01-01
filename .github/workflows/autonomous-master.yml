@@ -16,7 +16,7 @@ on:
       duration_short:
         description: Daily Short duration seconds
         required: false
-        default: '26'
+        default: '24'
       duration_long:
         description: Daily Long-Form duration seconds
         required: false
@@ -89,7 +89,7 @@ jobs:
               only = cfg.enableWeeklyLong && new Date().getUTCDay() === 0 ? 'both' : 'short';
             }
             const privacy = process.env.IN_PRIVACY || cfg.privacy || 'public';
-            const shortDur = process.env.IN_DUR_SHORT || String(cfg.shortDuration || 26);
+            const shortDur = process.env.IN_DUR_SHORT || String(cfg.shortDuration || 24);
             const longDur = process.env.IN_DUR_LONG || String(cfg.longDuration || 3600);
 
             const args = [
